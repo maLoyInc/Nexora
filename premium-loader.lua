@@ -1,6 +1,6 @@
 if game.GameId~=10773501077 then warn("[NexoraHub] Gunakan loader khusus game ini. Growblox saja.") return end
 -- Register budget: shared local helper table; no global helper pollution.
-local _CHLHelpers = {build="20261215-growblox-premium-drop-box-points-241"}
+local _NexoraHelpers = {build="20261215-growblox-premium-drop-box-points-241"}
 
 --==================================================
 -- NEXORAHUB V68 INTEGRATED A* AUTO DROP + COLLECT 5x5 + NONBLOCKING PNB
@@ -15,7 +15,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 local env = getgenv()
 
 do
- _CHLHelpers.portableConfig=(function()
+ _NexoraHelpers.portableConfig=(function()
 local P={}
 local sections={'farm','pnb','chat','surgery','guard','rotation','event','worlds','display'}
 local scalars={language='string',startMinimized='boolean',autoSave='boolean',autoReturn='boolean',autoExecute='boolean',returnPanelVisible='boolean'}
@@ -137,7 +137,7 @@ return function(d,P)
 end
 
 end)()
- apply({env=env,player=player,folder="ChliseHub"},_CHLHelpers.portableConfig)
+ apply({env=env,player=player,folder="NexoraHub"},_NexoraHelpers.portableConfig)
 end
 -- Firefly uses its native world feed and kinematic input.
 if game.GameId==10774900720 then
@@ -450,7 +450,7 @@ function Config.clean(raw)
 end
 function Config.path(universe,user,world,premium)
     local encoded=tostring(world):gsub("[^%w-]",function(char) return string.format("_%02x",string.byte(char)) end)
-    return string.format("ChliseHub/firefly_%s_%s_%s_%s.json",tostring(universe),tostring(user),encoded,premium and "premium" or "free")
+    return string.format("NexoraHub/firefly_%s_%s_%s_%s.json",tostring(universe),tostring(user),encoded,premium and "premium" or "free")
 end
 return Config
 
@@ -469,12 +469,12 @@ local function startFirefly(env,premium,Engine,createAdapter,Config)
     local engine=Engine.new(a,config)
     local disposed=false
     local connections={}
-    local controller={engine=engine,adapter=a,config=config,build=_CHLHelpers.build}
+    local controller={engine=engine,adapter=a,config=config,build=_NexoraHelpers.build}
     env.NexoraHubFirefly=controller
     env.NexoraHubDisplayVersion="v.1.2.1"
     local function save()
         local ok,err=pcall(function()
-            if not isfolder("ChliseHub") then makefolder("ChliseHub") end
+            if not isfolder("NexoraHub") then makefolder("NexoraHub") end
             writefile(path,http:JSONEncode(config))
         end)
         if not ok then warn("[Firefly] Config save:",err) end
@@ -637,7 +637,7 @@ end
 do
  env.NexoraHubDirtSupplyPending=nil
  pcall(function()
-  local path='ChliseHub/dirt_supply_'..player.UserId..'.json'
+  local path='NexoraHub/dirt_supply_'..player.UserId..'.json'
   if not isfile(path)then return end
   local stored=game:GetService('HttpService'):JSONDecode(readfile(path))
   local p=type(stored)=='table'and stored.plan
@@ -653,7 +653,7 @@ end
 do
  env.NexoraHubItemRulesPending=nil
  pcall(function()
-  local path="ChliseHub/item_rules_"..player.UserId..".json"
+  local path="NexoraHub/item_rules_"..player.UserId..".json"
   if not isfile(path)then return end
   local data=game:GetService('HttpService'):JSONDecode(readfile(path))
   local p=type(data)=='table'and data.plan
@@ -669,7 +669,7 @@ end
 do
  env.NexoraHubWorldTransportPending=nil
  pcall(function()
-  local path="ChliseHub/world_transport_"..player.UserId..".json"
+  local path="NexoraHub/world_transport_"..player.UserId..".json"
   if not isfile(path)then return end
   local data=game:GetService('HttpService'):JSONDecode(readfile(path))
   local p=type(data)=='table'and data.plan
@@ -687,7 +687,7 @@ do
     env.NexoraHubVendingTransferPending=nil
     pcall(function()
         local h=game:GetService("HttpService")
-        local path="ChliseHub/vending_"..player.UserId..".json"
+        local path="NexoraHub/vending_"..player.UserId..".json"
         if not isfile(path) then return end
         local data=h:JSONDecode(readfile(path))
         local t=type(data)=="table" and data.transfer
@@ -704,7 +704,7 @@ do
     env.NexoraHubSeedSurplusTransferPending=nil
     pcall(function()
         local h=game:GetService("HttpService")
-        local path="ChliseHub/seed_surplus_"..player.UserId..".json"
+        local path="NexoraHub/seed_surplus_"..player.UserId..".json"
         if not isfile(path) then return end
         local data=h:JSONDecode(readfile(path))
         local p=type(data)=="table" and data.plan
@@ -761,7 +761,7 @@ do
         return true
     end
 end
- function _CHLHelpers.hitchMark(name)
+ function _NexoraHelpers.hitchMark(name)
     env.NexoraHubLastOp=name;env.NexoraHubLastOpAt=os.clock()
 end
 do
@@ -807,7 +807,7 @@ end)(print)
 -- WindUI windows or invalidate each other's Auto Farm generation.
 do
     local version = "v.1.2.1"
-    local build = _CHLHelpers.build
+    local build = _NexoraHelpers.build
     local previous = env.NexoraHubBootGuard
     local now = os.clock()
     local isDuplicate = false
@@ -847,7 +847,7 @@ do
     env.NexoraHubReturnControl=control
     local owner=env.NexoraHubBootGuard
     local http=game:GetService("HttpService")
-    local path="ChliseHub/config_"..player.UserId..".json"
+    local path="NexoraHub/config_"..player.UserId..".json"
     local prefs={}
     pcall(function()
         if type(readfile)=="function" and type(isfile)=="function" and isfile(path) then
@@ -877,7 +877,7 @@ do
     bounds.MaxSize=Vector2.new(300,64)
     Instance.new("UICorner",button).CornerRadius=UDim.new(0,12)
     local stroke=Instance.new("UIStroke",button)
-    stroke.Color=Color3.fromRGB(255,122,0)
+    stroke.Color=Color3.fromRGB(255,255,255)
     stroke.Thickness=1
     local dragHandle=Instance.new("TextButton")
     dragHandle.Name="DragHandle"
@@ -890,7 +890,7 @@ do
     title.Size=UDim2.new(1,-14,0,22)
     title.Position=UDim2.fromOffset(14,10)
     title.BackgroundTransparency=1
-    title.Font=Enum.Font.GothamBold
+    title.FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold)
     title.TextSize=14
     title.Text="Auto Return"
     title.TextXAlignment=Enum.TextXAlignment.Left
@@ -901,7 +901,7 @@ do
     detail.Size=UDim2.new(1,-14,0,18)
     detail.Position=UDim2.fromOffset(14,34)
     detail.BackgroundTransparency=1
-    detail.Font=Enum.Font.GothamBold
+    detail.FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold)
     detail.TextSize=10
     detail.TextXAlignment=Enum.TextXAlignment.Left
     detail.TextColor3=Color3.fromRGB(225,225,225)
@@ -939,7 +939,7 @@ do
     hide.BackgroundTransparency=1
     hide.Text="−"
     hide.TextSize=22
-    hide.Font=Enum.Font.GothamBold
+    hide.FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold)
     hide.TextColor3=Color3.fromRGB(225,225,225)
     hide.Parent=button
     local viewportBounds=Instance.new("Frame")
@@ -982,8 +982,9 @@ do
         if control.returnPicker~=pickerOpen then
             control.clearReturn();control.returnPicker=pickerOpen
         end
-        track.BackgroundColor3=control.enabled and Color3.fromRGB(255,122,0) or Color3.fromRGB(34,34,34)
+        track.BackgroundColor3=control.enabled and Color3.fromRGB(255,255,255) or Color3.fromRGB(34,34,34)
         knob.Position=UDim2.fromOffset(control.enabled and 23 or 3,3)
+        knob.BackgroundColor3=control.enabled and Color3.fromRGB(0,0,0) or Color3.fromRGB(255,255,255)
         button.Visible=control.visible
         switch:SetAttribute("Enabled",control.enabled)
         local config=control.config
@@ -1004,7 +1005,7 @@ do
                 data=http:JSONDecode(readfile(path))
                 assert(type(data)=="table" and data.schema==1)
             elseif type(makefolder)=="function" then
-                pcall(makefolder,"ChliseHub")
+                pcall(makefolder,"NexoraHub")
             end
             data.autoReturn=control.enabled
             data.autoExecute=control.autoExecute
@@ -1032,7 +1033,7 @@ do
         control.revision=control.revision+1
         if control.config then control.config.AutoReturn=control.enabled end
         control.refresh()
-        if not control.enabled and _CHLHelpers.activities and _CHLHelpers.activities.restoring then
+        if not control.enabled and _NexoraHelpers.activities and _NexoraHelpers.activities.restoring then
             local nav=env.NexoraHubWorldBuilderNav
             if nav and type(nav.cancel)=="function" then pcall(nav.cancel) end
         end
@@ -1153,7 +1154,7 @@ local statusText = Instance.new("TextLabel")
 statusText.BackgroundTransparency = 1
 statusText.Size = UDim2.new(1, -12, 1, -8)
 statusText.Position = UDim2.fromOffset(6, 4)
-statusText.Font = Enum.Font.GothamBold
+statusText.FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold)
 statusText.TextSize = 12
 statusText.TextColor3 = Color3.new(1, 1, 1)
 statusText.TextWrapped = true
@@ -1162,7 +1163,7 @@ statusText.Parent = statusPanel
 
 local StarterGui = game:GetService("StarterGui")
 local notifyCounter = 0
- function _CHLHelpers.notifyStep(label, ok, detail)
+ function _NexoraHelpers.notifyStep(label, ok, detail)
     notifyCounter += 1
     local prefix = ok and "BERHASIL" or "BELUM SIAP"
     local msg = string.format("%02d. %s: %s", notifyCounter, label, prefix)
@@ -1183,11 +1184,11 @@ local notifyCounter = 0
     end
     task.wait(0.18)
 end
-_CHLHelpers.notifyStep("ScreenGui mobile", true)
+_NexoraHelpers.notifyStep("ScreenGui mobile", true)
 
 -- Keep the status indicator visible during startup, then hide it
 -- after WindUI is confirmed ready.
- function _CHLHelpers.hideStartupStatus()
+ function _NexoraHelpers.hideStartupStatus()
     task.delay(6, function()
         if notifyGui and notifyGui.Parent then notifyGui:Destroy() end
     end)
@@ -1210,7 +1211,7 @@ local breakRunning = false -- forward declaration shared with Place scheduler
 -- V64: independent toggles. Place and Break share ONLY a phase gate.
 -- Collect never waits for, nor pauses, Break.
 local pnbPhase = "PLACE"
- function _CHLHelpers.setPNBPhase(phase, why)
+ function _NexoraHelpers.setPNBPhase(phase, why)
     if pnbPhase == phase then return end
     pnbPhase = phase
     print("[PNB V66 PHASE]", phase, why or "")
@@ -1252,7 +1253,7 @@ local getConsts =
     (debug and debug.getconstants)
     or getconstants
 
- function _CHLHelpers.validWorld(t)
+ function _NexoraHelpers.validWorld(t)
     return type(t) == "table"
         and type(rawget(t, "fg")) == "table"
         and type(rawget(t, "bg")) == "table"
@@ -1261,16 +1262,16 @@ local getConsts =
         and rawget(t, "spawn") ~= nil
 end
 
- function _CHLHelpers.validInv(t)
+ function _NexoraHelpers.validInv(t)
     return type(t) == "table"
         and type(rawget(t, "slots")) == "table"
 
 end
 
-_CHLHelpers.playerRecovery={checked=0,errors=0,invalid=0,valid=0}
- function _CHLHelpers.validState(fn)
+_NexoraHelpers.playerRecovery={checked=0,errors=0,invalid=0,valid=0}
+ function _NexoraHelpers.validState(fn)
     if type(fn) ~= "function" then return false end
-    local stats=_CHLHelpers.playerRecovery
+    local stats=_NexoraHelpers.playerRecovery
     stats.checked+=1
     local ok,s=pcall(fn)
     if not ok then
@@ -1289,15 +1290,15 @@ _CHLHelpers.playerRecovery={checked=0,errors=0,invalid=0,valid=0}
     end
     return valid
 end
- function _CHLHelpers.playerRecoverySummary()
-    local s=_CHLHelpers.playerRecovery
+ function _NexoraHelpers.playerRecoverySummary()
+    local s=_NexoraHelpers.playerRecovery
     if s.checked==0 then return "Player: fungsi state() tidak ditemukan dalam hasil pemindaian." end
     return "Player: diuji "..s.checked..", valid "..s.valid..", error "..s.errors..", format berbeda "..s.invalid
         ..(s.firstError and (" | Error: "..s.firstError) or "")
         ..(s.firstShape and (" | Format: "..s.firstShape) or "")
 end
 
-_CHLHelpers.recoveryReport=(function()
+_NexoraHelpers.recoveryReport=(function()
 return function(missing,stats,en)
     stats=stats or {}
     local function tr(id,english) return en and english or id end
@@ -1350,7 +1351,7 @@ return function(missing,stats,en)
 end
 end)()
 
- function _CHLHelpers.constantsOf(fn)
+ function _NexoraHelpers.constantsOf(fn)
     if type(getConsts) ~= "function" then
         return {}
     end
@@ -1401,7 +1402,7 @@ return function(api)
 end
 
  end)()
- _CHLHelpers.validPlace,_CHLHelpers.placeRecovery=make({
+ _NexoraHelpers.validPlace,_NexoraHelpers.placeRecovery=make({
   info=debug and debug.info,
   constants=function(fn)
    assert(type(getConsts)=='function','Executor constants API unavailable')
@@ -1412,7 +1413,7 @@ end
 -- V67 FIX: Delta may expose proxy/signal-backed tables through getgc().
 -- Numeric indexing on those objects can throw an error (e.g. Signal::2).
 -- Never index a candidate without pcall, and do not trust metatables.
- function _CHLHelpers.safeItemName(candidate, itemId)
+ function _NexoraHelpers.safeItemName(candidate, itemId)
     local ok, name = pcall(function()
         if type(candidate) ~= "table" then return nil end
         local item = rawget(candidate, itemId)
@@ -1422,10 +1423,10 @@ end
     return ok and name or nil
 end
 
- function _CHLHelpers.validDB(candidate)
-    return _CHLHelpers.safeItemName(candidate, 2) == "Dirt"
-        and _CHLHelpers.safeItemName(candidate, 340) == "Chandelier"
-        and _CHLHelpers.safeItemName(candidate, 3004) == "Fish Tank"
+ function _NexoraHelpers.validDB(candidate)
+    return _NexoraHelpers.safeItemName(candidate, 2) == "Dirt"
+        and _NexoraHelpers.safeItemName(candidate, 340) == "Chandelier"
+        and _NexoraHelpers.safeItemName(candidate, 3004) == "Fish Tank"
 end
 
 if type(getgc) ~= "function" then
@@ -1452,7 +1453,7 @@ do
             if type(value)~="table" or type(rawget(value,"enter"))~="function" then return end
             if type(rawget(value,"openPicker"))=="function" or source=="menu-module" then
                 menus[value]=true
-            elseif source=="world-module" or _CHLHelpers.validWorld(value) then
+            elseif source=="world-module" or _NexoraHelpers.validWorld(value) then
                 worlds[value]=true
             end
         end
@@ -1574,7 +1575,7 @@ do
     end
 end
 
-function _CHLHelpers.waitForWorldMenu()
+function _NexoraHelpers.waitForWorldMenu()
     local owner=env.NexoraHubBootGuard
     local waited=false
     local nextEnter,nextConfig=0,0
@@ -1591,7 +1592,7 @@ function _CHLHelpers.waitForWorldMenu()
         nextConfig=os.clock()+10
         if type(readfile)~="function" or type(isfile)~="function" then return end
         local ok,data=pcall(function()
-            local path="ChliseHub/config_"..player.UserId..".json"
+            local path="NexoraHub/config_"..player.UserId..".json"
             if not isfile(path) then return nil end
             return game:GetService("HttpService"):JSONDecode(readfile(path))
         end)
@@ -1660,7 +1661,7 @@ local seen = {}
 local gcObjects = {}
 
 for attempt = 1, 15 do
-    if not _CHLHelpers.waitForWorldMenu() then return end
+    if not _NexoraHelpers.waitForWorldMenu() then return end
     local ok, objects = pcall(function()
         return getgc(true)
     end)
@@ -1672,19 +1673,19 @@ for attempt = 1, 15 do
             if type(obj) == "table" then
 
                 if not refs.world
-                    and _CHLHelpers.validWorld(obj) then
+                    and _NexoraHelpers.validWorld(obj) then
                     refs.world = obj
                 end
 
                 if not refs.inv
-                    and _CHLHelpers.validInv(obj) then
+                    and _NexoraHelpers.validInv(obj) then
                     refs.inv = obj
                 end
 
                 if not refs.state then
                     local fn = rawget(obj, "state")
 
-                    if _CHLHelpers.validState(fn) then
+                    if _NexoraHelpers.validState(fn) then
                         refs.state = fn
                     end
                 end
@@ -1694,7 +1695,7 @@ for attempt = 1, 15 do
 
                 seen[obj] = true
 
-                if _CHLHelpers.validPlace(obj) then
+                if _NexoraHelpers.validPlace(obj) then
                     table.insert(candidates, obj)
                 end
             end
@@ -1719,8 +1720,8 @@ local db = env.NexoraHubItemDB
 local dbSource = "cached"
 
 -- Delta may not implement decompile(). Try safe alternatives first.
- function _CHLHelpers.considerDB(value, sourceName)
-    local ok, isValid = pcall(_CHLHelpers.validDB, value)
+ function _NexoraHelpers.considerDB(value, sourceName)
+    local ok, isValid = pcall(_NexoraHelpers.validDB, value)
     if ok and isValid then
         db = value
         dbSource = sourceName
@@ -1730,19 +1731,19 @@ local dbSource = "cached"
 end
 
 
-if not _CHLHelpers.validDB(db) then
+if not _NexoraHelpers.validDB(db) then
     db = nil
     dbSource = "missing"
 
     -- Search only objects already exposed by the executor.
     for _, object in pairs(gcObjects) do
-        if type(object) == "table" and _CHLHelpers.considerDB(object, "getgc table") then
+        if type(object) == "table" and _NexoraHelpers.considerDB(object, "getgc table") then
             break
         end
     end
 end
 
-if not _CHLHelpers.validDB(db) then
+if not _NexoraHelpers.validDB(db) then
     -- Some executors have getloadedmodules but not decompile.
     -- Restrict require() to item/database-looking module names.
     local moduleCandidates = {}
@@ -1773,13 +1774,13 @@ if not _CHLHelpers.validDB(db) then
     for _, module in ipairs(moduleCandidates) do
         -- Never execute unknown unrelated modules. require() is guarded.
         local ok, result = pcall(require, module)
-        if ok and _CHLHelpers.considerDB(result, "ModuleScript: " .. module:GetFullName()) then
+        if ok and _NexoraHelpers.considerDB(result, "ModuleScript: " .. module:GetFullName()) then
             break
         end
     end
 end
 
-if not _CHLHelpers.validDB(db) and type(getloadedmodules) == "function"
+if not _NexoraHelpers.validDB(db) and type(getloadedmodules) == "function"
     and type(decompile) == "function" then
     local ok, modules = pcall(getloadedmodules)
     if ok and type(modules) == "table" then
@@ -1790,7 +1791,7 @@ if not _CHLHelpers.validDB(db) and type(getloadedmodules) == "function"
                     and source:find('name = "Dirt"', 1, true)
                     and source:find('name = "Chandelier"', 1, true) then
                     local loaded, result = pcall(require, module)
-                    if loaded and _CHLHelpers.considerDB(result, "decompile: " .. module.Name) then
+                    if loaded and _NexoraHelpers.considerDB(result, "decompile: " .. module.Name) then
                         break
                     end
                 end
@@ -1807,20 +1808,20 @@ local ready =
     and refs.inv ~= nil
     and refs.state ~= nil
     and refs.place ~= nil
-    and _CHLHelpers.validDB(db)
+    and _NexoraHelpers.validDB(db)
 
 print("[Recovery] World:", refs.world ~= nil)
 print("[Recovery] Inventory candidate:", refs.inv ~= nil)
 print("[Recovery] Inventory not yet verified against game UI")
 print("[Recovery] Player:", refs.state ~= nil)
 print("[Recovery] Place:", refs.place ~= nil)
-print("[Recovery] ItemDB:", _CHLHelpers.validDB(db), dbSource)
+print("[Recovery] ItemDB:", _NexoraHelpers.validDB(db), dbSource)
 
-_CHLHelpers.notifyStep("World", refs.world ~= nil)
-_CHLHelpers.notifyStep("Inventory kandidat", refs.inv ~= nil, "belum diverifikasi")
-_CHLHelpers.notifyStep("Player", refs.state ~= nil)
-_CHLHelpers.notifyStep("Place", refs.place ~= nil)
-_CHLHelpers.notifyStep("ItemDB", _CHLHelpers.validDB(db), dbSource)
+_NexoraHelpers.notifyStep("World", refs.world ~= nil)
+_NexoraHelpers.notifyStep("Inventory kandidat", refs.inv ~= nil, "belum diverifikasi")
+_NexoraHelpers.notifyStep("Player", refs.state ~= nil)
+_NexoraHelpers.notifyStep("Place", refs.place ~= nil)
+_NexoraHelpers.notifyStep("ItemDB", _NexoraHelpers.validDB(db), dbSource)
 
 if not ready then
     warn("[NexoraHub V68] Recovery incomplete; opening diagnostic UI")
@@ -1832,17 +1833,17 @@ if not ready then
     if not refs.inv then missing[#missing+1] = "Inventory" end
     if not refs.state then missing[#missing+1] = "Player" end
     if not refs.place then missing[#missing+1] = "Place" end
-    if not _CHLHelpers.validDB(db) then missing[#missing+1] = "ItemDB" end
+    if not _NexoraHelpers.validDB(db) then missing[#missing+1] = "ItemDB" end
     local diagnosticEnglish=false
     if type(readfile)=="function" then
         pcall(function()
-            local saved=game:GetService("HttpService"):JSONDecode(readfile("ChliseHub/config_"..player.UserId..".json"))
+            local saved=game:GetService("HttpService"):JSONDecode(readfile("NexoraHub/config_"..player.UserId..".json"))
             diagnosticEnglish=type(saved)=="table" and saved.language=="en"
         end)
     end
-    local report=_CHLHelpers.recoveryReport(missing,_CHLHelpers.playerRecovery,diagnosticEnglish)
+    local report=_NexoraHelpers.recoveryReport(missing,_NexoraHelpers.playerRecovery,diagnosticEnglish)
     if not refs.place then
-        local p=_CHLHelpers.placeRecovery
+        local p=_NexoraHelpers.placeRecovery
         report.details=report.details.."\n"..(diagnosticEnglish and 'Placement candidates: ' or 'Kandidat pasang: ')..#candidates
             ..' | '..(diagnosticEnglish and 'Checked: ' or 'Diperiksa: ')..p.checked
             .."\n"..(diagnosticEnglish and 'Metadata errors: ' or 'Gagal baca parameter: ')..p.metadataErrors
@@ -1871,7 +1872,7 @@ if not ready then
         assert(f, err)
         return f()
     end)
-    _CHLHelpers.notifyStep("WindUI diagnostic download", windOK and diagnosticWind ~= nil)
+    _NexoraHelpers.notifyStep("WindUI diagnostic download", windOK and diagnosticWind ~= nil)
 
     if windOK and diagnosticWind then
         local opened, win = pcall(function()
@@ -1883,7 +1884,7 @@ if not ready then
                 Size = UDim2.fromOffset(350, 300),
             })
         end)
-        _CHLHelpers.notifyStep("WindUI diagnostic window", opened and win ~= nil)
+        _NexoraHelpers.notifyStep("WindUI diagnostic window", opened and win ~= nil)
         if opened and win then
             env.NexoraHubWindow = win
             win:OnClose(function()
@@ -1905,11 +1906,11 @@ if not ready then
             end)
         end
     end
-    _CHLHelpers.notifyStep("PNB", false, diagnostic)
-    _CHLHelpers.hideStartupStatus()
+    _NexoraHelpers.notifyStep("PNB", false, diagnostic)
+    _NexoraHelpers.hideStartupStatus()
     return
 end
-_CHLHelpers.notifyStep("Recovery lengkap", true)
+_NexoraHelpers.notifyStep("Recovery lengkap", true)
 
 local world = refs.world
 local inv = refs.inv
@@ -1934,7 +1935,7 @@ function refs.eventBusy()
 end
 do
     local http=game:GetService("HttpService")
-    local folder="ChliseHub"
+    local folder="NexoraHub"
     local path=folder.."/config_"..player.UserId..".json"
     local name=rawget(world,"name")
     name=type(name)=="string" and name or ""
@@ -2032,7 +2033,7 @@ do
         local liveName=rawget(world,"name")
         liveName=type(liveName)=="string" and liveName or ""
         local premium=env.NexoraHubPremiumRotation
-        if liveName~="" and not _CHLHelpers.worldPickerVisible()
+        if liveName~="" and not _NexoraHelpers.worldPickerVisible()
             and (not config.AppliedWorld or config.AppliedWorld==liveName)
             and not (premium and premium.enabled and premium.current
             and premium.current~=liveName:upper()) then
@@ -2114,7 +2115,7 @@ do
         return ok,ok and nil or tostring(err)
     end
     config.reset=function()
-        if _CHLHelpers.activities then table.clear(config.Activities.states) end
+        if _NexoraHelpers.activities then table.clear(config.Activities.states) end
         config.AutoSave=false
         config.AutoExecute=false
         config.AutoReturn=false
@@ -2139,7 +2140,7 @@ end
 -- Activity intent is independent of transient workers and their UI cleanup.
 do
     local A={controls={},adapters={},restoring=false,replaying=false,ready=false}
-    _CHLHelpers.activities=A
+    _NexoraHelpers.activities=A
     local owner=env.NexoraHubBootGuard
     local data=config.Activities
     data.states=type(data.states)=="table" and data.states or {}
@@ -2181,8 +2182,8 @@ do
         if A.info then pcall(function() A.info:SetDesc(message) end) end
     end
     function A.away()
-        local body=_CHLHelpers.getState()
-        return _CHLHelpers.worldPickerVisible() or not body or body.dead or body.active==false
+        local body=_NexoraHelpers.getState()
+        return _NexoraHelpers.worldPickerVisible() or not body or body.dead or body.active==false
             or (data.world and tostring(rawget(world,"name") or "")~=data.world)
     end
     function A.externalOwner()
@@ -2197,8 +2198,8 @@ do
     end
     function A.capture()
         if A.externalOwner() then return end
-        if A.restoring or guardPaused or not A.any() or _CHLHelpers.worldPickerVisible() then return end
-        local body=_CHLHelpers.getState()
+        if A.restoring or guardPaused or not A.any() or _NexoraHelpers.worldPickerVisible() then return end
+        local body=_NexoraHelpers.getState()
         local name=tostring(rawget(world,"name") or "")
         if not body or body.dead or body.active==false or not body.grounded or name=="" then return end
         local x,y=math.floor(body.x),math.floor(body.y-0.475)
@@ -2254,10 +2255,10 @@ do
             return false
         end
         local name=tostring(rawget(world,"name") or ""):upper()
-        if name=="" or name~=transfer.to or _CHLHelpers.worldPickerVisible() then return false end
+        if name=="" or name~=transfer.to or _NexoraHelpers.worldPickerVisible() then return false end
         local queue=config.Rotation and config.Rotation.multiWorlds
         if type(queue)~="table" or not table.find(queue,name) then return false end
-        local body=_CHLHelpers.getState()
+        local body=_NexoraHelpers.getState()
         if not body or body.dead or body.active==false then return false end
         A.archive()
         data.world=name
@@ -2279,7 +2280,7 @@ do
         if on and not A.replaying then
             -- Explicit manual starts bind the activity to this world.
             local name=tostring(rawget(world,"name") or "")
-            if name=="" or _CHLHelpers.worldPickerVisible() then data.states[id]=false;return end
+            if name=="" or _NexoraHelpers.worldPickerVisible() then data.states[id]=false;return end
             if data.world~=name then
                 -- Preserve the old world's intent before starting a new job.
                 local saved=data.byWorld[name]
@@ -2303,7 +2304,7 @@ do
             if guard and guard() then return callback(value) end
             if value and not A.replaying and not A.restoring and A.applyWorld
                 and config.AppliedWorld~=tostring(rawget(world,"name") or "")
-                and not _CHLHelpers.worldPickerVisible() then
+                and not _NexoraHelpers.worldPickerVisible() then
                 A.suspend("manual activity in new world")
                 A.applyWorld(tostring(rawget(world,"name") or ""))
             end
@@ -2372,16 +2373,16 @@ do
                 local stable,nextEnter=nil,0
                 while eligible() do
                     if guardPaused then stable=nil;task.wait(0.5);continue end
-                    local body=_CHLHelpers.getState()
+                    local body=_NexoraHelpers.getState()
                     local name=tostring(rawget(world,"name") or "")
                     A.adoptRotationTransfer()
                     if data.world and name==data.world and body and body.grounded and not body.dead
-                        and body.active~=false and not _CHLHelpers.worldPickerVisible() then
+                        and body.active~=false and not _NexoraHelpers.worldPickerVisible() then
                         stable=stable or os.clock()
                         if os.clock()-stable>=1.5 then break end
                     else
                         stable=nil
-                        if name~="" and name~=data.world and not _CHLHelpers.worldPickerVisible() then
+                        if name~="" and name~=data.world and not _NexoraHelpers.worldPickerVisible() then
                             A.suspend("manual world visit");return
                         end
                         if data.world and os.clock()>=nextEnter then
@@ -2404,7 +2405,7 @@ do
                 if A.isPNB() then
                     local point=A.pnbPoint(data.world)
                     if not point then error("Simpan Posisi Break world "..tostring(data.world).." untuk PNB") end
-                    local body=_CHLHelpers.getState()
+                    local body=_NexoraHelpers.getState()
                     if math.floor(body.x)~=point.x or math.floor(body.y-0.475)~=point.y then
                         A.report("PNB ke Posisi Break "..point.x..","..point.y)
                         local nav=env.NexoraHubWorldBuilderNav
@@ -2493,11 +2494,11 @@ pcall(function()
     end
 end)
 
- function _CHLHelpers.canAddInventory(obj)
-    return _CHLHelpers.validInv(obj) and type(obj.add) == "function"
+ function _NexoraHelpers.canAddInventory(obj)
+    return _NexoraHelpers.validInv(obj) and type(obj.add) == "function"
 end
 
- function _CHLHelpers.getUpvaluesSafe(fn)
+ function _NexoraHelpers.getUpvaluesSafe(fn)
     local result = {}
     if type(fn) ~= "function" then return result end
     local all = debug and debug.getupvalues
@@ -2520,18 +2521,18 @@ end
 
 local inventorySelected, inventorySource
 local inventoryLastScan = 0
- function _CHLHelpers.getGameInventory(force)
-    if inventorySelected and _CHLHelpers.canAddInventory(inventorySelected) and not force then
+ function _NexoraHelpers.getGameInventory(force)
+    if inventorySelected and _NexoraHelpers.canAddInventory(inventorySelected) and not force then
         return inventorySelected, inventorySource
     end
     if not force and os.clock() - inventoryLastScan < 2 then
         return nil, "scan cooldown"
     end
     inventoryLastScan = os.clock()
-    _CHLHelpers.hitchMark("getGameInventory scan")
+    _NexoraHelpers.hitchMark("getGameInventory scan")
     local entries, known = {}, {}
     local function offer(obj, tag, bonus)
-        if not _CHLHelpers.canAddInventory(obj) then return end
+        if not _NexoraHelpers.canAddInventory(obj) then return end
         local score = bonus or 0
         if type(obj.count) == "function" then score += 10 end
         if type(obj.room) == "function" then score += 10 end
@@ -2549,11 +2550,11 @@ local inventoryLastScan = 0
     end
     -- This is the world-native reference path also used by ANCH.
     for _, name in ipairs({"backpackNow", "dropTaken"}) do
-        for _, v in ipairs(_CHLHelpers.getUpvaluesSafe(rawget(world, name))) do
+        for _, v in ipairs(_NexoraHelpers.getUpvaluesSafe(rawget(world, name))) do
             if type(v) == "table" then
                 offer(v, "world."..name.." upvalue", name == "backpackNow" and 90 or 45)
             elseif type(v) == "function" and name == "dropTaken" then
-                for _, nested in ipairs(_CHLHelpers.getUpvaluesSafe(v)) do
+                for _, nested in ipairs(_NexoraHelpers.getUpvaluesSafe(v)) do
                     if type(nested) == "table" then
                         offer(nested, "dropTaken nested upvalue", 50)
                     end
@@ -2596,13 +2597,13 @@ local inventoryLastScan = 0
     return nil, "no instance supporting add() and slots"
 end
 
-local liveInventory, inventorySource = _CHLHelpers.getGameInventory(true)
+local liveInventory, inventorySource = _NexoraHelpers.getGameInventory(true)
 print("[Inventory V51] Module available:", inventoryModule ~= nil)
 print("[Inventory V51] Live candidate:", liveInventory ~= nil, inventorySource,
     "(selected by native references; not independently server verified)")
 
 local inventoryUiLast=0
- function _CHLHelpers.refreshInventoryGui(target,force)
+ function _NexoraHelpers.refreshInventoryGui(target,force)
     if not target then return false end
     -- PNB collector could Fire a full inventory UI rebuild for EVERY UID.
     -- Batch these cosmetic refreshes; inventory state updates still happen.
@@ -2631,7 +2632,7 @@ local gridAnchor = nil
 local gridAnchorWorld = nil
 
 local savedPlaceGrid = env.NexoraHubSavedPlaceGrid
- function _CHLHelpers.restorePlacePreset()
+ function _NexoraHelpers.restorePlacePreset()
     local p = savedPlaceGrid
     if type(p) ~= "table" or type(p.offsets) ~= "table" then
         return false
@@ -2656,7 +2657,7 @@ local toggleControl
 local changingToggle = false
 local lastPlaceAt = 0
 
- function _CHLHelpers.getState()
+ function _NexoraHelpers.getState()
     local ok, s = pcall(refs.state)
 
     if ok and type(s) == "table"
@@ -2671,7 +2672,7 @@ end
 
 -- V46: Inventory source audit. A random `slots` table is not proof
 -- of the actual game inventory. Multiple sources may exist in getgc.
- function _CHLHelpers.slotItemCount(slots, id)
+ function _NexoraHelpers.slotItemCount(slots, id)
     if type(slots) ~= "table" then return nil end
     local total, found, schema = 0, false, nil
     for k, slot in pairs(slots) do
@@ -2690,11 +2691,11 @@ end
     return found and total or nil, schema
 end
 
- function _CHLHelpers.inventoryCandidates()
-        _CHLHelpers.hitchMark("inventoryCandidates")
+ function _NexoraHelpers.inventoryCandidates()
+        _NexoraHelpers.hitchMark("inventoryCandidates")
     local result, seenInv = {}, {}
     local function offer(obj, tag)
-        if _CHLHelpers.validInv(obj) and not seenInv[obj] then
+        if _NexoraHelpers.validInv(obj) and not seenInv[obj] then
             seenInv[obj] = true
             table.insert(result, {obj=obj, tag=tag})
         end
@@ -2705,7 +2706,7 @@ end
         local ok, objects = pcall(getgc, true)
         if ok and type(objects) == "table" then
             for _, obj in pairs(objects) do
-                if type(obj) == "table" and _CHLHelpers.validInv(obj) then
+                if type(obj) == "table" and _NexoraHelpers.validInv(obj) then
                     offer(obj, "live-gc")
                     if #result >= 50 then break end
                 end
@@ -2717,24 +2718,24 @@ end
 
 -- Use counts only as independent, unverified hints until the correct
 -- inventory reference has been identified by a manual pickup delta.
- function _CHLHelpers.countItem(id)
-    local active = _CHLHelpers.getGameInventory()
+ function _NexoraHelpers.countItem(id)
+    local active = _NexoraHelpers.getGameInventory()
     if active then
         if type(active.count) == "function" then
             local ok, n = pcall(function() return active:count(id) end)
             if ok and type(n) == "number" then return n end
         end
-        return _CHLHelpers.slotItemCount(active.slots, id) or 0
+        return _NexoraHelpers.slotItemCount(active.slots, id) or 0
     end
     -- No authoritative inventory found. Do not fake a count.
-    return _CHLHelpers.slotItemCount(inv and inv.slots, id) or 0
+    return _NexoraHelpers.slotItemCount(inv and inv.slots, id) or 0
 end
 
- function _CHLHelpers.inventoryAudit(id)
+ function _NexoraHelpers.inventoryAudit(id)
     print("=== V46 INVENTORY SOURCES | Item", id, "===")
-    local candidates = _CHLHelpers.inventoryCandidates()
+    local candidates = _NexoraHelpers.inventoryCandidates()
     for i, c in ipairs(candidates) do
-        local n, schema = _CHLHelpers.slotItemCount(c.obj.slots, id)
+        local n, schema = _NexoraHelpers.slotItemCount(c.obj.slots, id)
         local slotsN = 0
         for _ in pairs(c.obj.slots) do slotsN += 1 end
         print("[INV SOURCE]", i, c.tag,
@@ -2752,7 +2753,7 @@ end
 -- Do NOT mutate inventory locally on placement.
 -- A tile appearing locally does not prove a server-side placement.
 
- function _CHLHelpers.tileAt(layer, x, y)
+ function _NexoraHelpers.tileAt(layer, x, y)
     if x < 0 or y < 0
         or x >= world.w
         or y >= world.h then
@@ -2765,14 +2766,14 @@ end
     return row and row[x] or nil
 end
 
- function _CHLHelpers.getLayer(id)
+ function _NexoraHelpers.getLayer(id)
     local item = db[id]
 
     return item and item.background
         and "bg" or "fg"
 end
 
- function _CHLHelpers.canBuild(x, y)
+ function _NexoraHelpers.canBuild(x, y)
     local fn = world.areas
         and world.areas.mayBuild
 
@@ -2787,7 +2788,7 @@ end
     return ok and allowed == true
 end
 
- function _CHLHelpers.inRange(s, x, y)
+ function _NexoraHelpers.inRange(s, x, y)
     local dx = (x + 0.5) - s.x
     local dy = (y + 0.5) - (s.y - 0.475)
 
@@ -2795,7 +2796,7 @@ end
         <= MAX_RANGE * MAX_RANGE
 end
 
- function _CHLHelpers.selectedCount()
+ function _NexoraHelpers.selectedCount()
     local count = 0
 
     for _ in pairs(selectedOffsets) do
@@ -2805,12 +2806,12 @@ end
     return count
 end
 
- function _CHLHelpers.stopAuto()
+ function _NexoraHelpers.stopAuto()
     running = false
     env.NexoraHubGridStop = true
 end
 
- function _CHLHelpers.resetToggle()
+ function _NexoraHelpers.resetToggle()
     if toggleControl and not changingToggle then
         changingToggle = true
 
@@ -2822,7 +2823,7 @@ end
     end
 end
 
- function _CHLHelpers.activeToken(token)
+ function _NexoraHelpers.activeToken(token)
     return running
         and not env.NexoraHubGridStop
         and env.NexoraHubGridToken == token
@@ -2857,7 +2858,7 @@ local getUpvalues =
 
 -- Identify the game's character arm renderer.
 
- function _CHLHelpers.isArmFn(fn)
+ function _NexoraHelpers.isArmFn(fn)
     if type(fn) ~= "function" then
         return false
     end
@@ -2865,7 +2866,7 @@ local getUpvalues =
     -- GrowBlox renderer constants are version/case-sensitive.
     -- Scanner verified "Forearm" and "punchReach" on RenderStepped.
     local forearm,punch=false,false
-    for _, c in pairs(_CHLHelpers.constantsOf(fn)) do
+    for _, c in pairs(_NexoraHelpers.constantsOf(fn)) do
         if type(c)=="string" then
             local low=string.lower(c)
             if string.find(low,"forearm",1,true) then forearm=true end
@@ -2875,7 +2876,7 @@ local getUpvalues =
     return forearm and punch
 end
 
- function _CHLHelpers.readUpvalues(fn)
+ function _NexoraHelpers.readUpvalues(fn)
     if type(getUpvalues) ~= "function" then
         return {}
     end
@@ -2891,7 +2892,7 @@ end
 
 local armDiagAt=0
 local armFindAt=-10
- function _CHLHelpers.bindArm(fn)
+ function _NexoraHelpers.bindArm(fn)
     if type(getUpvalue)~="function"
         or type(setUpvalue)~="function" then return false end
     local candidates={}
@@ -2950,7 +2951,7 @@ local armFindAt=-10
     return true
 end
 
- function _CHLHelpers.findArm()
+ function _NexoraHelpers.findArm()
     if Anim.fn then return true end
     -- Avoid scanning every renderer callback on each placement.
     if os.clock()-armFindAt<5 then return false end
@@ -2986,11 +2987,11 @@ end
                             and type(renderFn) == "function" then
 
                             -- Renderer itself may be the RenderStepped handler.
-                            if _CHLHelpers.isArmFn(renderFn) and _CHLHelpers.bindArm(renderFn) then
+                            if _NexoraHelpers.isArmFn(renderFn) and _NexoraHelpers.bindArm(renderFn) then
                                 return true
                             end
-                            for _,fn in pairs(_CHLHelpers.readUpvalues(renderFn)) do
-                                if _CHLHelpers.isArmFn(fn) and _CHLHelpers.bindArm(fn) then
+                            for _,fn in pairs(_NexoraHelpers.readUpvalues(renderFn)) do
+                                if _NexoraHelpers.isArmFn(fn) and _NexoraHelpers.bindArm(fn) then
                                     return true
                                 end
                             end
@@ -3003,7 +3004,7 @@ end
 
     -- Fallback: find matching renderer in the cached GC snapshot.
     for _, fn in pairs(gcObjects) do
-        if _CHLHelpers.isArmFn(fn) and _CHLHelpers.bindArm(fn) then return true end
+        if _NexoraHelpers.isArmFn(fn) and _NexoraHelpers.bindArm(fn) then return true end
     end
     if os.clock()-armDiagAt>12 then
         armDiagAt=os.clock()
@@ -3012,7 +3013,7 @@ end
     return false
 end
 
- function _CHLHelpers.findParticles()
+ function _NexoraHelpers.findParticles()
     local found = {}
 
     for _, obj in pairs(gcObjects) do
@@ -3044,13 +3045,13 @@ end
     return false
 end
 
- function _CHLHelpers.swing(x, y)
+ function _NexoraHelpers.swing(x, y)
     local S=Anim.state
     if S then
         local ok=pcall(function()
             local w=tonumber(world.w) or 100
             local now=os.clock()
-            local st=_CHLHelpers.getState()
+            local st=_NexoraHelpers.getState()
             local facing=(st and x+0.5<st.x) and -1 or 1
             -- ArmDiag3 (manual punch): the game writes S.action =
             -- {t,x,y,facing,kind="punch"} + lastPunchAt/Key + facing.
@@ -3070,7 +3071,7 @@ end
         return false
     end
 
-    local s = _CHLHelpers.getState()
+    local s = _NexoraHelpers.getState()
 
     if not s then
         return false
@@ -3102,7 +3103,7 @@ end
     return false
 end
 
- function _CHLHelpers.puff(x, y)
+ function _NexoraHelpers.puff(x, y)
     local particles = Anim.particles
 
     if not particles then
@@ -3116,14 +3117,14 @@ end
     return ok
 end
 
- function _CHLHelpers.fallbackActionFX(x,y,kind)
+ function _NexoraHelpers.fallbackActionFX(x,y,kind)
     -- The renderer on this GrowBlox revision exposes no VERIFIED writable
     -- arm-action upvalue. Use the game's own already-recovered particle pool
     -- as a lightweight VISUAL fallback; never replace unknown upvalues.
     local now=os.clock()
     if now-(Anim.lastFallbackAt or 0)>=0.15 then
         Anim.lastFallbackAt=now
-        if _CHLHelpers.puff(x,y) then Anim.fallbackFX+=1 end
+        if _NexoraHelpers.puff(x,y) then Anim.fallbackFX+=1 end
     end
     if now-(Anim.lastDiagnostic or 0)>=20 then
         Anim.lastDiagnostic=now
@@ -3133,26 +3134,26 @@ end
     end
 end
 
- function _CHLHelpers.placeAnimation(x, y, id)
+ function _NexoraHelpers.placeAnimation(x, y, id)
     -- Native Place continues to own gameplay; this is client-only visual.
-    if not Anim.fn then _CHLHelpers.findArm() end
-    local armPlayed=_CHLHelpers.swing(x,y)
+    if not Anim.fn then _NexoraHelpers.findArm() end
+    local armPlayed=_NexoraHelpers.swing(x,y)
     local item=db[id]
     local isSeed=item and item.kind=="seed"
     if not armPlayed then
         -- Seeds previously showed NO animation at all when arm binding
         -- failed. Display native local particle feedback for both types.
-        _CHLHelpers.fallbackActionFX(x,y,"Place")
+        _NexoraHelpers.fallbackActionFX(x,y,"Place")
     elseif not isSeed then
-        _CHLHelpers.puff(x,y)
+        _NexoraHelpers.puff(x,y)
     end
 end
 
 print("[Animation] Finding arm renderer...")
 
 do -- one-time animation probe; release temporary registers afterwards
-    local armReady = _CHLHelpers.findArm()
-    local particleReady = _CHLHelpers.findParticles()
+    local armReady = _NexoraHelpers.findArm()
+    local particleReady = _NexoraHelpers.findParticles()
     print("[Animation] Arm:", armReady,
         "| native renderer unavailable means local particle fallback")
     print("[Animation] Particles:", particleReady)
@@ -3166,11 +3167,11 @@ env.NexoraHubAnimation = Anim
 -- Only the LAST explicitly selected Collect priority tile may keep
 -- Place/Break cycling when a dropped item remains on that tile.
 -- Other priority tiles retain the original drop protection.
- function _CHLHelpers.isFinalCollectPriorityTile(x, y)
+ function _NexoraHelpers.isFinalCollectPriorityTile(x, y)
     local last = env.NexoraHubCollectLastPriorityOffset
     if type(last) ~= "table" or type(last.dx) ~= "number"
         or type(last.dy) ~= "number" then return false end
-    local s = _CHLHelpers.getState()
+    local s = _NexoraHelpers.getState()
     if not s then return false end
     return x == math.floor(s.x) + last.dx
         and y == math.floor(s.y - 0.475) + last.dy
@@ -3191,8 +3192,8 @@ do
             drop.display=record.display
             drop.nexoraZeroRefusals=0
             drop.failN=0
-            if type(_CHLHelpers.collectGhostRestored)=="function" then
-                _CHLHelpers.collectGhostRestored(drop)
+            if type(_NexoraHelpers.collectGhostRestored)=="function" then
+                _NexoraHelpers.collectGhostRestored(drop)
             end
         end
         if show and typeof(record.frame)=="Instance" then
@@ -3212,7 +3213,7 @@ do
         local name=tostring(rawget(world,"name") or "")
         if hidden.worldName~=name then hidden.restoreAll(false);hidden.worldName=name end
     end
-    function _CHLHelpers.isHiddenCollectDrop(drop)
+    function _NexoraHelpers.isHiddenCollectDrop(drop)
         if type(drop)~="table" then return false end
         syncWorld()
         local record=hidden.entries[drop.uid]
@@ -3229,10 +3230,10 @@ do
         end
         return true
     end
-    function _CHLHelpers.hideRejectedCollectDrop(drop)
+    function _NexoraHelpers.hideRejectedCollectDrop(drop)
         if type(drop)~="table" or type(drop.uid)~="number"
             or (tonumber(drop.n) or 0)<=0 then return false end
-        if _CHLHelpers.isHiddenCollectDrop(drop) then return true end
+        if _NexoraHelpers.isHiddenCollectDrop(drop) then return true end
         if drop.display then return false end
         local record={drop=drop,id=drop.id,n=drop.n,x=drop.x,y=drop.y,
             frame=drop.frame,display=drop.display}
@@ -3242,7 +3243,7 @@ do
         hidden.entries[drop.uid]=record
         drop.nexoraHiddenRejected=record
         drop.display=true -- prevent the native client pickup worker retrying this ghost
-        _CHLHelpers.isHiddenCollectDrop(drop)
+        _NexoraHelpers.isHiddenCollectDrop(drop)
         print("[COLLECT LOCAL HIDDEN] UID",drop.uid,"ID",drop.id,
             "| 3 zero responses; not awarded; restore on fresh drop data")
         return true
@@ -3253,44 +3254,44 @@ do
             task.wait(0.5)
             syncWorld()
             for _,record in pairs(hidden.entries) do
-                _CHLHelpers.isHiddenCollectDrop(record.drop)
+                _NexoraHelpers.isHiddenCollectDrop(record.drop)
             end
         end
     end)
 end
 
 local placeDropLogAt = {}
- function _CHLHelpers.markPNBBreak(x,y,layer)
-    local state=_CHLHelpers.pnbDropState
+ function _NexoraHelpers.markPNBBreak(x,y,layer)
+    local state=_NexoraHelpers.pnbDropState
     local name=tostring(rawget(world,"name") or "")
     if not state or state.name~=name or state.fg~=world.fg then
         state={name=name,fg=world.fg,tiles={}}
-        _CHLHelpers.pnbDropState=state
+        _NexoraHelpers.pnbDropState=state
     end
     state.tiles[x..","..y]={layer=layer,at=os.clock()}
 end
 
- function _CHLHelpers.pnbDropSettling(x,y)
-    local state=_CHLHelpers.pnbDropState
+ function _NexoraHelpers.pnbDropSettling(x,y)
+    local state=_NexoraHelpers.pnbDropState
     if not state or state.name~=tostring(rawget(world,"name") or "")
         or state.fg~=world.fg then return false end
     local key=x..","..y
     local record=state.tiles[key]
     if not record then return false end
     if os.clock()-record.at>5 then state.tiles[key]=nil;return false end
-    if _CHLHelpers.tileAt(record.layer,x,y)~=0 then record.emptyAt=nil;return false end
+    if _NexoraHelpers.tileAt(record.layer,x,y)~=0 then record.emptyAt=nil;return false end
     record.emptyAt=record.emptyAt or os.clock()
     if os.clock()-record.emptyAt<0.25 then return true end
     state.tiles[key]=nil
     return false
 end
 
- function _CHLHelpers.hasDropAtPlaceTile(x, y, forceFresh)
-    if _CHLHelpers.pnbDropSettling(x,y) then return true end
+ function _NexoraHelpers.hasDropAtPlaceTile(x, y, forceFresh)
+    if _NexoraHelpers.pnbDropSettling(x,y) then return true end
     local listFn=rawget(world,"dropList")
     if type(listFn)~="function" then return nil end
     local now=os.clock()
-    local cache=_CHLHelpers.placeDropCache
+    local cache=_NexoraHelpers.placeDropCache
     local name=tostring(rawget(world,"name") or "")
     if forceFresh or not cache or cache.name~=name or cache.fg~=world.fg
         or now-cache.at>=0.05 then
@@ -3299,7 +3300,7 @@ end
         cache={name=name,fg=world.fg,at=now,tiles={}}
         for _,drop in pairs(drops) do
             if type(drop)=="table" and type(drop.x)=="number" and type(drop.y)=="number"
-                and (tonumber(drop.n) or 0)>0 and not _CHLHelpers.isHiddenCollectDrop(drop) then
+                and (tonumber(drop.n) or 0)>0 and not _NexoraHelpers.isHiddenCollectDrop(drop) then
                 -- Native drop sprites are 0.6 tiles wide/high; their visible
                 -- bounds can overlap a tile beside the floored center.
                 local minX,maxX=math.floor(drop.x-0.3),math.floor(drop.x+0.3-0.000001)
@@ -3314,17 +3315,17 @@ end
                 end
             end
         end
-        _CHLHelpers.placeDropCache=cache
+        _NexoraHelpers.placeDropCache=cache
     end
     for _,drop in ipairs(cache.tiles[x..","..y] or {}) do
-        if (tonumber(drop.n) or 0)>0 and not _CHLHelpers.isHiddenCollectDrop(drop) then
+        if (tonumber(drop.n) or 0)>0 and not _NexoraHelpers.isHiddenCollectDrop(drop) then
             return true,drop
         end
     end
     return false
 end
 
- function _CHLHelpers.logPlaceDropSkip(x, y, drop)
+ function _NexoraHelpers.logPlaceDropSkip(x, y, drop)
     local k = tostring(x) .. "," .. tostring(y)
     local now = os.clock()
     if now - (placeDropLogAt[k] or -100) >= 2 then
@@ -3339,23 +3340,23 @@ end
 -- 4. SIMULATED PLACE
 --==================================================
 
- function _CHLHelpers.placeDropHold(x,y,fresh)
+ function _NexoraHelpers.placeDropHold(x,y,fresh)
     if config.PNB.ignorePlaceDrops==true then return false end
-    return _CHLHelpers.hasDropAtPlaceTile(x,y,fresh)
+    return _NexoraHelpers.hasDropAtPlaceTile(x,y,fresh)
 end
 
- function _CHLHelpers.placeStock(id)
+ function _NexoraHelpers.placeStock(id)
     local bfg=env.NexoraHubBFGRuntime
     if bfg and bfg.active then return bfg.valid(id) and 1 or 0 end
-    return _CHLHelpers.countItem(id)
+    return _NexoraHelpers.countItem(id)
 end
- function _CHLHelpers.placeAllowed(x,y)
+ function _NexoraHelpers.placeAllowed(x,y)
     local bfg=env.NexoraHubBFGRuntime
     if bfg and bfg.active then return bfg.valid(bfg.id) end
-    return _CHLHelpers.canBuild(x,y)
+    return _NexoraHelpers.canBuild(x,y)
 end
 
- function _CHLHelpers.simulatePlace(x, y, id, token)
+ function _NexoraHelpers.simulatePlace(x, y, id, token)
     if dropPause or guardPaused then return false, "Auto Drop pause" end
     local item = db[id]
 
@@ -3363,10 +3364,10 @@ end
         return false, "Item invalid"
     end
 
-    local layer = _CHLHelpers.getLayer(id)
+    local layer = _NexoraHelpers.getLayer(id)
 
-    local fg = _CHLHelpers.tileAt("fg", x, y)
-    local bg = _CHLHelpers.tileAt("bg", x, y)
+    local fg = _NexoraHelpers.tileAt("fg", x, y)
+    local bg = _NexoraHelpers.tileAt("bg", x, y)
 
     if fg == nil or bg == nil then
         return false, "Outside world"
@@ -3381,24 +3382,24 @@ end
 
     -- Every PNB tile waits for its drops, including the final priority tile.
     do
-        local held = _CHLHelpers.placeDropHold(x, y)
+        local held = _NexoraHelpers.placeDropHold(x, y)
         if held == nil then return false, "Drop list unavailable" end
         if held then return false, "Drop still present" end
     end
 
-    local stockBefore = _CHLHelpers.placeStock(id)
+    local stockBefore = _NexoraHelpers.placeStock(id)
 
     if stockBefore <= 0 then
         return false, "Item habis"
     end
 
-    local s = _CHLHelpers.getState()
+    local s = _NexoraHelpers.getState()
 
-    if not s or not _CHLHelpers.inRange(s, x, y) then
+    if not s or not _NexoraHelpers.inRange(s, x, y) then
         return false, "Out of range"
     end
 
-    if not _CHLHelpers.placeAllowed(x, y) then
+    if not _NexoraHelpers.placeAllowed(x, y) then
         return false, "Build not allowed"
     end
 
@@ -3406,7 +3407,7 @@ end
         lastPlaceAt + placeMs / 1000
 
     while os.clock() < nextAllowedAt do
-        if not _CHLHelpers.activeToken(token) then
+        if not _NexoraHelpers.activeToken(token) then
             return false, "Stopped"
         end
 
@@ -3418,16 +3419,16 @@ end
         )
     end
 
-    if not _CHLHelpers.activeToken(token) then
+    if not _NexoraHelpers.activeToken(token) then
         return false, "Stopped"
     end
 
-    if _CHLHelpers.tileAt(layer, x, y) ~= 0 then
+    if _NexoraHelpers.tileAt(layer, x, y) ~= 0 then
         return false, "Tile changed"
     end
 
     -- Player-relative targets become obsolete after crossing a tile.
-    local stateNow = _CHLHelpers.getState()
+    local stateNow = _NexoraHelpers.getState()
     if not stateNow or not gridAnchor
         or math.floor(stateNow.x) ~= gridAnchor.x
         or math.floor(stateNow.y - 0.475) ~= gridAnchor.y then
@@ -3436,35 +3437,35 @@ end
 
     -- Recheck after the speed delay: drops can appear while Break runs.
     do
-        local held = _CHLHelpers.placeDropHold(x, y)
+        local held = _NexoraHelpers.placeDropHold(x, y)
         if held == nil then return false, "Drop list unavailable" end
         if held then return false, "Drop still present" end
     end
 
-    if _CHLHelpers.placeStock(id) <= 0 then
+    if _NexoraHelpers.placeStock(id) <= 0 then
         return false, "Item habis"
     end
 
-    local freshState = _CHLHelpers.getState()
+    local freshState = _NexoraHelpers.getState()
 
     if not freshState
-        or not _CHLHelpers.inRange(freshState, x, y)
-        or not _CHLHelpers.placeAllowed(x, y) then
+        or not _NexoraHelpers.inRange(freshState, x, y)
+        or not _NexoraHelpers.placeAllowed(x, y) then
 
         return false, "Pre-place check failed"
     end
 
     -- The animation is local only.
-    _CHLHelpers.placeAnimation(x, y, id)
+    _NexoraHelpers.placeAnimation(x, y, id)
 
     lastPlaceAt = os.clock()
 
     if dropPause or guardPaused then return false, "Auto Drop pause" end
     -- Final fresh read after animation/any yielding helper, immediately before sending.
-    local held,drop = _CHLHelpers.placeDropHold(x,y,true)
+    local held,drop = _NexoraHelpers.placeDropHold(x,y,true)
     if held == nil then return false, "Drop list unavailable" end
     if held then
-        _CHLHelpers.logPlaceDropSkip(x,y,drop)
+        _NexoraHelpers.logPlaceDropSkip(x,y,drop)
         return false, "Drop still present"
     end
     local bfg=env.NexoraHubBFGRuntime
@@ -3491,19 +3492,19 @@ end
 
     while os.clock() < deadline do
         
-if _CHLHelpers.tileAt(layer, x, y) == id then
+if _NexoraHelpers.tileAt(layer, x, y) == id then
 
     -- V65: visible immediately; do not impose extra 100ms per tile.
-    local stockAfter = _CHLHelpers.placeStock(id)
+    local stockAfter = _NexoraHelpers.placeStock(id)
     -- premium.6: native place updates the tile but does not consume the
     -- bag client-side, so PNB never showed the block count going down
     -- (Dirt Farm slow place already debits this way). Debit once.
     if stockAfter == stockBefore and env.NexoraHubPlaceDebit ~= false then
-        local bag = _CHLHelpers.getGameInventory()
+        local bag = _NexoraHelpers.getGameInventory()
         if bag and type(bag.remove) == "function"
             and pcall(function() bag:remove(id, 1) end) then
-            _CHLHelpers.refreshInventoryGui(bag)
-            stockAfter = _CHLHelpers.placeStock(id)
+            _NexoraHelpers.refreshInventoryGui(bag)
+            stockAfter = _NexoraHelpers.placeStock(id)
         end
     end
     print("[PLACE OBSERVED]", item.name,
@@ -3514,7 +3515,7 @@ if _CHLHelpers.tileAt(layer, x, y) == id then
 end
 
 
-        if not _CHLHelpers.activeToken(token) then
+        if not _NexoraHelpers.activeToken(token) then
             return false, "Stopped"
         end
 
@@ -3545,11 +3546,11 @@ end)
 
 if not okWind or not WindUI then
     warn("[NexoraHub V68] WindUI failed:", WindUI)
-    _CHLHelpers.notifyStep("WindUI", false, tostring(WindUI))
+    _NexoraHelpers.notifyStep("WindUI", false, tostring(WindUI))
     return
 end
 
-_CHLHelpers.notifyStep("WindUI dimuat", true)
+_NexoraHelpers.notifyStep("WindUI dimuat", true)
 
 -- Important: no WindUI:SetParent() here.
 -- Use the EXACT minimal CreateWindow options that were visible
@@ -3567,7 +3568,7 @@ end)
 
 if not okWindow or not Window then
     warn("[NexoraHub V68] Window failed:", Window)
-    _CHLHelpers.notifyStep("Window NexoraHub", false, tostring(Window))
+    _NexoraHelpers.notifyStep("Window NexoraHub", false, tostring(Window))
     return
 end
 
@@ -3614,7 +3615,7 @@ return function(H)
 end
 
 end)()
-install(_CHLHelpers)
+install(_NexoraHelpers)
 end
 if config.StartMinimized then Window:Close() end
 
@@ -4178,14 +4179,14 @@ do
     controller:Bind(root)
     return controller
 end
-    _CHLHelpers.locale=createLocale(Window.Gui,config.Language,catalog)
-    env.NexoraHubLanguageRuntime=_CHLHelpers.locale
+    _NexoraHelpers.locale=createLocale(Window.Gui,config.Language,catalog)
+    env.NexoraHubLanguageRuntime=_NexoraHelpers.locale
     local returnGui=playerGui:FindFirstChild("NexoraHubReturnControl")
-    if returnGui then _CHLHelpers.locale:Bind(returnGui) end
+    if returnGui then _NexoraHelpers.locale:Bind(returnGui) end
     local styleGridPopup=WindUI.StyleGridPopup
     function WindUI:StyleGridPopup(frame)
         styleGridPopup(self,frame)
-        _CHLHelpers.locale:Bind(frame)
+        _NexoraHelpers.locale:Bind(frame)
     end
 end
 do
@@ -4202,10 +4203,10 @@ do
         end
         local white = Color3.fromRGB(255,255,255)
         local muted = Color3.fromRGB(225,225,225)
-        local red = Color3.fromRGB(255,122,0)
+        local red = Color3.fromRGB(255,255,255)
         local function label(parent, value, size, bold)
             return make("TextLabel", {BackgroundTransparency=1, Text=value, TextColor3=white,
-                TextSize=size, Font=bold and Enum.Font.GothamBold or Enum.Font.GothamBold,
+                TextSize=size, FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),
                 TextXAlignment=Enum.TextXAlignment.Left, TextWrapped=true}, parent)
         end
         local heading = label(page, "Profil", 22, true)
@@ -4215,7 +4216,7 @@ do
         local identity = make("Frame", {BackgroundColor3=Color3.fromRGB(14,14,14),
             BorderSizePixel=0, Size=UDim2.new(1, 0, 0, 116), LayoutOrder=1}, page)
         make("UICorner", {CornerRadius=UDim.new(0, 10)}, identity)
-        make("UIStroke", {Color=Color3.fromRGB(255,122,0), Thickness=1.5, ApplyStrokeMode=Enum.ApplyStrokeMode.Border}, identity)
+        make("UIStroke", {Color=Color3.fromRGB(255,255,255), Thickness=1.5, ApplyStrokeMode=Enum.ApplyStrokeMode.Border}, identity)
         local avatar = make("ImageLabel", {BackgroundColor3=Color3.fromRGB(34,34,34),
             BorderSizePixel=0, Position=UDim2.fromOffset(16, 22), Size=UDim2.fromOffset(64, 64),
             Image="rbxthumb://type=AvatarHeadShot&id=" .. account.UserId .. "&w=150&h=150"}, identity)
@@ -4233,12 +4234,12 @@ do
         username.TextTruncate = Enum.TextTruncate.AtEnd
         local badge = make("TextLabel", {Position=UDim2.fromOffset(96, 76),
             Size=UDim2.fromOffset(96, 24), BackgroundColor3=red, BorderSizePixel=0,
-            Text="PREMIUM", TextColor3=white, TextSize=12, Font=Enum.Font.GothamBold}, identity)
+            Text="PREMIUM", TextColor3=white, TextSize=12, FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold)}, identity)
         make("UICorner", {CornerRadius=UDim.new(1, 0)}, badge)
         local details = make("Frame", {BackgroundColor3=Color3.fromRGB(14,14,14), BorderSizePixel=0, Size=UDim2.new(1, 0, 0, 0),
             AutomaticSize=Enum.AutomaticSize.Y, LayoutOrder=2}, page)
         make("UICorner", {CornerRadius=UDim.new(0, 10)}, details)
-        make("UIStroke", {Color=Color3.fromRGB(255,122,0), Thickness=1.5, ApplyStrokeMode=Enum.ApplyStrokeMode.Border}, details)
+        make("UIStroke", {Color=Color3.fromRGB(255,255,255), Thickness=1.5, ApplyStrokeMode=Enum.ApplyStrokeMode.Border}, details)
         make("UIListLayout", {SortOrder=Enum.SortOrder.LayoutOrder}, details)
         local section = {order=0}
         function section:Paragraph(info)
@@ -4254,7 +4255,7 @@ do
             right.Position = UDim2.new(0.43, 6, 0, 12)
             right.Size = UDim2.new(0.57, -20, 0, 0)
             right.AutomaticSize = Enum.AutomaticSize.Y
-            if info.Title=="Status" then right.TextColor3=Color3.fromRGB(255,122,0) end
+            if info.Title=="Status" then right.TextColor3=Color3.fromRGB(255,255,255) end
             local function measure()
                 local scale=Window.UIElements.Scale and Window.UIElements.Scale.Scale or 1
                 row.Size=UDim2.new(1, 0, 0, math.max(left.AbsoluteSize.Y/scale, right.AbsoluteSize.Y/scale, 22)+24)
@@ -4262,14 +4263,14 @@ do
             left:GetPropertyChangedSignal("AbsoluteSize"):Connect(measure)
             right:GetPropertyChangedSignal("AbsoluteSize"):Connect(measure)
             measure()
-            make("Frame", {BackgroundColor3=Color3.fromRGB(255,122,0), BorderSizePixel=0,
+            make("Frame", {BackgroundColor3=Color3.fromRGB(255,255,255), BorderSizePixel=0,
                 Position=UDim2.new(0, 14, 1, -1), Size=UDim2.new(1, -28, 0, 0.5)}, row)
             return right
         end
         function section:Button(info)
             local button=make("TextButton", {Size=UDim2.new(1, 0, 0, 44), LayoutOrder=3,
                 BackgroundColor3=Color3.fromRGB(14,14,14), BorderSizePixel=0,
-                Text=info.Title, TextColor3=white, Font=Enum.Font.GothamBold, TextSize=14}, page)
+                Text=info.Title, TextColor3=white, FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold), TextSize=14}, page)
             make("UICorner", {CornerRadius=UDim.new(0, 9)}, button)
             make("UIStroke", {Color=red, Thickness=1.5, ApplyStrokeMode=Enum.ApplyStrokeMode.Border}, button)
             button.Activated:Connect(info.Callback)
@@ -4305,7 +4306,7 @@ do
 end
 
 
-_CHLHelpers.notifyStep("Window NexoraHub", true)
+_NexoraHelpers.notifyStep("Window NexoraHub", true)
 
 -- v1.0.170: ONE notification style for the whole hub (NexoraUI toast).
 -- Kind: "info" | "step" | "ok" | "warn" | "error". Same text within 1.5 s
@@ -4370,7 +4371,7 @@ local okButton, buttonError = pcall(function()
     })
 end)
 
-_CHLHelpers.notifyStep("Tombol CH", okButton, okButton and nil or tostring(buttonError))
+_NexoraHelpers.notifyStep("Tombol CH", okButton, okButton and nil or tostring(buttonError))
 
 -- V68: Create sidebar tab early so later PNB initialization errors
 -- cannot prevent the Posisi tab itself from appearing.
@@ -4379,7 +4380,7 @@ do -- Keep mobile Luau register pressure low.
         return Window:Tab({Title="PNB", Icon="layout-grid"})
     end)
     if not pnbTabOK or not pnbTabOrError then
-        _CHLHelpers.notifyStep("Tab PNB", false, tostring(pnbTabOrError))
+        _NexoraHelpers.notifyStep("Tab PNB", false, tostring(pnbTabOrError))
         return
     end
     env.NexoraHubPNBTab = pnbTabOrError
@@ -4388,10 +4389,10 @@ do -- Keep mobile Luau register pressure low.
     end)
     if positionsTabOK and positionsTabOrError then
         env.NexoraHubPositionsTab = positionsTabOrError
-        _CHLHelpers.notifyStep("Tab Posisi", true)
+        _NexoraHelpers.notifyStep("Tab Posisi", true)
     else
         env.NexoraHubPositionsTab = nil
-        _CHLHelpers.notifyStep("Tab Posisi", false, tostring(positionsTabOrError))
+        _NexoraHelpers.notifyStep("Tab Posisi", false, tostring(positionsTabOrError))
     end
 end
 
@@ -4401,7 +4402,7 @@ print("[NexoraHub V68] WindUI configured without SetParent")
 -- The 2026-11-18 standalone test verified the actual exit signal:
 -- PlayerGui.MenuGui.WorldPicker.Visible becomes true at the world picker.
 -- Use this stable UI path rather than relying on stale world references.
- function _CHLHelpers.worldPickerVisible()
+ function _NexoraHelpers.worldPickerVisible()
     local menuGui=playerGui and playerGui:FindFirstChild("MenuGui")
     if not menuGui or (menuGui:IsA("ScreenGui") and not menuGui.Enabled) then
         return false
@@ -4409,7 +4410,7 @@ print("[NexoraHub V68] WindUI configured without SetParent")
     local picker=menuGui:FindFirstChild("WorldPicker")
     return picker~=nil and picker:IsA("GuiObject") and picker.Visible==true
 end
-env.NexoraHubWorldPickerVisible=_CHLHelpers.worldPickerVisible
+env.NexoraHubWorldPickerVisible=_NexoraHelpers.worldPickerVisible
 
 --==================================================
 -- V68 PENJAGA: world-only detection, native pause & guarded return.
@@ -4455,7 +4456,7 @@ return P
 
     end)()
     local blacklist=usernamePolicy.list(config.Guard.blacklist)
-    function _CHLHelpers.guardPreferences()
+    function _NexoraHelpers.guardPreferences()
         local g=config.Guard
         return {enabled=g.enabled==true,
             who=g.who=="Username dalam blacklist"and "Username dalam blacklist"or(g.who=="Semua pemain"and "Semua pemain"or "Staff (Mod/Dev)"),
@@ -4464,18 +4465,18 @@ return P
             calmSeconds=math.clamp(math.floor(tonumber(g.calmSeconds) or 5),2,60),
             backSeconds=math.clamp(math.floor(tonumber(g.backSeconds) or 60),20,600)}
     end
-    function _CHLHelpers.saveGuardPreferences(enabled,who,action,autoResume,calmSeconds,backSeconds)
+    function _NexoraHelpers.saveGuardPreferences(enabled,who,action,autoResume,calmSeconds,backSeconds)
         config.Guard={enabled=enabled==true,who=who,action=action,blacklist=table.clone(blacklist),
             autoResume=autoResume,calmSeconds=calmSeconds,backSeconds=backSeconds}
         config.save(true)
     end
-    local savedGuard=_CHLHelpers.guardPreferences()
+    local savedGuard=_NexoraHelpers.guardPreferences()
     local on, mode, who, action = false, "idle", savedGuard.who, savedGuard.action
     local autoResume, calmSeconds, backSeconds = savedGuard.autoResume, savedGuard.calmSeconds, savedGuard.backSeconds
     local preferencesReady=false
     local function savePreferences(enabled)
         if not preferencesReady then return end
-        _CHLHelpers.saveGuardPreferences(enabled==nil and on or enabled,
+        _NexoraHelpers.saveGuardPreferences(enabled==nil and on or enabled,
             who,action,autoResume,calmSeconds,backSeconds)
     end
     local allowed, alerted = {}, {}
@@ -4500,7 +4501,7 @@ return P
 
     end)()
     local respawnState={}
-    function _CHLHelpers.guardRespawn()
+    function _NexoraHelpers.guardRespawn()
         local request=(function()
 return function(d)
  local s=d.state()
@@ -4533,7 +4534,7 @@ return function(d)
 end
 
         end)()
-        return request({state=_CHLHelpers.getState,picker=_CHLHelpers.worldPickerVisible,world=world,stateFn=refs.state,
+        return request({state=_NexoraHelpers.getState,picker=_NexoraHelpers.worldPickerVisible,world=world,stateFn=refs.state,
             binding=env.NexoraHubGrowlockNative,
             read=(debug and debug.getupvalues) or getupvalues,
             source=function(fn)return debug.info(fn,'s')end,
@@ -4717,7 +4718,7 @@ end
             startMonitor(v==true)
             savePreferences(v==true)
         end})
-    _CHLHelpers.statusAfter(statusLabel,guardToggle)
+    _NexoraHelpers.statusAfter(statusLabel,guardToggle)
     controls:Dropdown({Title="Yang dideteksi",
         Desc="Username blacklist selalu diperiksa, termasuk pemain yang sudah ada",
         Values={"Staff (Mod/Dev)","Semua pemain","Username dalam blacklist"},Value=who,
@@ -4793,7 +4794,7 @@ end
                     return
                 end
                 if mode=="away" then
-                    if _CHLHelpers.worldPickerVisible() then exitSeen=true end
+                    if _NexoraHelpers.worldPickerVisible() then exitSeen=true end
                     if os.clock()<backAt then
                         status("Di luar world | masuk lagi dalam "..math.ceil(backAt-os.clock()).." detik")
                         return
@@ -4817,12 +4818,12 @@ end
                     return
                 end
                 if mode=="verify" then
-                    local state=_CHLHelpers.getState()
+                    local state=_NexoraHelpers.getState()
                     local ready=currentWorld~="" and worldName()==currentWorld
                         and state and state.dead~=true and state.active~=false
                         and type(rawget(world,"fg"))=="table"
                         and type(rawget(world,"bg"))=="table"
-                        and not _CHLHelpers.worldPickerVisible()
+                        and not _NexoraHelpers.worldPickerVisible()
                     if ready and exitSeen then
                         safeAt=safeAt or os.clock()
                         if os.clock()-safeAt>=1.5 then
@@ -4867,7 +4868,7 @@ end
                     local fired,why=respawnPolicy.step(respawnState,worldName()..":"..tostring(rawget(world,"fg")),usernamePolicy.visible(list,bad),bad,function(fresh)
                         currentWorld=worldName();safeAt=nil;mode="pause"
                         hold("Terdeteksi: "..names(fresh).." | respawn sekali")
-                        return _CHLHelpers.guardRespawn()
+                        return _NexoraHelpers.guardRespawn()
                     end)
                     if #bad>0 then
                         guardPaused=true;safeAt=nil;mode="pause"
@@ -4933,7 +4934,7 @@ end
 -- 6. GRID POPUP
 --==================================================
 
- function _CHLHelpers.make(class, props, parent)
+ function _NexoraHelpers.make(class, props, parent)
     local object = Instance.new(class)
 
     for k, v in pairs(props) do
@@ -4947,7 +4948,7 @@ end
 -- Shared responsive sizing for every 5x5 modal. Scale the entire
 -- existing grid (including footer controls) so hitboxes and spacing remain
 -- aligned on portrait/landscape phones without changing tile order.
- function _CHLHelpers.responsiveGridPopup(gui,window,baseW,baseH)
+ function _NexoraHelpers.responsiveGridPopup(gui,window,baseW,baseH)
     local scale=Instance.new("UIScale")
     scale.Name="NexoraResponsiveGridScale"
     scale.Scale=1
@@ -5005,7 +5006,7 @@ if type(gethui) == "function" then
     end
 end
 
-local popup = _CHLHelpers.make("ScreenGui", {
+local popup = _NexoraHelpers.make("ScreenGui", {
     Name = "NexoraHubGridV8",
     ResetOnSpawn = false,
     IgnoreGuiInset = true,
@@ -5016,7 +5017,7 @@ local popup = _CHLHelpers.make("ScreenGui", {
 
 env.NexoraHubGridUI = popup
 
-local frame = _CHLHelpers.make("Frame", {
+local frame = _NexoraHelpers.make("Frame", {
     AnchorPoint = Vector2.new(0.5, 0.5),
     Position = UDim2.fromScale(0.5, 0.5),
     Size = UDim2.fromOffset(320, 400),
@@ -5027,46 +5028,46 @@ local frame = _CHLHelpers.make("Frame", {
     Draggable = true
 }, popup)
 
-_CHLHelpers.make("UICorner", {
+_NexoraHelpers.make("UICorner", {
     CornerRadius = UDim.new(0, 12)
 }, frame)
 
-_CHLHelpers.make("UIStroke", {
-    Color = Color3.fromRGB(255,122,0),
+_NexoraHelpers.make("UIStroke", {
+    Color = Color3.fromRGB(255,255,255),
     Thickness = 1
 }, frame)
-_CHLHelpers.responsiveGridPopup(popup,frame,320,400)
+_NexoraHelpers.responsiveGridPopup(popup,frame,320,400)
 
-_CHLHelpers.make("TextLabel", {
+_NexoraHelpers.make("TextLabel", {
     Position = UDim2.fromOffset(16, 10),
     Size = UDim2.fromOffset(288, 30),
     BackgroundTransparency = 1,
     Text = "NEXORAHUB | AUTO PLACE GRID",
     TextColor3 = Color3.new(1, 1, 1),
-    Font = Enum.Font.GothamBold,
+    FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),
     TextSize = 16,
     ZIndex = 101
 }, frame)
 
-_CHLHelpers.make("TextLabel", {
+_NexoraHelpers.make("TextLabel", {
     Position = UDim2.fromOffset(15, 43),
     Size = UDim2.fromOffset(290, 20),
     BackgroundTransparency = 1,
     Text = "5x5 mengikuti karakter | C = karakter",
     TextColor3 = Color3.fromRGB(225,225,225),
-    Font = Enum.Font.GothamBold,
+    FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),
     TextSize = 12,
     ZIndex = 101
 }, frame)
 
-local gridFrame = _CHLHelpers.make("Frame", {
+local gridFrame = _NexoraHelpers.make("Frame", {
     Position = UDim2.fromOffset(26, 73),
     Size = UDim2.fromOffset(268, 268),
     BackgroundTransparency = 1,
     ZIndex = 101
 }, frame)
 
-_CHLHelpers.make("UIGridLayout", {
+_NexoraHelpers.make("UIGridLayout", {
     CellSize = UDim2.fromOffset(50, 50),
     CellPadding = UDim2.fromOffset(4, 4),
     SortOrder = Enum.SortOrder.LayoutOrder
@@ -5080,8 +5081,8 @@ end
 
 -- The anchor follows the player's tile. Fractional player movements
 -- never change it; crossing into a NEW tile changes the target locations.
- function _CHLHelpers.chooseGridAnchor()
-    local s = _CHLHelpers.getState()
+ function _NexoraHelpers.chooseGridAnchor()
+    local s = _NexoraHelpers.getState()
     if not s then return false end
     local px, py = math.floor(s.x), math.floor(s.y - 0.475)
     local worldKey = refs.worldKey()
@@ -5096,8 +5097,8 @@ end
     return true, changed
 end
 
- function _CHLHelpers.selectedTileSnapshot()
-    if not _CHLHelpers.chooseGridAnchor() then return nil, nil end
+ function _NexoraHelpers.selectedTileSnapshot()
+    if not _NexoraHelpers.chooseGridAnchor() then return nil, nil end
     local tiles, lookup = {}, {}
     for _, offset in pairs(selectedOffsets) do
         local tx = gridAnchor.x + offset.dx
@@ -5111,8 +5112,8 @@ end
     return tiles, lookup
 end
 
- function _CHLHelpers.savePlacePreset()
-    if not _CHLHelpers.chooseGridAnchor() then return end
+ function _NexoraHelpers.savePlacePreset()
+    if not _NexoraHelpers.chooseGridAnchor() then return end
     local offsets = {}
     for _, o in pairs(selectedOffsets) do
         offsets[#offsets+1] = {dx = o.dx, dy = o.dy}
@@ -5133,8 +5134,8 @@ end
         "current player tile", gridAnchor.x, gridAnchor.y)
 end
 
- function _CHLHelpers.publishSelectedTiles()
-    local tiles = _CHLHelpers.selectedTileSnapshot()
+ function _NexoraHelpers.publishSelectedTiles()
+    local tiles = _NexoraHelpers.selectedTileSnapshot()
     env.NexoraHubGridTiles = tiles or {}
     print("[GRID] Selected", #env.NexoraHubGridTiles,
         "relative targets from player tile",
@@ -5145,7 +5146,7 @@ end
     end
 end
 
- function _CHLHelpers.refreshGrid()
+ function _NexoraHelpers.refreshGrid()
     -- V62: same selection UI logic as Break; tile occupancy does not
     -- affect whether a tile can be selected.
     for _, cell in ipairs(cells) do
@@ -5153,31 +5154,34 @@ end
         if cell.dx == 0 and cell.dy == 0 then
             cell.button.Text = "C"
             cell.button.BackgroundColor3 = Color3.fromRGB(60,60,60)
+            cell.button.TextColor3 = Color3.new(1,1,1)
         elseif chosen then
             cell.button.Text = "X"
-            cell.button.BackgroundColor3 = Color3.fromRGB(255,122,0)
+            cell.button.BackgroundColor3 = Color3.fromRGB(255,255,255)
+            cell.button.TextColor3 = Color3.new(0,0,0)
         else
             cell.button.Text = "-"
             cell.button.BackgroundColor3 = Color3.fromRGB(34,34,34)
+            cell.button.TextColor3 = Color3.new(1,1,1)
         end
     end
 end
 
 for dy = -2, 2 do
     for dx = -2, 2 do
-        local b = _CHLHelpers.make("TextButton", {
+        local b = _NexoraHelpers.make("TextButton", {
             LayoutOrder = (dy + 2) * 5 + dx + 3,
             BackgroundColor3 =
                 Color3.fromRGB(34,34,34),
             BorderSizePixel = 0,
             Text = "-",
             TextColor3 = Color3.new(1, 1, 1),
-            Font = Enum.Font.GothamBold,
+            FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),
             TextSize = 18,
             ZIndex = 102
         }, gridFrame)
 
-        _CHLHelpers.make("UICorner", {
+        _NexoraHelpers.make("UICorner", {
             CornerRadius = UDim.new(0, 6)
         }, b)
 
@@ -5205,54 +5209,54 @@ for dy = -2, 2 do
                 }
             end
 
-            _CHLHelpers.refreshGrid()
+            _NexoraHelpers.refreshGrid()
         end)
     end
 end
 
- function _CHLHelpers.modalButton(text, x, callback)
-    local b = _CHLHelpers.make("TextButton", {
+ function _NexoraHelpers.modalButton(text, x, callback)
+    local b = _NexoraHelpers.make("TextButton", {
         Position = UDim2.fromOffset(x, 351),
         Size = UDim2.fromOffset(135, 34),
         BackgroundColor3 =
-            Color3.fromRGB(214,96,0),
+            Color3.fromRGB(42,42,42),
         BorderSizePixel = 0,
         Text = text,
         TextColor3 = Color3.new(1, 1, 1),
-        Font = Enum.Font.GothamBold,
+        FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),
         TextSize = 12,
         ZIndex = 103
     }, frame)
 
-    _CHLHelpers.make("UICorner", {
+    _NexoraHelpers.make("UICorner", {
         CornerRadius = UDim.new(0, 6)
     }, b)
 
     b.MouseButton1Click:Connect(callback)
 end
 
-_CHLHelpers.modalButton("BERSIHKAN", 18, function()
+_NexoraHelpers.modalButton("BERSIHKAN", 18, function()
     if running then return end
 
     table.clear(selectedOffsets)
-    if not _CHLHelpers.chooseGridAnchor() then
+    if not _NexoraHelpers.chooseGridAnchor() then
         warn("[GRID] Player position unavailable")
     end
-    _CHLHelpers.publishSelectedTiles()
-    _CHLHelpers.refreshGrid()
+    _NexoraHelpers.publishSelectedTiles()
+    _NexoraHelpers.refreshGrid()
 end)
 
-_CHLHelpers.modalButton("SELESAI", 167, function()
+_NexoraHelpers.modalButton("SELESAI", 167, function()
     if running then return end
-    _CHLHelpers.publishSelectedTiles()
-    _CHLHelpers.savePlacePreset()
+    _NexoraHelpers.publishSelectedTiles()
+    _NexoraHelpers.savePlacePreset()
     popup.Enabled = false
 end)
 WindUI:StyleGridPopup(frame)
 
 -- Restore saved Place preset from previous executions (same game session).
-if _CHLHelpers.restorePlacePreset() then
-    _CHLHelpers.publishSelectedTiles()
+if _NexoraHelpers.restorePlacePreset() then
+    _NexoraHelpers.publishSelectedTiles()
     print("[PLACE GRID PRESET] Restored")
 end
 
@@ -5274,7 +5278,7 @@ do
     local function initializePlaceInventory()
         local dropdown
         local function itemList(force)
-            local current, reason = _CHLHelpers.getGameInventory(force)
+            local current, reason = _NexoraHelpers.getGameInventory(force)
             if not current or type(current.slots) ~= "table" then
                 return nil, reason or "Inventory belum tersedia"
             end
@@ -5374,11 +5378,11 @@ PlaceBox:Button({
             return
         end
 
-        if not _CHLHelpers.chooseGridAnchor() then
+        if not _NexoraHelpers.chooseGridAnchor() then
             warn("[GRID] Player position unavailable")
             return
         end
-        _CHLHelpers.refreshGrid()
+        _NexoraHelpers.refreshGrid()
         popup.Enabled = true
     end
 })
@@ -5409,8 +5413,8 @@ local function setStatus(message)
     end
 end
 
- function _CHLHelpers.startAuto()
-    if refs.eventBusy() then setStatus("Matikan Event dahulu");_CHLHelpers.resetToggle();return end
+ function _NexoraHelpers.startAuto()
+    if refs.eventBusy() then setStatus("Matikan Event dahulu");_NexoraHelpers.resetToggle();return end
     if running then return end
 
     local id = selectedId
@@ -5418,45 +5422,45 @@ end
 
     if not item then
         setStatus("Pilih item dahulu")
-        _CHLHelpers.resetToggle()
+        _NexoraHelpers.resetToggle()
         return
     end
 
-    if _CHLHelpers.selectedCount() == 0 then
+    if _NexoraHelpers.selectedCount() == 0 then
         setStatus("Pilih grid dahulu")
-        _CHLHelpers.resetToggle()
+        _NexoraHelpers.resetToggle()
         return
     end
 
-    local stockAtStart = _CHLHelpers.placeStock(id)
+    local stockAtStart = _NexoraHelpers.placeStock(id)
 
     if stockAtStart <= 0 then
         setStatus("Item habis")
-        _CHLHelpers.resetToggle()
+        _NexoraHelpers.resetToggle()
         return
     end
 
-    local s = _CHLHelpers.getState()
+    local s = _NexoraHelpers.getState()
 
     if not s then
         setStatus("Player unavailable")
-        _CHLHelpers.resetToggle()
+        _NexoraHelpers.resetToggle()
         return
     end
 
-    local layer = _CHLHelpers.getLayer(id)
-    local selectedTiles = _CHLHelpers.selectedTileSnapshot()
+    local layer = _NexoraHelpers.getLayer(id)
+    local selectedTiles = _NexoraHelpers.selectedTileSnapshot()
     if not selectedTiles or #selectedTiles == 0 then
         setStatus("Grid world belum disimpan; buka Pilih Grid")
-        _CHLHelpers.resetToggle()
+        _NexoraHelpers.resetToggle()
         return
     end
-    _CHLHelpers.publishSelectedTiles()
+    _NexoraHelpers.publishSelectedTiles()
 
     local targets = {}
     local targetOriginX, targetOriginY = nil, nil
     local function rebuildPlaceTargets()
-        local tiles = _CHLHelpers.selectedTileSnapshot()
+        local tiles = _NexoraHelpers.selectedTileSnapshot()
         if not tiles then return false end
         if gridAnchor.x == targetOriginX and gridAnchor.y == targetOriginY then
             return true
@@ -5464,7 +5468,7 @@ end
         targetOriginX, targetOriginY = gridAnchor.x, gridAnchor.y
         targets = {}
         for _, tile in ipairs(tiles) do
-            local current = _CHLHelpers.tileAt(layer, tile.x, tile.y)
+            local current = _NexoraHelpers.tileAt(layer, tile.x, tile.y)
             if current ~= nil then
                 targets[#targets + 1] = {
                     x = tile.x, y = tile.y,
@@ -5479,14 +5483,14 @@ end
     end
     if not rebuildPlaceTargets() then
         setStatus("Target invalid")
-        _CHLHelpers.resetToggle()
+        _NexoraHelpers.resetToggle()
         return
     end
 
     attempts = 0
 
     running = true
-    if breakRunning then _CHLHelpers.setPNBPhase("PLACE", "Auto Place enabled") end
+    if breakRunning then _NexoraHelpers.setPNBPhase("PLACE", "Auto Place enabled") end
     env.NexoraHubGridStop = false
     env.NexoraHubGridToken += 1
 
@@ -5504,15 +5508,15 @@ end
         local placeOutAt = nil -- v1.0.172: out-of-stock grace timer (PNB refill)
 
         local okLoop, err = pcall(function()
-            while _CHLHelpers.activeToken(token) do
+            while _NexoraHelpers.activeToken(token) do
                 if selectedId ~= id and selectedId and db[selectedId] then
                     id = selectedId
                     item = db[id]
-                    layer = _CHLHelpers.getLayer(id)
+                    layer = _NexoraHelpers.getLayer(id)
                     targetOriginX, targetOriginY = nil, nil
                     targets = {}
                     setStatus("Item diganti: " .. tostring(item.name) .. " | Grid tetap")
-                    if breakRunning then _CHLHelpers.setPNBPhase("PLACE", "item changed") end
+                    if breakRunning then _NexoraHelpers.setPNBPhase("PLACE", "item changed") end
                 end
                 if dropPause or guardPaused then
                     task.wait(0.07)
@@ -5523,7 +5527,7 @@ end
                     task.wait(CHECK_DELAY)
                 else
                 if breakRunning and (oldX ~= targetOriginX or oldY ~= targetOriginY) then
-                    _CHLHelpers.setPNBPhase("PLACE", "player moved to another tile")
+                    _NexoraHelpers.setPNBPhase("PLACE", "player moved to another tile")
                 end
                 -- When Break is enabled, place only in PLACE phase.
                 -- Once all selected Place tiles are filled, release Break.
@@ -5533,22 +5537,22 @@ end
                     local allPlaced = true
                     local allReadyForBreak = true
                     for _, target in ipairs(targets) do
-                        if _CHLHelpers.tileAt(layer, target.x, target.y) ~= id then
+                        if _NexoraHelpers.tileAt(layer, target.x, target.y) ~= id then
                             allPlaced = false
                             -- Earlier Collect priority tiles are held until
                             -- pickup clears them. Only the FINAL selected
                             -- priority tile is allowed to keep Place working.
-                            local held = _CHLHelpers.placeDropHold(target.x, target.y)
+                            local held = _NexoraHelpers.placeDropHold(target.x, target.y)
                             if held ~= true then
                                 allReadyForBreak = false
                             end
                         end
                     end
                     if allReadyForBreak and breakRunning then
-                        _CHLHelpers.setPNBPhase("BREAK", "Place tiles filled or temporarily held by drops")
+                        _NexoraHelpers.setPNBPhase("BREAK", "Place tiles filled or temporarily held by drops")
                         task.wait(CHECK_DELAY)
                     else
-                        if _CHLHelpers.placeStock(id) <= 0 and not allPlaced then
+                        if _NexoraHelpers.placeStock(id) <= 0 and not allPlaced then
                             -- v1.0.172: in PNB the bag refills from Break
                             -- (broken tiles return to stock). Don't quit the
                             -- instant stock hits 0 mid-fill: hand over to
@@ -5557,7 +5561,7 @@ end
                             -- time. Place-alone (no Break) quits at once.
                             if breakRunning then
                                 if not placeOutAt then placeOutAt = os.clock() end
-                                _CHLHelpers.setPNBPhase("BREAK", "stok habis -> break untuk isi ulang")
+                                _NexoraHelpers.setPNBPhase("BREAK", "stok habis -> break untuk isi ulang")
                                 local wait = tonumber(env.NexoraHubPlaceRefillWait) or 15
                                 if os.clock() - placeOutAt < wait then
                                     setStatus("Stok habis | tunggu Break isi ulang ("
@@ -5575,10 +5579,10 @@ end
                         local acted = false
 
                 for _, target in ipairs(targets) do
-                    if not _CHLHelpers.activeToken(token) or dropPause then
+                    if not _NexoraHelpers.activeToken(token) or dropPause then
                         break
                     end
-                    local livePos = _CHLHelpers.getState()
+                    local livePos = _NexoraHelpers.getState()
                     if not livePos
                         or math.floor(livePos.x) ~= targetOriginX
                         or math.floor(livePos.y - 0.475) ~= targetOriginY then
@@ -5586,7 +5590,7 @@ end
                         break
                     end
 
-                    local current = _CHLHelpers.tileAt(
+                    local current = _NexoraHelpers.tileAt(
                         layer,
                         target.x,
                         target.y
@@ -5599,21 +5603,21 @@ end
                         and target.armed then
 
                         -- Do not cover any live drop, including ignored Gems.
-                        local held = _CHLHelpers.placeDropHold(target.x, target.y)
+                        local held = _NexoraHelpers.placeDropHold(target.x, target.y)
                         if held ~= false then
-                            _CHLHelpers.logPlaceDropSkip(target.x, target.y)
+                            _NexoraHelpers.logPlaceDropSkip(target.x, target.y)
                             target.armed = true
                             continue
                         end
-                        local now = _CHLHelpers.getState()
+                        local now = _NexoraHelpers.getState()
 
                         if now
-                            and _CHLHelpers.inRange(
+                            and _NexoraHelpers.inRange(
                                 now,
                                 target.x,
                                 target.y
                             )
-                            and _CHLHelpers.placeAllowed(
+                            and _NexoraHelpers.placeAllowed(
                                 target.x,
                                 target.y
                             ) then
@@ -5623,14 +5627,14 @@ end
                             acted = true
 
                             local success, result =
-                                _CHLHelpers.simulatePlace(
+                                _NexoraHelpers.simulatePlace(
                                     target.x,
                                     target.y,
                                     id,
                                     token
                                 )
 
-                            if not _CHLHelpers.activeToken(token) then
+                            if not _NexoraHelpers.activeToken(token) then
                                 break
                             end
 
@@ -5658,11 +5662,11 @@ end
                                     -- Skip/retry later; never stop Auto Place.
                                     target.armed = true
                                     if reason ~= "Player moved" then
-                                        _CHLHelpers.logPlaceDropSkip(target.x, target.y)
+                                        _NexoraHelpers.logPlaceDropSkip(target.x, target.y)
                                     end
                                 else
                                     setStatus("Place gagal: " .. reason)
-                                    _CHLHelpers.stopAuto()
+                                    _NexoraHelpers.stopAuto()
                                 end
                             end
 
@@ -5695,11 +5699,11 @@ end
         end
 
         setStatus("OFF | " .. reason)
-        _CHLHelpers.resetToggle()
+        _NexoraHelpers.resetToggle()
     end)
 end
 
-toggleControl = _CHLHelpers.activities.toggle("place",PlaceBox,{
+toggleControl = _NexoraHelpers.activities.toggle("place",PlaceBox,{
     Title = "Auto Place",
     Desc = "Pasang/replant pada grid terpilih",
     Value = false,
@@ -5708,9 +5712,9 @@ toggleControl = _CHLHelpers.activities.toggle("place",PlaceBox,{
         if changingToggle then return end
 
         if on then
-            _CHLHelpers.startAuto()
+            _NexoraHelpers.startAuto()
         else
-            _CHLHelpers.stopAuto()
+            _NexoraHelpers.stopAuto()
             setStatus("OFF")
         end
     end
@@ -5775,7 +5779,7 @@ local collectNativeCap = 2 -- observed working radius, never fabricate pickup ab
 local collectIntervalMs = math.clamp(math.floor(tonumber(config.PNB.collectIntervalMs) or 250),50,500)
 -- V68 ordered priority on a PLAYER-RELATIVE 5x5 grid.
 -- Empty priority selection = scan all 25 tiles; no final-priority bypass.
- function _CHLHelpers.normalizeCollectGrid(offsets)
+ function _NexoraHelpers.normalizeCollectGrid(offsets)
     local result,seen={},{}
     for _,o in ipairs(type(offsets)=="table" and offsets or {}) do
         if type(o)=="table" and type(o.dx)=="number" and type(o.dy)=="number"
@@ -5789,10 +5793,10 @@ local collectIntervalMs = math.clamp(math.floor(tonumber(config.PNB.collectInter
     end
     return result
 end
-local collectOrder = _CHLHelpers.normalizeCollectGrid(env.NexoraHubSavedCollectPriority)
+local collectOrder = _NexoraHelpers.normalizeCollectGrid(env.NexoraHubSavedCollectPriority)
 -- No explicit priority means no final-tile exemption (safe default).
 env.NexoraHubCollectLastPriorityOffset = nil
- function _CHLHelpers.publishFinalCollectPriority()
+ function _NexoraHelpers.publishFinalCollectPriority()
     local saved = {}
     for _, tile in ipairs(collectOrder) do
         saved[#saved+1] = {dx=tile.dx, dy=tile.dy}
@@ -5814,10 +5818,10 @@ local collectLastSkipLogAt = 0
 local collectOutOfReachLogAt = 0
 local COLLECT_LAST_STOCK_THRESHOLD = 50 -- collect final selected tile only at/below this stock
 
- function _CHLHelpers.collectOffsetKey(dx, dy)
+ function _NexoraHelpers.collectOffsetKey(dx, dy)
     return tostring(dx) .. "," .. tostring(dy)
 end
- function _CHLHelpers.collectPrioritySlots()
+ function _NexoraHelpers.collectPrioritySlots()
     if #collectOrder > 0 then return collectOrder end
     local defaults = {}
     for dy = -2, 2 do
@@ -5827,12 +5831,12 @@ end
     end
     return defaults
 end
- function _CHLHelpers.collectTileOffset(drop, state)
+ function _NexoraHelpers.collectTileOffset(drop, state)
     if not state or type(drop.x) ~= "number" or type(drop.y) ~= "number" then return nil end
     local dx = math.floor(drop.x) - math.floor(state.x)
     local dy = math.floor(drop.y) - math.floor(state.y - 0.475)
     if math.abs(dx) > collectTiles or math.abs(dy) > collectTiles then return nil end
-    return _CHLHelpers.collectOffsetKey(dx, dy)
+    return _NexoraHelpers.collectOffsetKey(dx, dy)
 end
 
 local collectFilter = {Gems=true, Seed=true, Block=true}
@@ -5853,23 +5857,23 @@ local consecutiveFailures = 0
 -- cursor forever: Auto Collect stopped taking anything else (00:07 log,
 -- Gems UID 36-39 refused, loot piling up). After 3 refusals skip it 30 s.
 local collectDead = {}
- function _CHLHelpers.collectGhostRestored(drop)
+ function _NexoraHelpers.collectGhostRestored(drop)
     collectDead[drop.uid]=nil
     collectCooldowns[drop.uid]=nil
 end
 local collectToggle
 local updatingCollectToggle = false
-function _CHLHelpers.collectStatus(message)
-    if _CHLHelpers.collectStatusUI then _CHLHelpers.collectStatusUI:SetDesc(message) end
+function _NexoraHelpers.collectStatus(message)
+    if _NexoraHelpers.collectStatusUI then _NexoraHelpers.collectStatusUI:SetDesc(message) end
 end
 
- function _CHLHelpers.stopCollect()
+ function _NexoraHelpers.stopCollect()
     collectEnabled = false
     collectToken += 1
-    _CHLHelpers.collectStatus("OFF")
+    _NexoraHelpers.collectStatus("OFF")
 end
 
- function _CHLHelpers.resetCollectToggle()
+ function _NexoraHelpers.resetCollectToggle()
     if collectToggle and not updatingCollectToggle then
         updatingCollectToggle = true
         pcall(function() collectToggle:Set(false) end)
@@ -5877,7 +5881,7 @@ end
     end
 end
 
- function _CHLHelpers.categoryOf(drop)
+ function _NexoraHelpers.categoryOf(drop)
     if type(drop) ~= "table" or type(drop.id) ~= "number" then return nil end
     if drop.id == 112 then return "Gems" end
     local item = db[drop.id]
@@ -5886,30 +5890,30 @@ end
     return "Block"
 end
 
- function _CHLHelpers.getDrops()
+ function _NexoraHelpers.getDrops()
     local fn = rawget(world, "dropList")
     if type(fn) ~= "function" then return nil end
     local ok, drops = pcall(fn)
     if ok and type(drops) == "table" then return drops end
 end
 
- function _CHLHelpers.findDrop(uid)
-    local list = _CHLHelpers.getDrops()
+ function _NexoraHelpers.findDrop(uid)
+    local list = _NexoraHelpers.getDrops()
     if not list then return nil end
     for _, drop in pairs(list) do
-        if _CHLHelpers.isHiddenCollectDrop(drop) then continue end
+        if _NexoraHelpers.isHiddenCollectDrop(drop) then continue end
         if type(drop) == "table" and drop.uid == uid then return drop end
     end
 end
 
- function _CHLHelpers.itemName(id)
+ function _NexoraHelpers.itemName(id)
     if id == 112 then return "Gems" end
     return db[id] and db[id].name or ("Item " .. tostring(id))
 end
 
- function _CHLHelpers.roomFor(id, requested)
+ function _NexoraHelpers.roomFor(id, requested)
     if id == 112 then return requested end
-    local active = _CHLHelpers.getGameInventory()
+    local active = _NexoraHelpers.getGameInventory()
     if active then
         local ok, room = pcall(function()
             if type(active.room) == "function" then return active:room(id) end
@@ -5923,22 +5927,22 @@ end
     return requested
 end
 
- function _CHLHelpers.onCollectArea(drop)
-    local s = _CHLHelpers.getState()
+ function _NexoraHelpers.onCollectArea(drop)
+    local s = _NexoraHelpers.getState()
     if not s or type(drop.x) ~= "number" or type(drop.y) ~= "number" then return false end
     local px, py = math.floor(s.x), math.floor(s.y - 0.475)
     if math.abs(math.floor(drop.x) - px) > collectTiles
         or math.abs(math.floor(drop.y) - py) > collectTiles then return false end
     if #collectOrder == 0 then return true end
-    local offset = _CHLHelpers.collectOffsetKey(math.floor(drop.x) - px, math.floor(drop.y) - py)
+    local offset = _NexoraHelpers.collectOffsetKey(math.floor(drop.x) - px, math.floor(drop.y) - py)
     for _, point in ipairs(collectOrder) do
-        if _CHLHelpers.collectOffsetKey(point.dx, point.dy) == offset then return true end
+        if _NexoraHelpers.collectOffsetKey(point.dx, point.dy) == offset then return true end
     end
     return false
 end
 
- function _CHLHelpers.nearPlayer(drop)
-    local s = _CHLHelpers.getState()
+ function _NexoraHelpers.nearPlayer(drop)
+    local s = _NexoraHelpers.getState()
     if not s or type(drop.x) ~= "number" or type(drop.y) ~= "number" then return false end
     local effectiveRadius = math.min(collectRadius, collectNativeCap)
     local dx = drop.x - s.x
@@ -5956,12 +5960,12 @@ end
     return cx*cx+cy*cy <= effectiveRadius*effectiveRadius
 end
 
- function _CHLHelpers.liveCollect(token, generation)
+ function _NexoraHelpers.liveCollect(token, generation)
     return collectEnabled and collectToken == token
         and env.NexoraHubCollectGeneration == generation
 end
 
- function _CHLHelpers.getTakeDropRemote()
+ function _NexoraHelpers.getTakeDropRemote()
     local ok, remote = pcall(function()
         local rs = game:GetService("ReplicatedStorage")
         local folder = rs:FindFirstChild("WorldRemotes")
@@ -5973,8 +5977,8 @@ end
 -- Locate the optional Gems UI module, as ANCH does via getgc.
 local gemUi
 local gemUiMissAt = -1000
- function _CHLHelpers.locateGemUi()
-        _CHLHelpers.hitchMark("locateGemUi")
+ function _NexoraHelpers.locateGemUi()
+        _NexoraHelpers.hitchMark("locateGemUi")
     if gemUi and type(rawget(gemUi, "addGems")) == "function" then return gemUi end
     -- v1.0.133: a miss used to re-walk the whole GC on EVERY gem pickup
     -- (freeze while harvesting). Retry at most once a minute.
@@ -5995,14 +5999,14 @@ end
 -- Use the game's own drop-list updater, as k.lua does, whenever available.
 -- Only accept a nested function that closes over the EXACT live drop list.
 local nativeDropUpdater, nativeDropUpdaterList
- function _CHLHelpers.findNativeDropUpdater(list)
+ function _NexoraHelpers.findNativeDropUpdater(list)
     if nativeDropUpdaterList == list and nativeDropUpdater then return nativeDropUpdater end
     nativeDropUpdater, nativeDropUpdaterList = nil, list
     local dropTaken = rawget(world, "dropTaken")
     if type(dropTaken) ~= "function" or type(list) ~= "table" then return nil end
-    for _, candidate in ipairs(_CHLHelpers.getUpvaluesSafe(dropTaken)) do
+    for _, candidate in ipairs(_NexoraHelpers.getUpvaluesSafe(dropTaken)) do
         if type(candidate) == "function" then
-            for _, uv in ipairs(_CHLHelpers.getUpvaluesSafe(candidate)) do
+            for _, uv in ipairs(_NexoraHelpers.getUpvaluesSafe(candidate)) do
                 if rawequal(uv, list) then
                     nativeDropUpdater = candidate
                     return candidate
@@ -6013,7 +6017,7 @@ local nativeDropUpdater, nativeDropUpdaterList
     return nil
 end
 
- function _CHLHelpers.refreshDropCountLabel(entry, remaining)
+ function _NexoraHelpers.refreshDropCountLabel(entry, remaining)
     if remaining <= 0 then return end
     pcall(function()
         if type(entry.setGem) == "function" then
@@ -6026,16 +6030,16 @@ end
 
 -- Matches ANCH's optimistic client reconciliation. This changes the
 -- local drop list and/or inventory presentation; it is NOT a server receipt.
- function _CHLHelpers.reconcileLocal(drop, amount, initialDropCount, initialInventoryCount)
+ function _NexoraHelpers.reconcileLocal(drop, amount, initialDropCount, initialInventoryCount)
     local localInvOk = false
     if drop.id == 112 then
-        local gems = _CHLHelpers.locateGemUi()
+        local gems = _NexoraHelpers.locateGemUi()
         if gems then
             localInvOk = pcall(gems.addGems, amount)
         end
     else
-        local active, source = _CHLHelpers.getGameInventory()
-        if not active then active, source = _CHLHelpers.getGameInventory(true) end
+        local active, source = _NexoraHelpers.getGameInventory()
+        if not active then active, source = _NexoraHelpers.getGameInventory(true) end
         if active and type(active.add) == "function" then
             local before
             if type(active.count) == "function" then
@@ -6059,8 +6063,8 @@ end
                 if type(active.count) == "function" then
                     pcall(function() after = active:count(drop.id) end)
                 end
-                local notified = _CHLHelpers.refreshInventoryGui(active)
-                print("[INV V51]", _CHLHelpers.itemName(drop.id),
+                local notified = _NexoraHelpers.refreshInventoryGui(active)
+                print("[INV V51]", _NexoraHelpers.itemName(drop.id),
                     "source", source, "count", tostring(before), "->",
                     tostring(after), "refresh", notified, "LOCAL ONLY / RELOG TO VERIFY")
             end
@@ -6069,7 +6073,7 @@ end
         end
     end
 
-    local list = _CHLHelpers.getDrops()
+    local list = _NexoraHelpers.getDrops()
     local updated = false
     if list then
         for i, entry in pairs(list) do
@@ -6088,7 +6092,7 @@ end
                 -- visible stack-count label; assigning entry.n alone does not.
                 local nativeApplied = false
                 if liveCount == initialDropCount then
-                    local nativeUpdate = _CHLHelpers.findNativeDropUpdater(list)
+                    local nativeUpdate = _NexoraHelpers.findNativeDropUpdater(list)
                     if nativeUpdate then
                         nativeApplied = pcall(nativeUpdate, entry, rest)
                     end
@@ -6096,7 +6100,7 @@ end
                 if not nativeApplied then
                     if rest > 0 then
                         entry.n = rest
-                        _CHLHelpers.refreshDropCountLabel(entry, rest)
+                        _NexoraHelpers.refreshDropCountLabel(entry, rest)
                     else
                         -- The server/game callback may have removed the entry
                         -- while takeDrop was pending. Do not remove twice.
@@ -6111,7 +6115,7 @@ end
                     end
                 else
                     -- Native callback may leave the label stale on some clients.
-                    _CHLHelpers.refreshDropCountLabel(entry, rest)
+                    _NexoraHelpers.refreshDropCountLabel(entry, rest)
                 end
                 if rest > 0 then
                     entry.flown = nil
@@ -6131,22 +6135,22 @@ end
     return localInvOk, updated
 end
 
- function _CHLHelpers.collectPickupReady(drop)
+ function _NexoraHelpers.collectPickupReady(drop)
     if type(drop) ~= "table" or type(drop.x) ~= "number" or type(drop.y) ~= "number" then
         return false, "invalid drop"
     end
     local take = rawget(world, "takeDrop")
-    local cached = _CHLHelpers.collectPickupContext
+    local cached = _NexoraHelpers.collectPickupContext
     if not cached or cached.take ~= take then
         cached = {take=take}
-        for _, candidate in pairs(_CHLHelpers.getUpvaluesSafe(take)) do
+        for _, candidate in pairs(_NexoraHelpers.getUpvaluesSafe(take)) do
             if type(candidate) == "table" and rawget(candidate,"world") == world
                 and type(rawget(candidate,"solidAt")) == "function" then
                 cached.native = candidate
                 break
             end
         end
-        _CHLHelpers.collectPickupContext = cached
+        _NexoraHelpers.collectPickupContext = cached
     end
     local native = cached.native
     if native then
@@ -6159,7 +6163,7 @@ end
         if not okSolid or solid then return false, "blocked drop" end
     else
         -- No GC scan; keep the configured two-tile range in nearPlayer/collectOne.
-        local state = _CHLHelpers.getState()
+        local state = _NexoraHelpers.getState()
         if not state or state.dead or world.ghost then return false, "player unavailable" end
         local row = world.fg and world.fg[math.floor(drop.y)]
         local id = row and row[math.floor(drop.x)]
@@ -6170,42 +6174,42 @@ end
     return true
 end
 
- function _CHLHelpers.collectOne(drop, token, generation)
-    if dropPause or guardPaused or not _CHLHelpers.liveCollect(token, generation) then return end
+ function _NexoraHelpers.collectOne(drop, token, generation)
+    if dropPause or guardPaused or not _NexoraHelpers.liveCollect(token, generation) then return end
     if os.clock() < (env.NexoraHubNoCollectUntil or 0) then return end
     if type(drop) ~= "table" or type(drop.uid) ~= "number"
         or type(drop.id) ~= "number" or type(drop.n) ~= "number"
         or drop.n <= 0 then return end
-    local category = _CHLHelpers.categoryOf(drop)
+    local category = _NexoraHelpers.categoryOf(drop)
     if not category or collectFilter[category] ~= true
         or drop.taking or drop.pending or drop.display
         or (drop.armed == false and drop.id ~= 112)
-        or not _CHLHelpers.onCollectArea(drop) or not _CHLHelpers.nearPlayer(drop) then return end
+        or not _NexoraHelpers.onCollectArea(drop) or not _NexoraHelpers.nearPlayer(drop) then return end
 
     local uid, id = drop.uid, drop.id
     if collectPending[uid] or os.clock() < (collectCooldowns[uid] or 0) then return end
     local takeDrop = rawget(world, "takeDrop")
-    local remote = _CHLHelpers.getTakeDropRemote()
+    local remote = _NexoraHelpers.getTakeDropRemote()
     if type(takeDrop) ~= "function" and not remote then
         warn("[COLLECT] No native takeDrop or TakeDrop remote")
-        _CHLHelpers.stopCollect(); _CHLHelpers.resetCollectToggle(); return
+        _NexoraHelpers.stopCollect(); _NexoraHelpers.resetCollectToggle(); return
     end
-    local current = _CHLHelpers.findDrop(uid)
+    local current = _NexoraHelpers.findDrop(uid)
     if not current or current.id ~= id or type(current.n) ~= "number"
         or current.n <= 0 or current.taking or current.pending
-        or current.display or not _CHLHelpers.onCollectArea(current)
-        or not _CHLHelpers.nearPlayer(current) then return end
+        or current.display or not _NexoraHelpers.onCollectArea(current)
+        or not _NexoraHelpers.nearPlayer(current) then return end
 
     if dropPause or guardPaused then return end
     -- Recheck native eligibility immediately before reserving the UID.
-    if not _CHLHelpers.collectPickupReady(current) then return end
+    if not _NexoraHelpers.collectPickupReady(current) then return end
     -- ANCH behavior: request the whole drop (capped by inventory room).
-    local amount = math.min(math.floor(current.n), _CHLHelpers.roomFor(id, math.floor(current.n)))
+    local amount = math.min(math.floor(current.n), _NexoraHelpers.roomFor(id, math.floor(current.n)))
     if amount <= 0 then
         collectCooldowns[uid] = os.clock() + 1
         return
     end
-    local s = _CHLHelpers.getState()
+    local s = _NexoraHelpers.getState()
     if not s then return end
     local dx, dy = current.x - s.x, current.y - (s.y - 0.475)
     local dist = math.sqrt(dx * dx + dy * dy)
@@ -6215,7 +6219,7 @@ end
     local initialDropCount = math.floor(current.n)
     local initialInventoryCount
     if id ~= 112 then
-        local active = _CHLHelpers.getGameInventory()
+        local active = _NexoraHelpers.getGameInventory()
         if active and type(active.count) == "function" then
             pcall(function() initialInventoryCount = active:count(id) end)
         end
@@ -6229,7 +6233,7 @@ end
     end
     collectStats.requests += 1
     counter.requests += 1
-    print("[COLLECT REQUEST ANCH]", category, _CHLHelpers.itemName(id), "UID", uid,
+    print("[COLLECT REQUEST ANCH]", category, _NexoraHelpers.itemName(id), "UID", uid,
         "want", amount, "distance", math.floor(dist*1000)/1000)
 
     local ok, response
@@ -6240,7 +6244,7 @@ end
     end
     current.taking = false
 
-    if not _CHLHelpers.liveCollect(token, generation) then
+    if not _NexoraHelpers.liveCollect(token, generation) then
         if typeof(current.frame) == "Instance" then
             pcall(function() current.frame.Visible = not current.culled end)
         end
@@ -6259,22 +6263,22 @@ end
         if current.failN >= 3 then
             collectDead[uid] = os.clock() + 30
             if (current.nexoraZeroRefusals or 0) < 3 then
-                print("[COLLECT SKIP] UID", uid, _CHLHelpers.itemName(id), "unconfirmed", current.failN, "x -> skip 30s")
+                print("[COLLECT SKIP] UID", uid, _NexoraHelpers.itemName(id), "unconfirmed", current.failN, "x -> skip 30s")
             end
         end
         current.flown = nil
         if (current.nexoraZeroRefusals or 0) >= 3 then
-            _CHLHelpers.hideRejectedCollectDrop(current)
+            _NexoraHelpers.hideRejectedCollectDrop(current)
         elseif typeof(current.frame) == "Instance" then
             pcall(function() current.frame.Visible = not current.culled end)
         end
-        warn("[COLLECT REFUSED]", category, _CHLHelpers.itemName(id), "UID", uid,
+        warn("[COLLECT REFUSED]", category, _NexoraHelpers.itemName(id), "UID", uid,
             "ok", ok, "response", tostring(response))
     else
         -- Follow ANCH: treat a numeric positive response as awarded quantity
         -- for *local presentation*. We explicitly do not call it server verified.
         local awarded = math.max(0, math.floor(math.min(response, amount, initialDropCount)))
-        local invApplied, dropApplied = _CHLHelpers.reconcileLocal(current, awarded, initialDropCount, initialInventoryCount)
+        local invApplied, dropApplied = _NexoraHelpers.reconcileLocal(current, awarded, initialDropCount, initialInventoryCount)
         collectStats.localApplied += 1
         counter.changed += dropApplied and 1 or 0
         if dropApplied then collectStats.observed += 1 end
@@ -6287,7 +6291,7 @@ end
         collectDead[uid] = nil
         collectCooldowns[uid] = os.clock() + 0.3
         print("[COLLECT LOCAL APPLIED / SERVER UNVERIFIED]", category,
-            _CHLHelpers.itemName(id), "UID", uid, "response", response,
+            _NexoraHelpers.itemName(id), "UID", uid, "response", response,
             "localInventoryUpdated", invApplied,
             "localDropUpdated", dropApplied)
     end
@@ -6295,8 +6299,8 @@ end
     -- V57: failures must NOT advance to the next priority slot.
     -- Existing per-UID cooldown grows to 8s, so repeating a rejected pickup
     -- does not spam requests. Manual OFF always cancels the loop.
-    if consecutiveFailures >= 3 and _CHLHelpers.liveCollect(token, generation)
-        and not _CHLHelpers.isHiddenCollectDrop(current) then
+    if consecutiveFailures >= 3 and _NexoraHelpers.liveCollect(token, generation)
+        and not _NexoraHelpers.isHiddenCollectDrop(current) then
         if os.clock() - collectHoldLogAt >= 2 then
             collectHoldLogAt = os.clock()
             warn("[COLLECT PRIORITY HOLD] Repeated request refusals; keep current tile, retry after UID cooldown")
@@ -6395,9 +6399,9 @@ return function(d)
 end
 
  end)()
- _CHLHelpers.pnbDisplayStock=make({env=env,world=world,worldKey=refs.worldKey,
+ _NexoraHelpers.pnbDisplayStock=make({env=env,world=world,worldKey=refs.worldKey,
   context=function()return env.NexoraHubDirectPhysics end,
-  allowed=function(id)return id==selectedId and collectFilter[_CHLHelpers.categoryOf({id=id})]==true end,
+  allowed=function(id)return id==selectedId and collectFilter[_NexoraHelpers.categoryOf({id=id})]==true end,
   serverCount=function(c,id)
    local data=require(c.Shared.Net).call('GetInventory')
    assert(type(data)=='table'and type(data.slots)=='table','Inventory server belum siap')
@@ -6411,22 +6415,22 @@ end
     end
    end
    return n
-  end,refresh=function(target)_CHLHelpers.refreshInventoryGui(target,true)end,report=function(text)_CHLHelpers.collectStatus(text)end,now=os.clock,wait=task.wait})
+  end,refresh=function(target)_NexoraHelpers.refreshInventoryGui(target,true)end,report=function(text)_NexoraHelpers.collectStatus(text)end,now=os.clock,wait=task.wait})
 end
 
- function _CHLHelpers.startCollect()
-    if refs.eventBusy() then warn("[COLLECT] Matikan Event dahulu");_CHLHelpers.resetCollectToggle();_CHLHelpers.collectStatus("Matikan Event dahulu");return end
+ function _NexoraHelpers.startCollect()
+    if refs.eventBusy() then warn("[COLLECT] Matikan Event dahulu");_NexoraHelpers.resetCollectToggle();_NexoraHelpers.collectStatus("Matikan Event dahulu");return end
     if collectEnabled then return end
-    if (type(rawget(world, "takeDrop")) ~= "function" and not _CHLHelpers.getTakeDropRemote())
+    if (type(rawget(world, "takeDrop")) ~= "function" and not _NexoraHelpers.getTakeDropRemote())
         or type(rawget(world, "dropList")) ~= "function" then
         warn("[COLLECT] World functions unavailable")
-        _CHLHelpers.collectStatus("World belum siap; masuk world dahulu")
-        _CHLHelpers.resetCollectToggle()
+        _NexoraHelpers.collectStatus("World belum siap; masuk world dahulu")
+        _NexoraHelpers.resetCollectToggle()
         return
     end
 
     collectEnabled = true
-    _CHLHelpers.collectStatus("ON | Menunggu drop pilihan dalam jangkauan")
+    _NexoraHelpers.collectStatus("ON | Menunggu drop pilihan dalam jangkauan")
     collectCursor = 1
     consecutiveFailures = 0
     collectToken += 1
@@ -6436,19 +6440,19 @@ end
 
     task.spawn(function()
         local ok, err = pcall(function()
-            while _CHLHelpers.liveCollect(token, generation) do
+            while _NexoraHelpers.liveCollect(token, generation) do
                 if dropPause or guardPaused then
                     task.wait(0.07)
                     continue
                 end
-                local drops = _CHLHelpers.getDrops()
+                local drops = _NexoraHelpers.getDrops()
                 if drops then
                     -- V57 STRICT PRIORITY: process one selected TILE until
                     -- there are no remaining eligible drops in reach.
                     -- A rejected/pending/cooling-down drop HOLDS the cursor.
                     -- Never move to another tile because a request merely returned.
-                    local slots = _CHLHelpers.collectPrioritySlots()
-                    local state = _CHLHelpers.getState()
+                    local slots = _NexoraHelpers.collectPrioritySlots()
+                    local state = _NexoraHelpers.getState()
                     if state and #slots > 0 then
                         local idx = ((collectCursor - 1) % #slots) + 1
                         -- The LAST explicitly selected priority is a reserve pickup tile.
@@ -6457,7 +6461,7 @@ end
                         if #collectOrder > 0 and idx == #slots then
                             local stock = nil
                             if type(selectedId) == "number" then
-                                local active = _CHLHelpers.getGameInventory()
+                                local active = _NexoraHelpers.getGameInventory()
                                 if active then
                                     if type(active.count) == "function" then
                                         local okCount, observed = pcall(function()
@@ -6468,7 +6472,7 @@ end
                                         end
                                     end
                                     if stock == nil then
-                                        stock = _CHLHelpers.slotItemCount(active.slots, selectedId)
+                                        stock = _NexoraHelpers.slotItemCount(active.slots, selectedId)
                                     end
                                 end
                             end
@@ -6479,7 +6483,7 @@ end
                             local resuming=restock and restock.world==refs.worldKey() and restock.fg==world.fg
                                 and restock.id==selectedId and restock.x==math.floor(state.x)+last.dx
                                 and restock.y==math.floor(state.y-.475)+last.dy
-                                and _CHLHelpers.tileAt('fg',restock.x,restock.y)==1422
+                                and _NexoraHelpers.tileAt('fg',restock.x,restock.y)==1422
                             if not resuming and (stock == nil or stock > COLLECT_LAST_STOCK_THRESHOLD) then
                                 collectCursor = 1
                                 local nowSkip = os.clock()
@@ -6497,19 +6501,19 @@ end
                         local tx = math.floor(state.x) + tile.dx
                         local ty = math.floor(state.y - 0.475) + tile.dy
                         if #collectOrder>0 and idx==#slots and type(selectedId)=='number'
-                            and _CHLHelpers.tileAt('fg',tx,ty)==1422 then
+                            and _NexoraHelpers.tileAt('fg',tx,ty)==1422 then
                             local reserved=env.NexoraHubReservedDropTiles
                             if not (type(reserved)=='table'and reserved[tx..','..ty])then
                                 -- Each stock visit yields back to normal Collect/Place/Break.
-                                local called,done,why=pcall(_CHLHelpers.pnbDisplayStock,tx,ty,selectedId,function()
-                                    if guardPaused or not _CHLHelpers.liveCollect(token,generation)then return false end
-                                    local current=_CHLHelpers.getState()
-                                    local currentSlots=_CHLHelpers.collectPrioritySlots()
+                                local called,done,why=pcall(_NexoraHelpers.pnbDisplayStock,tx,ty,selectedId,function()
+                                    if guardPaused or not _NexoraHelpers.liveCollect(token,generation)then return false end
+                                    local current=_NexoraHelpers.getState()
+                                    local currentSlots=_NexoraHelpers.collectPrioritySlots()
                                     local last=#collectOrder>0 and currentSlots[#currentSlots]
                                     return current and last and math.floor(current.x)+last.dx==tx
                                         and math.floor(current.y-.475)+last.dy==ty
                                 end)
-                                _CHLHelpers.collectStatus(called and tostring(why or (done and 'STOCK Display Box terambil'or 'STOCK menunggu'))or ('STOCK Display Box: '..tostring(done)))
+                                _NexoraHelpers.collectStatus(called and tostring(why or (done and 'STOCK Display Box terambil'or 'STOCK menunggu'))or ('STOCK Display Box: '..tostring(done)))
                             end
                             collectCursor=1
                             task.wait(math.max(.25,collectIntervalMs/1000))
@@ -6521,7 +6525,7 @@ end
                         local unreachableCount=0
 
                         for _, drop in pairs(drops) do
-        if _CHLHelpers.isHiddenCollectDrop(drop) then continue end
+        if _NexoraHelpers.isHiddenCollectDrop(drop) then continue end
                             if type(drop) == "table"
                                 and type(drop.x) == "number" and type(drop.y) == "number"
                                 and type(drop.uid) == "number"
@@ -6529,16 +6533,16 @@ end
                                 and math.floor(drop.y) == ty
                                 and not (type(env.NexoraHubReservedDropTiles) == "table"
                                     and env.NexoraHubReservedDropTiles[tx .. "," .. ty])
-                                and collectFilter[_CHLHelpers.categoryOf(drop)] == true
+                                and collectFilter[_NexoraHelpers.categoryOf(drop)] == true
                                 and type(drop.n) == "number" and drop.n > 0
                                 and (drop.armed ~= false or drop.id == 112)
                                 and os.clock() >= (collectDead[drop.uid] or 0) then
-                                if not _CHLHelpers.nearPlayer(drop) then
+                                if not _NexoraHelpers.nearPlayer(drop) then
                                     unreachableCount+=1
                                     continue
                                 end
 
-                                local pickupReady, pickupReason = _CHLHelpers.collectPickupReady(drop)
+                                local pickupReady, pickupReason = _NexoraHelpers.collectPickupReady(drop)
                                 if not pickupReady then
                                     if pickupReason == "not ready" then
                                         blockingUid = blockingUid or drop.uid
@@ -6552,7 +6556,7 @@ end
                                 -- whose inventory stack is full. Leave its remaining
                                 -- drop in the world and process other collectible items.
                                 local hasRoom = drop.id == 112
-                                    or _CHLHelpers.roomFor(drop.id, math.floor(drop.n)) > 0
+                                    or _NexoraHelpers.roomFor(drop.id, math.floor(drop.n)) > 0
                                 if hasRoom then
                                     if not blockingUid then blockingUid = drop.uid end
                                     if not drop.taking and not drop.pending and not drop.display
@@ -6587,7 +6591,7 @@ end
                                 gemsBatchInflight[uid] = true
                                 gemsBatchActive += 1
                                 task.spawn(function()
-                                    local okBatch, errBatch = pcall(_CHLHelpers.collectOne, gem, token, generation)
+                                    local okBatch, errBatch = pcall(_NexoraHelpers.collectOne, gem, token, generation)
                                     gemsBatchInflight[uid] = nil
                                     gemsBatchActive = math.max(0, gemsBatchActive - 1)
                                     if not okBatch then
@@ -6600,7 +6604,7 @@ end
                         elseif best then
                             print("[COLLECT PRIORITY TRY]", "slot", idx, "/", #slots,
                                 "tile", tx, ty, "UID", best.uid)
-                            _CHLHelpers.collectOne(best, token, generation)
+                            _NexoraHelpers.collectOne(best, token, generation)
                             -- Do not advance here. On the next tick, re-read
                             -- native dropList: advance ONLY when tile is empty.
                         elseif blockingUid then
@@ -6637,8 +6641,8 @@ end
         if not ok then warn("[COLLECT LOOP ERROR]", err) end
         if collectToken == token then
             collectEnabled = false
-            _CHLHelpers.resetCollectToggle()
-            _CHLHelpers.collectStatus(ok and "OFF" or ("ERROR | "..tostring(err)))
+            _NexoraHelpers.resetCollectToggle()
+            _NexoraHelpers.collectStatus(ok and "OFF" or ("ERROR | "..tostring(err)))
         end
         print("[COLLECT] OFF")
     end)
@@ -6654,7 +6658,7 @@ local CollectBox = PlaceTab:Section({
 })
 
 -- V55 priority popup: select tiles in order 1..9, relative to current player.
-local priorityPopup = _CHLHelpers.make("ScreenGui", {
+local priorityPopup = _NexoraHelpers.make("ScreenGui", {
     Name = "NexoraHubCollectPriorityV68_5x5",
     ResetOnSpawn = false, IgnoreGuiInset = true,
     DisplayOrder = 100002, ZIndexBehavior = Enum.ZIndexBehavior.Global,
@@ -6662,52 +6666,53 @@ local priorityPopup = _CHLHelpers.make("ScreenGui", {
 }, uiParent)
 env.NexoraHubCollectPriorityUI = priorityPopup
 
-local priorityFrame = _CHLHelpers.make("Frame", {
+local priorityFrame = _NexoraHelpers.make("Frame", {
     AnchorPoint = Vector2.new(0.5, 0.5),
     Position = UDim2.fromScale(0.5, 0.5),
     Size = UDim2.fromOffset(312, 392),
     BackgroundColor3 = Color3.fromRGB(8,8,8),
     BorderSizePixel = 0, Active = true, Draggable = true, ZIndex = 100
 }, priorityPopup)
-_CHLHelpers.make("UICorner", { CornerRadius = UDim.new(0, 12) }, priorityFrame)
-_CHLHelpers.make("UIStroke", { Color = Color3.fromRGB(255,122,0), Thickness=1.5 }, priorityFrame)
-_CHLHelpers.responsiveGridPopup(priorityPopup,priorityFrame,312,392)
-_CHLHelpers.make("TextLabel", {
+_NexoraHelpers.make("UICorner", { CornerRadius = UDim.new(0, 12) }, priorityFrame)
+_NexoraHelpers.make("UIStroke", { Color = Color3.fromRGB(255,255,255), Thickness=1.5 }, priorityFrame)
+_NexoraHelpers.responsiveGridPopup(priorityPopup,priorityFrame,312,392)
+_NexoraHelpers.make("TextLabel", {
     Position = UDim2.fromOffset(12, 9), Size = UDim2.fromOffset(288, 28),
     BackgroundTransparency = 1, Text = "AUTO COLLECT | PRIORITY 5x5",
-    TextColor3 = Color3.new(1,1,1), Font = Enum.Font.GothamBold,
+    TextColor3 = Color3.new(1,1,1), FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),
     TextSize = 15, ZIndex = 101
 }, priorityFrame)
-_CHLHelpers.make("TextLabel", {
+_NexoraHelpers.make("TextLabel", {
     Position = UDim2.fromOffset(12, 38), Size = UDim2.fromOffset(288, 35),
     BackgroundTransparency = 1, TextWrapped = true,
     Text = "Tap tile berurutan. Tile terakhir = STOCK. Tap lagi untuk hapus. P = pemain.",
-    TextColor3 = Color3.fromRGB(225,225,225), Font = Enum.Font.GothamBold,
+    TextColor3 = Color3.fromRGB(225,225,225), FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),
     TextSize = 12, ZIndex = 101
 }, priorityFrame)
-local priorityGrid = _CHLHelpers.make("Frame", {
+local priorityGrid = _NexoraHelpers.make("Frame", {
     Position = UDim2.fromOffset(39, 75), Size = UDim2.fromOffset(235, 235),
     BackgroundTransparency = 1, ZIndex = 101
 }, priorityFrame)
-_CHLHelpers.make("UIGridLayout", {
+_NexoraHelpers.make("UIGridLayout", {
     CellSize = UDim2.fromOffset(43, 43), CellPadding = UDim2.fromOffset(5,5),
     SortOrder = Enum.SortOrder.LayoutOrder
 }, priorityGrid)
 local priorityButtons = {}
- function _CHLHelpers.findPriority(dx, dy)
+ function _NexoraHelpers.findPriority(dx, dy)
     for i, tile in ipairs(collectOrder) do
         if tile.dx == dx and tile.dy == dy then return i end
     end
 end
- function _CHLHelpers.redrawPriority()
+ function _NexoraHelpers.redrawPriority()
     for _, cell in ipairs(priorityButtons) do
-        local i = _CHLHelpers.findPriority(cell.dx, cell.dy)
+        local i = _NexoraHelpers.findPriority(cell.dx, cell.dy)
         if i then
             local stockTile = i == #collectOrder
             cell.button.Text = stockTile and "STOCK"
                 or (tostring(i) .. (cell.dx == 0 and cell.dy == 0 and " P" or ""))
             cell.button.TextSize = stockTile and 10 or 13
-            cell.button.BackgroundColor3 = Color3.fromRGB(255,122,0)
+            cell.button.BackgroundColor3 = Color3.fromRGB(255,255,255)
+            cell.button.TextColor3 = Color3.new(0,0,0)
         else
             cell.button.Text = cell.dx == 0 and cell.dy == 0 and "P" or "-"
             cell.button.TextSize = 13
@@ -6718,65 +6723,65 @@ end
 end
 for dy = -2, 2 do
     for dx = -2, 2 do
-        local b = _CHLHelpers.make("TextButton", {
+        local b = _NexoraHelpers.make("TextButton", {
             LayoutOrder = (dy + 2) * 5 + (dx + 2),
             BackgroundColor3 = Color3.fromRGB(34,34,34),
             BorderSizePixel = 0, Text = "-",
-            TextSize = 13, Font = Enum.Font.GothamBold, ZIndex = 102
+            TextSize = 13, FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold), ZIndex = 102
         }, priorityGrid)
-        _CHLHelpers.make("UICorner", { CornerRadius = UDim.new(0, 8) }, b)
+        _NexoraHelpers.make("UICorner", { CornerRadius = UDim.new(0, 8) }, b)
         priorityButtons[#priorityButtons+1] = {dx=dx, dy=dy, button=b}
         b.MouseButton1Click:Connect(function()
-            local i = _CHLHelpers.findPriority(dx, dy)
+            local i = _NexoraHelpers.findPriority(dx, dy)
             if i then
                 table.remove(collectOrder, i)
             else
                 collectOrder[#collectOrder+1] = {dx=dx, dy=dy}
             end
             collectCursor = 1
-            _CHLHelpers.publishFinalCollectPriority()
-            _CHLHelpers.redrawPriority()
+            _NexoraHelpers.publishFinalCollectPriority()
+            _NexoraHelpers.redrawPriority()
             config.save(true)
             print("[COLLECT PRIORITY] Selected tiles:", #collectOrder)
         end)
     end
 end
- function _CHLHelpers.priorityButton(label, x, action)
-    local b = _CHLHelpers.make("TextButton", {
+ function _NexoraHelpers.priorityButton(label, x, action)
+    local b = _NexoraHelpers.make("TextButton", {
         Position = UDim2.fromOffset(x, 333), Size = UDim2.fromOffset(134, 34),
-        BackgroundColor3 = Color3.fromRGB(214,96,0), BorderSizePixel = 0,
+        BackgroundColor3 = Color3.fromRGB(42,42,42), BorderSizePixel = 0,
         Text = label, TextColor3 = Color3.new(1,1,1),
-        Font = Enum.Font.GothamBold, TextSize = 12, ZIndex = 103
+        FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold), TextSize = 12, ZIndex = 103
     }, priorityFrame)
-    _CHLHelpers.make("UICorner", { CornerRadius = UDim.new(0,6) }, b)
+    _NexoraHelpers.make("UICorner", { CornerRadius = UDim.new(0,6) }, b)
     b.MouseButton1Click:Connect(action)
 end
-_CHLHelpers.priorityButton("RESET", 17, function()
+_NexoraHelpers.priorityButton("RESET", 17, function()
     table.clear(collectOrder)
     collectCursor = 1
-    _CHLHelpers.publishFinalCollectPriority()
-    _CHLHelpers.redrawPriority()
+    _NexoraHelpers.publishFinalCollectPriority()
+    _NexoraHelpers.redrawPriority()
     config.save(true)
     print("[COLLECT PRIORITY] Cleared: all 25 tiles enabled by default")
 end)
-_CHLHelpers.priorityButton("SELESAI", 162, function()
+_NexoraHelpers.priorityButton("SELESAI", 162, function()
     priorityPopup.Enabled = false
-    _CHLHelpers.publishFinalCollectPriority()
+    _NexoraHelpers.publishFinalCollectPriority()
     local saved=config.save(true)
-    if not saved then _CHLHelpers.collectStatus("Grid diterapkan; gagal menyimpan config") end
+    if not saved then _NexoraHelpers.collectStatus("Grid diterapkan; gagal menyimpan config") end
     print("[COLLECT PRIORITY]",saved and "Saved" or "Save failed", #collectOrder, "selected tiles")
     for i, tile in ipairs(collectOrder) do
         print("[PRIORITY TILE]", i, tile.dx, tile.dy)
     end
 end)
 WindUI:StyleGridPopup(priorityFrame)
-_CHLHelpers.publishFinalCollectPriority() -- publish restored order before collect starts
-_CHLHelpers.redrawPriority()
+_NexoraHelpers.publishFinalCollectPriority() -- publish restored order before collect starts
+_NexoraHelpers.redrawPriority()
 CollectBox:Button({
     Title = "Atur Priority Grid 5x5",
     Desc = "Tap tile sesuai urutan 1,2,3... Tile berikutnya hanya setelah tile saat ini kosong.",
     Callback = function()
-        _CHLHelpers.redrawPriority()
+        _NexoraHelpers.redrawPriority()
         priorityPopup.Enabled = true
     end
 })
@@ -6785,19 +6790,19 @@ CollectBox:Paragraph({
     Desc = "Tile terakhir bertanda STOCK: collect saat stock material <= 50. Tile lain mengikuti urutan. Place menunggu drop habis."
 })
 
-collectToggle = _CHLHelpers.activities.toggle("collect",CollectBox,{
+collectToggle = _NexoraHelpers.activities.toggle("collect",CollectBox,{
     Title = "Auto Collect (Around Player)",
     Desc = "Gems/Seed/Block | Priority Grid 5x5 | Radius 1-6 (native max 2 tiles)",
     Value = false,
     Callback = function(on)
         if updatingCollectToggle then return end
-        if on then _CHLHelpers.startCollect() else
-            _CHLHelpers.stopCollect()
+        if on then _NexoraHelpers.startCollect() else
+            _NexoraHelpers.stopCollect()
         end
     end
 }, function() return updatingCollectToggle end)
-_CHLHelpers.collectStatusUI=CollectBox:Paragraph({Title="Status Auto Collect",Desc="OFF | Pilih filter drop dan jangkauan"})
-_CHLHelpers.statusAfter(_CHLHelpers.collectStatusUI,collectToggle)
+_NexoraHelpers.collectStatusUI=CollectBox:Paragraph({Title="Status Auto Collect",Desc="OFF | Pilih filter drop dan jangkauan"})
+_NexoraHelpers.statusAfter(_NexoraHelpers.collectStatusUI,collectToggle)
 
 do
     local __cf = config.PNB.collectFilter
@@ -6865,21 +6870,21 @@ CollectBox:Slider({
 
 -- Export Collect through its isolated local scope for Rotation.
 env.NexoraHubCollectBridge={
- accepts=function(drop)return collectFilter[_CHLHelpers.categoryOf(drop)]==true and not _CHLHelpers.isHiddenCollectDrop(drop)end,
+ accepts=function(drop)return collectFilter[_NexoraHelpers.categoryOf(drop)]==true and not _NexoraHelpers.isHiddenCollectDrop(drop)end,
  snapshotGrid=function()local out={};for _,v in ipairs(collectOrder)do out[#out+1]=table.clone(v)end;return out end,
  applyWorldGrid=function(offsets)
-  local normalized=_CHLHelpers.normalizeCollectGrid(offsets)
-  if collectEnabled then _CHLHelpers.stopCollect() end
+  local normalized=_NexoraHelpers.normalizeCollectGrid(offsets)
+  if collectEnabled then _NexoraHelpers.stopCollect() end
   table.clear(collectOrder)
   for _,o in ipairs(normalized) do
    collectOrder[#collectOrder+1]=o
   end
   collectCursor=1
-  _CHLHelpers.publishFinalCollectPriority()
-  _CHLHelpers.redrawPriority()
+  _NexoraHelpers.publishFinalCollectPriority()
+  _NexoraHelpers.redrawPriority()
  end,
- start=function() _CHLHelpers.startCollect();return collectEnabled end,
- stop=function() _CHLHelpers.stopCollect() end,
+ start=function() _NexoraHelpers.startCollect();return collectEnabled end,
+ stop=function() _NexoraHelpers.stopCollect() end,
  running=function() return collectEnabled end,
  actionableLoot=function(blockId)
   -- Match the actual pickup filters and world-grid priority, not an
@@ -6888,11 +6893,11 @@ env.NexoraHubCollectBridge={
   if type(fn)~="function" then return nil,nil end
   local ok,drops=pcall(fn)
   if not ok or type(drops)~="table" then return nil,nil end
-  local state=_CHLHelpers.getState()
+  local state=_NexoraHelpers.getState()
   if not state then return nil,nil end
   local actionable,nearby,deferred=0,0,0
   for _,d in pairs(drops) do
-        if _CHLHelpers.isHiddenCollectDrop(d) then continue end
+        if _NexoraHelpers.isHiddenCollectDrop(d) then continue end
    if type(d)=="table" and type(d.id)=="number"
     and type(d.x)=="number" and type(d.y)=="number"
     and (tonumber(d.n) or 0)>0 and not d.display
@@ -6902,17 +6907,17 @@ env.NexoraHubCollectBridge={
     and math.abs(d.x-state.x)<=2.6
     and math.abs(d.y-(state.y-0.475))<=2.6 then
     nearby+=1
-    local category=_CHLHelpers.categoryOf(d)
+    local category=_NexoraHelpers.categoryOf(d)
     if category and collectFilter[category]==true
      and (d.armed~=false or d.id==112)
-     and _CHLHelpers.onCollectArea(d) and _CHLHelpers.nearPlayer(d)
-     and (d.id==112 or _CHLHelpers.roomFor(d.id,math.floor(d.n))>0) then
+     and _NexoraHelpers.onCollectArea(d) and _NexoraHelpers.nearPlayer(d)
+     and (d.id==112 or _NexoraHelpers.roomFor(d.id,math.floor(d.n))>0) then
      -- Repeated refusals defer this drop for a later pass.
      -- Ordinary cooldowns and in-flight pickups still hold PNB open.
      local refused=(tonumber(d.failN) or 0)>=3
       and os.clock()<(collectDead[d.uid] or 0)
       and not collectPending[d.uid] and not d.pending and not d.taking
-     local ready,reason=_CHLHelpers.collectPickupReady(d)
+     local ready,reason=_NexoraHelpers.collectPickupReady(d)
      local inFlight=collectPending[d.uid] or d.pending or d.taking
      if inFlight or (not refused and (ready or reason=="not ready")) then
       actionable+=1
@@ -6965,7 +6970,7 @@ local breakGeneration = env.NexoraHubBreakGeneration
 
 local breakStatusLast=0
 local breakStatusCached=nil
- function _CHLHelpers.breakStatusText(value)
+ function _NexoraHelpers.breakStatusText(value)
     local now=os.clock()
     if value==breakStatusCached and now-breakStatusLast<3 then return end
     breakStatusCached=value
@@ -6977,7 +6982,7 @@ local breakStatusCached=nil
     end
 end
 
- function _CHLHelpers.detectNativePunch()
+ function _NexoraHelpers.detectNativePunch()
     -- V60: identify the native `hit` function, not its remoteHit helper.
     -- Observed signature: 4 parameters, newCrack, punchEvent, and the
     -- vending-machine public-area restriction text.
@@ -6992,7 +6997,7 @@ end
     end
     for _, obj in pairs(objects) do
         if type(obj) == "function" then
-            local consts = _CHLHelpers.constantsOf(obj)
+            local consts = _NexoraHelpers.constantsOf(obj)
             local crack, event, vending = false, false, false
             for _, c in pairs(consts) do
                 if c == "newCrack" then crack = true end
@@ -7018,13 +7023,13 @@ end
     return nil, n, n == 0 and "Native hit not found" or "Ambiguous native hit candidates"
 end
 
- function _CHLHelpers.breakTileAt(x, y)
-    local fg = _CHLHelpers.tileAt("fg", x, y)
-    local bg = _CHLHelpers.tileAt("bg", x, y)
+ function _NexoraHelpers.breakTileAt(x, y)
+    local fg = _NexoraHelpers.tileAt("fg", x, y)
+    local bg = _NexoraHelpers.tileAt("bg", x, y)
     return fg, bg
 end
 
- function _CHLHelpers.breakableId(id)
+ function _NexoraHelpers.breakableId(id)
     -- Match the behavior in k.lua canBreak(): missing DB entries
     -- are not automatically rejected; seeds use the seed hit rule.
     if type(id) ~= "number" or id == 0 then return false end
@@ -7035,29 +7040,29 @@ end
     return hits == nil or tonumber(hits) == nil or tonumber(hits) > 0
 end
 
- function _CHLHelpers.breakLayerAt(x, y)
-    local fg, bg = _CHLHelpers.breakTileAt(x, y)
+ function _NexoraHelpers.breakLayerAt(x, y)
+    local fg, bg = _NexoraHelpers.breakTileAt(x, y)
     local bfg=env.NexoraHubBFGRuntime
     if bfg and bfg.active then
         if bfg.valid(bfg.id) and fg==bfg.id then return 'fg',fg end
         return nil,nil
     end
-    if _CHLHelpers.breakableId(fg) then return "fg", fg end
-    if (fg == 0 or fg == nil) and _CHLHelpers.breakableId(bg) then
+    if _NexoraHelpers.breakableId(fg) then return "fg", fg end
+    if (fg == 0 or fg == nil) and _NexoraHelpers.breakableId(bg) then
         return "bg", bg
     end
     return nil, nil
 end
 
- function _CHLHelpers.breakWithinRange(x, y)
-    local state = _CHLHelpers.getState()
-    return state and _CHLHelpers.inRange(state, x, y)
+ function _NexoraHelpers.breakWithinRange(x, y)
+    local state = _NexoraHelpers.getState()
+    return state and _NexoraHelpers.inRange(state, x, y)
 end
 
 -- Match Auto Place's integer player-tile anchoring. Rebuild only when the
 -- player crosses a tile boundary; the selected 5x5 offsets are preserved.
- function _CHLHelpers.setBreakAnchor()
-    local state = _CHLHelpers.getState()
+ function _NexoraHelpers.setBreakAnchor()
+    local state = _NexoraHelpers.getState()
     if not state then return false, false end
     local x, y = math.floor(state.x), math.floor(state.y - 0.475)
     local worldKey = refs.worldKey()
@@ -7068,18 +7073,18 @@ end
         breakAnchorWorld = worldKey
         print("[AUTO BREAK GRID FOLLOW PLAYER]", x, y)
         if breakRunning and running then
-            _CHLHelpers.setPNBPhase("PLACE", "player moved to another tile")
+            _NexoraHelpers.setPNBPhase("PLACE", "player moved to another tile")
         end
     end
     return true, moved
 end
 
- function _CHLHelpers.breakList()
-    if not _CHLHelpers.setBreakAnchor() then return {} end
+ function _NexoraHelpers.breakList()
+    if not _NexoraHelpers.setBreakAnchor() then return {} end
     local out = {}
     for _, o in pairs(breakSelected) do
         local x, y = breakAnchor.x + o.dx, breakAnchor.y + o.dy
-        if _CHLHelpers.tileAt("fg", x, y) ~= nil then
+        if _NexoraHelpers.tileAt("fg", x, y) ~= nil then
             table.insert(out, {x = x, y = y})
         end
     end
@@ -7089,7 +7094,7 @@ end
     return out
 end
 
-local breakGui = _CHLHelpers.make("ScreenGui", {
+local breakGui = _NexoraHelpers.make("ScreenGui", {
     Name = "NexoraHubBreakGridV59", ResetOnSpawn = false,
     IgnoreGuiInset = true, DisplayOrder = 100001,
     ZIndexBehavior = Enum.ZIndexBehavior.Global, Enabled = false
@@ -7097,96 +7102,99 @@ local breakGui = _CHLHelpers.make("ScreenGui", {
 env.NexoraHubBreakGridUI = breakGui
 breakGridUI = breakGui
 
-local breakFrame = _CHLHelpers.make("Frame", {
+local breakFrame = _NexoraHelpers.make("Frame", {
     AnchorPoint = Vector2.new(0.5, 0.5),
     Position = UDim2.fromScale(0.5, 0.5),
     Size = UDim2.fromOffset(320, 400),
     BackgroundColor3 = Color3.fromRGB(8,8,8),
     BorderSizePixel = 0, Active = true, Draggable = true, ZIndex = 110
 }, breakGui)
-_CHLHelpers.make("UICorner", {CornerRadius = UDim.new(0, 12)}, breakFrame)
-_CHLHelpers.make("UIStroke", {Color = Color3.fromRGB(255,122,0), Thickness=1.5}, breakFrame)
-_CHLHelpers.responsiveGridPopup(breakGui,breakFrame,320,400)
-_CHLHelpers.make("TextLabel", {
+_NexoraHelpers.make("UICorner", {CornerRadius = UDim.new(0, 12)}, breakFrame)
+_NexoraHelpers.make("UIStroke", {Color = Color3.fromRGB(255,255,255), Thickness=1.5}, breakFrame)
+_NexoraHelpers.responsiveGridPopup(breakGui,breakFrame,320,400)
+_NexoraHelpers.make("TextLabel", {
     Position = UDim2.fromOffset(15, 12), Size = UDim2.fromOffset(290, 26),
     Text = "NEXORAHUB | AUTO BREAK GRID", BackgroundTransparency = 1,
-    TextColor3 = Color3.new(1,1,1), Font = Enum.Font.GothamBold,
+    TextColor3 = Color3.new(1,1,1), FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),
     TextSize = 15, ZIndex = 111
 }, breakFrame)
-_CHLHelpers.make("TextLabel", {
+_NexoraHelpers.make("TextLabel", {
     Position = UDim2.fromOffset(15, 43), Size = UDim2.fromOffset(290, 22),
     Text = "5x5 mengikuti karakter | C = karakter", BackgroundTransparency = 1,
-    TextColor3 = Color3.fromRGB(225,225,225), Font = Enum.Font.GothamBold,
+    TextColor3 = Color3.fromRGB(225,225,225), FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),
     TextSize = 12, ZIndex = 111
 }, breakFrame)
-local breakGridFrame = _CHLHelpers.make("Frame", {
+local breakGridFrame = _NexoraHelpers.make("Frame", {
     Position = UDim2.fromOffset(26, 73), Size = UDim2.fromOffset(268, 268),
     BackgroundTransparency = 1, ZIndex = 111
 }, breakFrame)
-_CHLHelpers.make("UIGridLayout", {
+_NexoraHelpers.make("UIGridLayout", {
     CellSize = UDim2.fromOffset(50,50),
     CellPadding = UDim2.fromOffset(4,4),
     SortOrder = Enum.SortOrder.LayoutOrder
 }, breakGridFrame)
 
- function _CHLHelpers.breakKey(dx,dy) return tostring(dx)..","..tostring(dy) end
- function _CHLHelpers.breakRefreshGrid()
+ function _NexoraHelpers.breakKey(dx,dy) return tostring(dx)..","..tostring(dy) end
+ function _NexoraHelpers.breakRefreshGrid()
     for _, cell in ipairs(breakButtons) do
-        local chosen = breakSelected[_CHLHelpers.breakKey(cell.dx, cell.dy)]
+        local chosen = breakSelected[_NexoraHelpers.breakKey(cell.dx, cell.dy)]
         if cell.dx == 0 and cell.dy == 0 then
             cell.button.Text = "C"
             cell.button.BackgroundColor3 = Color3.fromRGB(60,60,60)
+            cell.button.TextColor3 = Color3.new(1,1,1)
         elseif chosen then
             cell.button.Text = "X"
-            cell.button.BackgroundColor3 = Color3.fromRGB(255,122,0)
+            cell.button.BackgroundColor3 = Color3.fromRGB(255,255,255)
+            cell.button.TextColor3 = Color3.new(0,0,0)
         else
             cell.button.Text = "-"
             cell.button.BackgroundColor3 = Color3.fromRGB(34,34,34)
+            cell.button.TextColor3 = Color3.new(1,1,1)
         end
     end
 end
 for dy = -2,2 do
     for dx = -2,2 do
-        local b = _CHLHelpers.make("TextButton", {
+        local b = _NexoraHelpers.make("TextButton", {
             LayoutOrder = (dy+2)*5+dx+3,
             BackgroundColor3 = Color3.fromRGB(34,34,34),
             BorderSizePixel = 0, Text = "-",
-            TextColor3 = Color3.new(1,1,1), Font = Enum.Font.GothamBold,
+            TextColor3 = Color3.new(1,1,1), FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),
             TextSize = 18, ZIndex = 112
         }, breakGridFrame)
-        _CHLHelpers.make("UICorner", {CornerRadius = UDim.new(0,6)}, b)
+        _NexoraHelpers.make("UICorner", {CornerRadius = UDim.new(0,6)}, b)
         table.insert(breakButtons, {dx=dx, dy=dy, button=b})
         b.MouseButton1Click:Connect(function()
             if breakRunning or (dx == 0 and dy == 0) then return end
-            local k = _CHLHelpers.breakKey(dx,dy)
+            local k = _NexoraHelpers.breakKey(dx,dy)
             if breakSelected[k] then
                 breakSelected[k] = nil
             else
                 breakSelected[k] = {dx=dx, dy=dy}
             end
-            _CHLHelpers.breakRefreshGrid()
+            _NexoraHelpers.breakRefreshGrid()
         end)
     end
 end
- function _CHLHelpers.breakModalButton(title, x, fn)
-    local b = _CHLHelpers.make("TextButton", {
+ function _NexoraHelpers.breakModalButton(title, x, fn)
+    local b = _NexoraHelpers.make("TextButton", {
         Position = UDim2.fromOffset(x,351), Size = UDim2.fromOffset(135,34),
-        BackgroundColor3 = Color3.fromRGB(214,96,0),
+        BackgroundColor3 = Color3.fromRGB(42,42,42),
         BorderSizePixel = 0, Text = title,
         TextColor3 = Color3.new(1,1,1),
-        Font = Enum.Font.GothamBold, TextSize = 12, ZIndex = 113
+        FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold), TextSize = 12, ZIndex = 113
     }, breakFrame)
-    _CHLHelpers.make("UICorner", {CornerRadius = UDim.new(0,6)}, b)
+    _NexoraHelpers.make("UICorner", {CornerRadius = UDim.new(0,6)}, b)
     b.MouseButton1Click:Connect(fn)
 end
-_CHLHelpers.breakModalButton("BERSIHKAN", 18, function()
+_NexoraHelpers.breakModalButton("BERSIHKAN", 18, function()
     if breakRunning then return end
     table.clear(breakSelected)
-    _CHLHelpers.setBreakAnchor()
-    _CHLHelpers.breakRefreshGrid()
+    _NexoraHelpers.setBreakAnchor()
+    _NexoraHelpers.breakRefreshGrid()
 end)
-_CHLHelpers.breakModalButton("SELESAI", 167, function()
-    local tiles = _CHLHelpers.breakList()
+_NexoraHelpers.breakModalButton("SELESAI", 167, function()
+    local tiles = _NexoraHelpers.breakList()
     print("[AUTO BREAK GRID] Saved", #tiles, "tiles")
     for _, tile in ipairs(tiles) do
         print("[AUTO BREAK GRID TILE]", tile.x, tile.y)
@@ -7213,11 +7221,11 @@ BreakBox:Button({
             warn("[AUTO BREAK] Matikan Auto Break dulu")
             return
         end
-        if not breakAnchor and not _CHLHelpers.setBreakAnchor() then
+        if not breakAnchor and not _NexoraHelpers.setBreakAnchor() then
             warn("[AUTO BREAK] Player unavailable")
             return
         end
-        _CHLHelpers.breakRefreshGrid()
+        _NexoraHelpers.breakRefreshGrid()
         breakGui.Enabled = true
     end
 })
@@ -7237,20 +7245,20 @@ BreakBox:Button({
             return
         end
         table.clear(breakSelected)
-        local state = _CHLHelpers.getState()
+        local state = _NexoraHelpers.getState()
         if not state then
             warn("[AUTO BREAK GRID] Player unavailable")
             return
         end
-        _CHLHelpers.setBreakAnchor()
+        _NexoraHelpers.setBreakAnchor()
         for _, o in ipairs(p.offsets) do
             if type(o) == "table" and type(o.dx) == "number"
                 and type(o.dy) == "number" then
-                breakSelected[_CHLHelpers.breakKey(o.dx,o.dy)] = {dx=o.dx,dy=o.dy}
+                breakSelected[_NexoraHelpers.breakKey(o.dx,o.dy)] = {dx=o.dx,dy=o.dy}
             end
         end
-        _CHLHelpers.breakRefreshGrid()
-        local tiles = _CHLHelpers.breakList()
+        _NexoraHelpers.breakRefreshGrid()
+        local tiles = _NexoraHelpers.breakList()
         print("[AUTO BREAK GRID] Copied from Place preset:", #tiles, "tiles")
         for _, tile in ipairs(tiles) do
             print("[AUTO BREAK GRID TILE]", tile.x, tile.y)
@@ -7289,16 +7297,16 @@ BreakBox:Slider({
     end
 })
 
- function _CHLHelpers.breakAlive(gen)
+ function _NexoraHelpers.breakAlive(gen)
     return breakRunning and env.NexoraHubBreakGeneration == gen
 end
 
- function _CHLHelpers.breakStop()
+ function _NexoraHelpers.breakStop()
     breakRunning = false
     env.NexoraHubBreakGeneration += 1
 end
 
- function _CHLHelpers.breakResetToggle()
+ function _NexoraHelpers.breakResetToggle()
     if breakToggle then
         breakSwitching = true
         pcall(function() breakToggle:Set(false) end)
@@ -7308,12 +7316,12 @@ end
 
 -- Never assume the native call immediately updates local world data.
 -- Breaking is counted only after foreground/background actually changes.
- function _CHLHelpers.breakDiagnostic(tile, reason, extra)
+ function _NexoraHelpers.breakDiagnostic(tile, reason, extra)
     local key = tostring(tile.x)..","..tostring(tile.y)..":"..reason
     local now = os.clock()
     if now - (breakLastDiagnostics[key] or -100) < 2 then return end
     breakLastDiagnostics[key] = now
-    local fg, bg = _CHLHelpers.breakTileAt(tile.x, tile.y)
+    local fg, bg = _NexoraHelpers.breakTileAt(tile.x, tile.y)
     print("[BREAK SKIP]", tile.x, tile.y, reason,
           "fg", tostring(fg), "bg", tostring(bg),
           "extra", tostring(extra or ""))
@@ -7324,7 +7332,7 @@ end
 -- ("Cannot require a non-RobloxScript module from a RobloxScript").
 -- On that error, retry once at game-script identity (2) and remember.
 local punchAsGame = env.NexoraHubPunchAsGame == true
- function _CHLHelpers.callAsGame(fn, ...)
+ function _NexoraHelpers.callAsGame(fn, ...)
     local setId = setthreadidentity or set_thread_identity or setidentity
         or (syn and syn.set_thread_identity)
     local getId = getthreadidentity or get_thread_identity or getidentity
@@ -7337,21 +7345,21 @@ local punchAsGame = env.NexoraHubPunchAsGame == true
     return table.unpack(res, 1, res.n)
 end
 
- function _CHLHelpers.punchVisual(fn, x, y)
-    if not Anim.fn then _CHLHelpers.findArm() end
-    if not _CHLHelpers.swing(x, y) then _CHLHelpers.fallbackActionFX(x, y, "Break") end
+ function _NexoraHelpers.punchVisual(fn, x, y)
+    if not Anim.fn then _NexoraHelpers.findArm() end
+    if not _NexoraHelpers.swing(x, y) then _NexoraHelpers.fallbackActionFX(x, y, "Break") end
     return pcall(fn, x, y, false, nil)
 end
 
- function _CHLHelpers.breakOnce(tile, gen)
+ function _NexoraHelpers.breakOnce(tile, gen)
     if dropPause or guardPaused then return "paused" end
-    local layer, before = _CHLHelpers.breakLayerAt(tile.x,tile.y)
+    local layer, before = _NexoraHelpers.breakLayerAt(tile.x,tile.y)
     if not layer then
-        _CHLHelpers.breakDiagnostic(tile, "not_breakable")
+        _NexoraHelpers.breakDiagnostic(tile, "not_breakable")
         return "empty"
     end
-    if not _CHLHelpers.breakWithinRange(tile.x,tile.y) then
-        _CHLHelpers.breakDiagnostic(tile, "out_of_range")
+    if not _NexoraHelpers.breakWithinRange(tile.x,tile.y) then
+        _NexoraHelpers.breakDiagnostic(tile, "out_of_range")
         return "out_of_range"
     end
     if not breakPunch then return "no_punch" end
@@ -7365,12 +7373,12 @@ end
             if remaining > 0 then task.wait(remaining) end
         end
     end
-    if not _CHLHelpers.breakAlive(gen) or dropPause then return "stopped" end
+    if not _NexoraHelpers.breakAlive(gen) or dropPause then return "stopped" end
     -- Do not punch a stale world coordinate after the player moves.
-    if not _CHLHelpers.setBreakAnchor() or not breakAnchor
+    if not _NexoraHelpers.setBreakAnchor() or not breakAnchor
         or not breakSelected[tostring(tile.x - breakAnchor.x)
             .. "," .. tostring(tile.y - breakAnchor.y)]
-        or not _CHLHelpers.breakWithinRange(tile.x, tile.y) then
+        or not _NexoraHelpers.breakWithinRange(tile.x, tile.y) then
         return "moved"
     end
 
@@ -7383,20 +7391,20 @@ end
     if dropPause or guardPaused then return "paused" end
     -- Try the verified renderer swing first. This game build did not
     -- expose its arm-action upvalue, so fall back to native local FX.
-    if not Anim.fn then _CHLHelpers.findArm() end
-    local armPlayed=_CHLHelpers.swing(tile.x,tile.y)
-    if not armPlayed then _CHLHelpers.fallbackActionFX(tile.x,tile.y,"Break") end
-    _CHLHelpers.markPNBBreak(tile.x,tile.y,layer)
+    if not Anim.fn then _NexoraHelpers.findArm() end
+    local armPlayed=_NexoraHelpers.swing(tile.x,tile.y)
+    if not armPlayed then _NexoraHelpers.fallbackActionFX(tile.x,tile.y,"Break") end
+    _NexoraHelpers.markPNBBreak(tile.x,tile.y,layer)
     -- Native hit signature is (x,y,mute,extra). With mute=false,
     -- let the game's own hit audio/visual pathway run when supported.
     -- This is still the SINGLE authoritative break call.
     local ok, result
     if punchAsGame then
-        ok, result = _CHLHelpers.callAsGame(breakPunch, tile.x, tile.y, false, nil)
+        ok, result = _NexoraHelpers.callAsGame(breakPunch, tile.x, tile.y, false, nil)
     else
         ok, result = pcall(breakPunch, tile.x, tile.y, false, nil)
         if not ok and tostring(result):find("Cannot require", 1, true) then
-            ok, result = _CHLHelpers.callAsGame(breakPunch, tile.x, tile.y, false, nil)
+            ok, result = _NexoraHelpers.callAsGame(breakPunch, tile.x, tile.y, false, nil)
             if ok then
                 punchAsGame = true
                 env.NexoraHubPunchAsGame = true
@@ -7409,8 +7417,8 @@ end
         return "error"
     end
     local deadline = os.clock() + math.min(0.26, math.max(0.08, breakSpeed / 1000 - 0.02))
-    while _CHLHelpers.breakAlive(gen) and os.clock() < deadline do
-        local after = _CHLHelpers.tileAt(layer, tile.x, tile.y)
+    while _NexoraHelpers.breakAlive(gen) and os.clock() < deadline do
+        local after = _NexoraHelpers.tileAt(layer, tile.x, tile.y)
         if after ~= before then
             print("[BREAK TILE CHANGE]", tile.x,tile.y,layer,
                   tostring(before),"->",tostring(after),
@@ -7428,38 +7436,38 @@ end
     return "hit"
 end
 
- function _CHLHelpers.startBreak()
-    if refs.eventBusy() then _CHLHelpers.breakStatusText("Matikan Event dahulu");_CHLHelpers.breakResetToggle();return end
+ function _NexoraHelpers.startBreak()
+    if refs.eventBusy() then _NexoraHelpers.breakStatusText("Matikan Event dahulu");_NexoraHelpers.breakResetToggle();return end
     if breakRunning then return end
-    local tiles = _CHLHelpers.breakList()
+    local tiles = _NexoraHelpers.breakList()
     if #tiles == 0 then
-        _CHLHelpers.breakStatusText("Pilih grid Auto Break dahulu")
-        _CHLHelpers.breakResetToggle()
+        _NexoraHelpers.breakStatusText("Pilih grid Auto Break dahulu")
+        _NexoraHelpers.breakResetToggle()
         return
     end
-    breakPunch, breakCandidateCount = _CHLHelpers.detectNativePunch()
+    breakPunch, breakCandidateCount = _NexoraHelpers.detectNativePunch()
     print("[BREAK PUNCH DETECTION] candidates",breakCandidateCount,
           "selected",breakPunch ~= nil)
     if not breakPunch then
-        _CHLHelpers.breakStatusText("Native punch belum ditemukan ("..breakCandidateCount.." kandidat)")
+        _NexoraHelpers.breakStatusText("Native punch belum ditemukan ("..breakCandidateCount.." kandidat)")
         warn("[AUTO BREAK] Native hit function belum teridentifikasi secara unik")
-        _CHLHelpers.breakResetToggle()
+        _NexoraHelpers.breakResetToggle()
         return
     end
     breakRunning = true
     do
-        local s=_CHLHelpers.getState()
+        local s=_NexoraHelpers.getState()
         local name=type(rawget(world,"name"))=="string" and rawget(world,"name") or ""
         if s and name~="" and not env.NexoraHubDirtProduction then
             env.NexoraHubPNBHome={x=math.floor(s.x),y=math.floor(s.y-0.475),world=name}
             print("[NX RETURN] PNB home saved",name,env.NexoraHubPNBHome.x,env.NexoraHubPNBHome.y)
         end
     end
-    if running then _CHLHelpers.setPNBPhase("PLACE", "Auto Break enabled alongside Place") end
+    if running then _NexoraHelpers.setPNBPhase("PLACE", "Auto Break enabled alongside Place") end
     env.NexoraHubBreakGeneration += 1
     local gen = env.NexoraHubBreakGeneration
     breakGui.Enabled = false
-    _CHLHelpers.breakStatusText("ON | "..#tiles.." tile | "..breakMode.." | "..breakSpeed.."ms")
+    _NexoraHelpers.breakStatusText("ON | "..#tiles.." tile | "..breakMode.." | "..breakSpeed.."ms")
 
     task.spawn(function()
         local idx = 1
@@ -7467,7 +7475,7 @@ end
         local lastBreak = {}
         local reason = "Stop"
         local ok, err = pcall(function()
-            while _CHLHelpers.breakAlive(gen) do
+            while _NexoraHelpers.breakAlive(gen) do
                 if dropPause or guardPaused then
                     task.wait(0.07)
                     continue
@@ -7477,13 +7485,13 @@ end
                 local oldX = breakAnchor and breakAnchor.x
                 local oldY = breakAnchor and breakAnchor.y
                 local oldWorld = breakAnchorWorld
-                tiles = _CHLHelpers.breakList()
+                tiles = _NexoraHelpers.breakList()
                 if breakAnchor and (oldX ~= breakAnchor.x
                     or oldY ~= breakAnchor.y or oldWorld ~= breakAnchorWorld) then
                     idx = 1
                     failures = {}
                     lastBreak = {}
-                    _CHLHelpers.breakStatusText("ON | Mengikuti karakter: "
+                    _NexoraHelpers.breakStatusText("ON | Mengikuti karakter: "
                         .. breakAnchor.x .. "," .. breakAnchor.y)
                 end
                 if #tiles == 0 then
@@ -7494,27 +7502,27 @@ end
                 else
                 local available = {}
                 for _, tile in ipairs(tiles) do
-                    if _CHLHelpers.breakLayerAt(tile.x,tile.y) then
+                    if _NexoraHelpers.breakLayerAt(tile.x,tile.y) then
                         table.insert(available,tile)
                     end
                 end
                 if #available == 0 then
                     if running then
-                        _CHLHelpers.setPNBPhase("PLACE", "all Break grid tiles empty")
+                        _NexoraHelpers.setPNBPhase("PLACE", "all Break grid tiles empty")
                     end
                     for _, tile in ipairs(tiles) do
-                        _CHLHelpers.breakDiagnostic(tile, "no_eligible_layer")
+                        _NexoraHelpers.breakDiagnostic(tile, "no_eligible_layer")
                     end
                     task.wait(0.15) -- may be re-planted by Auto Place
                 else
                     if idx > #tiles then idx = 1 end
                     local tile = tiles[idx]
                     local k = tostring(tile.x)..","..tostring(tile.y)
-                    local layer = _CHLHelpers.breakLayerAt(tile.x,tile.y)
+                    local layer = _NexoraHelpers.breakLayerAt(tile.x,tile.y)
                     if not layer then
-                        _CHLHelpers.breakDiagnostic(tile, "not_breakable")
+                        _NexoraHelpers.breakDiagnostic(tile, "not_breakable")
                         idx = idx % #tiles + 1
-                    elseif not _CHLHelpers.breakWithinRange(tile.x,tile.y) then
+                    elseif not _NexoraHelpers.breakWithinRange(tile.x,tile.y) then
                         if not failures[k] or os.clock() - failures[k] > 2 then
                             print("[AUTO BREAK] out of range", k)
                             failures[k] = os.clock()
@@ -7523,7 +7531,7 @@ end
                         task.wait(0.1)
                     else
                         local t0 = os.clock()
-                        local outcome = _CHLHelpers.breakOnce(tile, gen)
+                        local outcome = _NexoraHelpers.breakOnce(tile, gen)
                         if outcome == "broke" then
                             lastBreak[k] = os.clock()
                             -- The two UI sliders describe minimum intervals,
@@ -7533,10 +7541,10 @@ end
                             print("[BREAK UPDATED BY OTHER ACTION]",k)
                         elseif outcome == "error" or outcome == "no_punch" then
                             reason = outcome
-                            _CHLHelpers.breakStop()
+                            _NexoraHelpers.breakStop()
                             break
                         end
-                        local remaining = _CHLHelpers.breakLayerAt(tile.x,tile.y)
+                        local remaining = _NexoraHelpers.breakLayerAt(tile.x,tile.y)
                         if breakMode == "Bergantian" or not remaining then
                             idx = idx % #tiles + 1
                         end
@@ -7553,20 +7561,20 @@ end
         end)
         if not ok then reason = "Error: "..tostring(err); warn(reason) end
         if env.NexoraHubBreakGeneration == gen then breakRunning = false end
-        _CHLHelpers.breakStatusText("OFF | "..reason)
-        _CHLHelpers.breakResetToggle()
+        _NexoraHelpers.breakStatusText("OFF | "..reason)
+        _NexoraHelpers.breakResetToggle()
     end)
 end
 
-breakToggle = _CHLHelpers.activities.toggle("breaker",BreakBox,{
+breakToggle = _NexoraHelpers.activities.toggle("breaker",BreakBox,{
     Title = "Auto Break",
     Desc = "Native punch | grid 5x5 ikut karakter | tanpa reset",
     Value = false,
     Callback = function(on)
         if breakSwitching then return end
-        if on then _CHLHelpers.startBreak() else
+        if on then _NexoraHelpers.startBreak() else
             env.NexoraHubPNBHome=nil
-            _CHLHelpers.breakStop(); _CHLHelpers.breakStatusText("OFF")
+            _NexoraHelpers.breakStop(); _NexoraHelpers.breakStatusText("OFF")
         end
     end
 }, function() return breakSwitching end)
@@ -7605,8 +7613,8 @@ breakStatus = BreakBox:Paragraph({
     Title = "Status Auto Break",
     Desc = "OFF | Grid belum dipilih"
 })
-_CHLHelpers.statusAfter(breakStatus,breakToggle)
-_CHLHelpers.pnbBlocker=(function()
+_NexoraHelpers.statusAfter(breakStatus,breakToggle)
+_NexoraHelpers.pnbBlocker=(function()
 return function(d)
  local state=d.state()
  if not state then return 'Data posisi belum siap'end
@@ -7636,12 +7644,12 @@ env.NexoraHubRotationPNB={
   local b=env.NexoraHubCollectBridge
   if b and type(b.stop)=="function" then b.stop() end
  end,
- startBreak=function() _CHLHelpers.startBreak();return breakRunning end,
- stopBreak=function() _CHLHelpers.breakStop() end,
- startPlace=function() _CHLHelpers.startAuto();return running end,
- stopPlace=function() _CHLHelpers.stopAuto() end,
+ startBreak=function() _NexoraHelpers.startBreak();return breakRunning end,
+ stopBreak=function() _NexoraHelpers.breakStop() end,
+ startPlace=function() _NexoraHelpers.startAuto();return running end,
+ stopPlace=function() _NexoraHelpers.stopAuto() end,
  placeBlocker=function()
-  return _CHLHelpers.pnbBlocker({state=_CHLHelpers.getState,offsets=selectedOffsets,hold=_CHLHelpers.placeDropHold,db=db})
+  return _NexoraHelpers.pnbBlocker({state=_NexoraHelpers.getState,offsets=selectedOffsets,hold=_NexoraHelpers.placeDropHold,db=db})
  end,
  placeRunning=function() return running end,
  breakRunning=function() return breakRunning end,
@@ -7657,8 +7665,8 @@ env.NexoraHubRotationPNB={
  end,
  gridBlocks=function(blockId)
   local n=0
-  for _,tile in ipairs(_CHLHelpers.breakList()) do
-   local fg,bg=_CHLHelpers.breakTileAt(tile.x,tile.y)
+  for _,tile in ipairs(_NexoraHelpers.breakList()) do
+   local fg,bg=_NexoraHelpers.breakTileAt(tile.x,tile.y)
    if fg==blockId or bg==blockId then n+=1 end
   end
   return n
@@ -7880,7 +7888,7 @@ end)()
  return r
 end
 end)()
- mount({env=env,H=_CHLHelpers,refs=refs,db=db,player=player,config=config,window=Window,tab=PlaceTab,pnb=env.NexoraHubRotationPNB,
+ mount({env=env,H=_NexoraHelpers,refs=refs,db=db,player=player,config=config,window=Window,tab=PlaceTab,pnb=env.NexoraHubRotationPNB,
  selected=function()return selectedId end,
  busy=function(travelling)
   if config.Paused or refs.eventBusy() or (not travelling and env.NexoraHubMovementOwner) or env.NexoraHubReturnMoving
@@ -7895,7 +7903,7 @@ end)()
   return false
  end,
  collectOffsets=function()return env.NexoraHubCollectBridge.snapshotGrid()end,
- drops=function()return _CHLHelpers.getDrops()end,
+ drops=function()return _NexoraHelpers.getDrops()end,
  accepts=function(drop)return env.NexoraHubCollectBridge.accepts(drop)end,
  prepare=function(id,mode)
   local bridge=assert(env.NexoraHubCollectBridge)
@@ -7907,15 +7915,15 @@ end)()
   local offsets={};for _,v in pairs(selectedOffsets)do offsets[#offsets+1]=table.clone(v)end
   selectedId=id
   table.clear(breakSelected)
-  for _,v in ipairs(offsets)do breakSelected[_CHLHelpers.breakKey(v.dx,v.dy)]=table.clone(v)end
+  for _,v in ipairs(offsets)do breakSelected[_NexoraHelpers.breakKey(v.dx,v.dy)]=table.clone(v)end
   if mode~='walk' then bridge.applyWorldGrid(offsets)end
-  _CHLHelpers.breakRefreshGrid()
+  _NexoraHelpers.breakRefreshGrid()
   return function()
    env.NexoraHubAutoReturnEnabled=priorReturn
    selectedId=priorId
    table.clear(breakSelected);for k,v in pairs(priorBreak)do breakSelected[k]=v end
    bridge.applyWorldGrid(priorCollect)
-   _CHLHelpers.breakRefreshGrid()
+   _NexoraHelpers.breakRefreshGrid()
   end
  end})
 end
@@ -7945,12 +7953,12 @@ local rotation={enabled=false,mode="farm",blockId=nil,threshold=200,
 -- No periodic inventory scan is installed by this listener.
 do
     local flags={}
-    _CHLHelpers.maxedFlags=flags
-    _CHLHelpers.itemMaxed=function(id)
+    _NexoraHelpers.maxedFlags=flags
+    _NexoraHelpers.itemMaxed=function(id)
         if not id or not flags[id] then return false end
         -- Revalidate only an already signalled item; planting/drop may have
         -- consumed it since the bubble. Never keep a stale full flag.
-        if _CHLHelpers.countItem(id)<200 then flags[id]=nil;return false end
+        if _NexoraHelpers.countItem(id)<200 then flags[id]=nil;return false end
         return true
     end
     local found=false
@@ -8004,7 +8012,7 @@ do
         print("[LOCAL ITEM MAXED] EVENT MODE READY | waits for actual refused pickup bubble")
     else
         -- Preserve existing executor compatibility when the native event is unavailable.
-        _CHLHelpers.itemMaxed=function(id) return id~=nil and _CHLHelpers.countItem(id)>=200 end
+        _NexoraHelpers.itemMaxed=function(id) return id~=nil and _NexoraHelpers.countItem(id)>=200 end
         print("[ITEM MAXED] Native bubble unavailable; inventory detection retained")
     end
 end
@@ -8050,10 +8058,10 @@ do
     local collectOwned=false
     local ownRun=0
     local farmWorldFG=nil
-    function _CHLHelpers.sameWorldSession(expected)
-        return expected~=nil and expected==rawget(world,"fg") and not _CHLHelpers.worldPickerVisible()
+    function _NexoraHelpers.sameWorldSession(expected)
+        return expected~=nil and expected==rawget(world,"fg") and not _NexoraHelpers.worldPickerVisible()
     end
-    function _CHLHelpers.airRobinsonSpeed(item)
+    function _NexoraHelpers.airRobinsonSpeed(item)
         return 7.2*(tonumber(item and item.speed) or 1.33)
     end
     local alive
@@ -8100,8 +8108,8 @@ do
     function rotation.harvestFull()
         if rotation.harvestOnly()then return false end
         local block=rotation.enabled and rotation.selectedBlock or(farmBlockOnly and farmBlockId)or(cropBlockId and cropBlockId())
-        return (block and _CHLHelpers.countItem(block)>=200)
-            or (not farmBlockOnly and seedId and _CHLHelpers.countItem(seedId)>=200)or false
+        return (block and _NexoraHelpers.countItem(block)>=200)
+            or (not farmBlockOnly and seedId and _NexoraHelpers.countItem(seedId)>=200)or false
     end
     function rotation.harvestBlocked()
         return rotation.farmDropping==true
@@ -8122,7 +8130,7 @@ do
         tractor.checked=true
         for id,item in pairs(db) do
             if type(item)=="table" and item.name=="Dear John Tractor"
-                and item.ride=="tractor" and _CHLHelpers.countItem(tonumber(id))>0 then
+                and item.ride=="tractor" and _NexoraHelpers.countItem(tonumber(id))>0 then
                 if tractor.id then
                     print("[TRACTOR] Multiple valid IDs, automation disabled")
                     return false
@@ -8137,7 +8145,7 @@ do
             return false
         end
         local found=nil
-        for _,v in ipairs(_CHLHelpers.getUpvaluesSafe(ride)) do
+        for _,v in ipairs(_NexoraHelpers.getUpvaluesSafe(ride)) do
             if type(v)=="table"
                 and type(rawget(v,"onWear"))=="function"
                 and type(rawget(v,"isWorn"))=="function" then
@@ -8154,13 +8162,13 @@ do
         end
         -- Both native methods must close over the same worn-slots table.
         local seen={}
-        for _,v in ipairs(_CHLHelpers.getUpvaluesSafe(rawget(found,"onWear"))) do
+        for _,v in ipairs(_NexoraHelpers.getUpvaluesSafe(rawget(found,"onWear"))) do
             if type(v)=="table" and v~=world and v~=db then
                 seen[v]=true
             end
         end
         local worn=nil
-        for _,v in ipairs(_CHLHelpers.getUpvaluesSafe(rawget(found,"isWorn"))) do
+        for _,v in ipairs(_NexoraHelpers.getUpvaluesSafe(rawget(found,"isWorn"))) do
             if type(v)=="table" and seen[v] and v~=world and v~=db
                 and (rawget(v,"feet")==nil or type(rawget(v,"feet"))=="number") then
                 if worn and worn~=v then
@@ -8177,7 +8185,7 @@ do
         tractor.gear=rawget(found,"onWear")
         tractor.worn=worn
         print("[TRACTOR] READY | id",tractor.id,
-            "| bag",_CHLHelpers.countItem(tractor.id),"| current feet",rawget(worn,"feet"))
+            "| bag",_NexoraHelpers.countItem(tractor.id),"| current feet",rawget(worn,"feet"))
         return true
     end
     function tractor.unequip(reason)
@@ -8205,7 +8213,7 @@ do
     function tractor.equip()
         if not rotation.enabled or rotation.mode~="farm"
             or phase~="harvest" or not tractor.discover() then return false end
-        if _CHLHelpers.countItem(tractor.id)<=0 then return false end
+        if _NexoraHelpers.countItem(tractor.id)<=0 then return false end
         if rawget(tractor.worn,"feet")==tractor.id then
             tractor.active=true
             return true
@@ -8294,7 +8302,7 @@ do
             or (env.NexoraHubBuilderTravel and env.NexoraHubBuilderTravel.run==run
                 and env.NexoraHubBuilderTravel.live()))
             and env.NexoraHubFarmGeneration==gen and ownRun==run
-            and (not active or _CHLHelpers.sameWorldSession(farmWorldFG))
+            and (not active or _NexoraHelpers.sameWorldSession(farmWorldFG))
             and not dropPause and not guardPaused
             and not running and not breakRunning
             and (not collectEnabled
@@ -8305,7 +8313,7 @@ do
                 and env.NexoraHubDropRuntime.moving())
     end
     local function touchHook()
-        _CHLHelpers.hitchMark("touchHook")
+        _NexoraHelpers.hitchMark("touchHook")
         if env.NexoraHubMovementOwner and env.NexoraHubMovementOwner~=touchOwner then
             return false,env.NexoraHubMove.busyText()
         end
@@ -8357,7 +8365,7 @@ do
         return true
     end
     local function touchPosition()
-        local state=_CHLHelpers.getState()
+        local state=_NexoraHelpers.getState()
         if not state or state.dead then return nil end
         return state,math.floor(state.x),math.floor(state.y-0.475)
     end
@@ -8407,7 +8415,7 @@ do
             local x=center+offset*dir
             local ahead=((x+0.5)-px)*dir
             if x>=0 and x<world.w and ahead>=-0.05 and ahead<=2
-                and _CHLHelpers.tileAt("fg",x,row)==seedId and readyTree(x,row) then
+                and _NexoraHelpers.tileAt("fg",x,row)==seedId and readyTree(x,row) then
                 near=true
                 break
             end
@@ -8456,7 +8464,7 @@ do
     -- Unknown permissions always remain blocked, never force through.
     local function farmPassable(x,y)
         if x<0 or y<0 or x>=world.w or y>=world.h then return false end
-        local item=db[_CHLHelpers.tileAt("fg",x,y) or 0]
+        local item=db[_NexoraHelpers.tileAt("fg",x,y) or 0]
         if not item then return true end
         if item.deadly or item.hurts or item.laser then return false end
         if item.combiner then
@@ -8485,7 +8493,7 @@ do
         if item.platform==true or item.kind=="seed" then return true end
         return item.solid~=true
     end
-    _CHLHelpers.farmPassable=farmPassable
+    _NexoraHelpers.farmPassable=farmPassable
     -- Native state.y is at the character's feet. Check all tiles touched
     -- by the HW/H rectangular hitbox, not merely the central tile.
     local function farmBodyClear(centerX,feetY,pad)
@@ -8502,7 +8510,7 @@ do
     local function touchGround(x,y)
         if x<0 or y<0 or x>=world.w or y+1>=world.h then return false end
         if not farmBodyClear(x+0.5,y+0.999,0.025) then return false end
-        local below=db[_CHLHelpers.tileAt("fg",x,y+1) or 0]
+        local below=db[_NexoraHelpers.tileAt("fg",x,y+1) or 0]
         return type(below)=="table" and (below.solid==true or below.platform==true)
             and not below.deadly and not below.hurts and not below.laser
     end
@@ -8514,7 +8522,7 @@ do
     -- 13:31 log) is crossed by WALKING; only a truly empty tile under the
     -- row (fg 0) is a hole worth a hop.
     local function touchFloorAnyway(x,y)
-        local id=_CHLHelpers.tileAt("fg",x,y+1)
+        local id=_NexoraHelpers.tileAt("fg",x,y+1)
         local it=id and id~=0 and db[id]
         return it and not it.deadly and not it.hurts and not it.laser
             and farmBodyClear(x+0.5,y+0.999,0.025) and true or false
@@ -8524,7 +8532,7 @@ do
         if touchGround(x,y) then return false end
         if env.NexoraHubGapHop==true
             and (tonumber(hopFails[y*world.w+x]) or 0)>=2 then return false end
-        if (_CHLHelpers.tileAt("fg",x,y+1) or 0)~=0 then return false end
+        if (_NexoraHelpers.tileAt("fg",x,y+1) or 0)~=0 then return false end
         if not farmBodyClear(x+0.5,y+0.999,0.025) then return false end
         return touchGround(x-1,y) and touchGround(x+1,y)
     end
@@ -8543,7 +8551,7 @@ do
     -- V81: Standalone native direct-navigation engine integrated with Auto Farm.
     -- Read the same persistent px/py table verified by the executor tests.
     -- No getgc, physics controller key simulation, or Jump/Fall during direct travel.
-    function _CHLHelpers.nativeStatePhysics(stateFn,live,currentWorld)
+    function _NexoraHelpers.nativeStatePhysics(stateFn,live,currentWorld)
         local read=(debug and debug.getupvalues) or getupvalues
         if type(read)~="function" or type(stateFn)~="function" or not live then return nil end
         local queue,seen={stateFn},{}
@@ -8571,9 +8579,9 @@ do
             end
         end
     end
-    local directPhysics,directBox=_CHLHelpers.nativeStatePhysics(refs.state,_CHLHelpers.getState(),world)
+    local directPhysics,directBox=_NexoraHelpers.nativeStatePhysics(refs.state,_NexoraHelpers.getState(),world)
     if directPhysics then env.NexoraHubDirectPhysics=directPhysics end
-    _CHLHelpers.rotationDisplaySeed=(function()
+    _NexoraHelpers.rotationDisplaySeed=(function()
 return function(d)
  local D={}
  local env,world,db=d.env,d.world,d.db
@@ -8748,7 +8756,7 @@ end
         local platform=false
         for cy=math.floor(y-farmPhysics.H-0.025+0.001),math.floor(y+0.025) do
             for cx=math.floor(x-farmPhysics.HW-0.025),math.floor(x+farmPhysics.HW+0.025) do
-                local id=_CHLHelpers.tileAt("fg",cx,cy)
+                local id=_NexoraHelpers.tileAt("fg",cx,cy)
                 local item=id and db[id]
                 if id==nil or (id~=0 and not item) then return false end
                 if item and item.platform==true then platform=true end
@@ -8764,7 +8772,7 @@ end
                 local t=math.clamp((row-ay)/dy,0,1)
                 local x=ax+dx*t
                 for col=math.floor(x-farmPhysics.HW-0.025),math.floor(x+farmPhysics.HW+0.025) do
-                    local item=db[_CHLHelpers.tileAt("fg",col,row) or 0]
+                    local item=db[_NexoraHelpers.tileAt("fg",col,row) or 0]
                     if item and item.platform==true then return false end
                 end
             end
@@ -8862,7 +8870,7 @@ end
         end
         return nil
     end
-    local directSpeed=_CHLHelpers.airRobinsonSpeed(db[496]) -- Native Air Robinsons: 7.2 x 1.33.
+    local directSpeed=_NexoraHelpers.airRobinsonSpeed(db[496]) -- Native Air Robinsons: 7.2 x 1.33.
     local function directMoveTo(tx,ty,run,limit,harvest,goalNeeded,keepTravel,axis)
         if not directPhysics or not directBox or not touchLive(run) then return false end
         local p=directPhysics
@@ -9143,17 +9151,17 @@ end
                 end
             end
             local production=env.NexoraHubDirtProduction
-            if production and phase=="harvest" and _CHLHelpers.countItem(production.material)>=(production.cycle and production.cycle.mode=="seed" and 200 or production.goal) then
+            if production and phase=="harvest" and _NexoraHelpers.countItem(production.material)>=(production.cycle and production.cycle.mode=="seed" and 200 or production.goal) then
                 touchRelease();return false
             end
             if production and phase=="plant" and production.cycle
                 and not plantPending and (production.cycle.remaining<=0
-                    or _CHLHelpers.countItem(seedId)<=(production.reserveSeed or 0)) then
+                    or _NexoraHelpers.countItem(seedId)<=(production.reserveSeed or 0)) then
                 touchRelease();return false
             end
             -- Continuous Plant is rate-limited by native placement.
             -- A 24-tile walk must NEVER outrun the next unplanted seed.
-            if phase=="plant" and seedId and _CHLHelpers.countItem(seedId)<=0
+            if phase=="plant" and seedId and _NexoraHelpers.countItem(seedId)<=0
                 and not plantPending then
                 touchRelease()
                 return false -- all seeds were consumed mid-corridor
@@ -9168,7 +9176,7 @@ end
             -- or compare against a locked crop during the walk.
             local waitingForHarvest=false
             if phase=="plant" and plantOn and seedId
-                and plantSweep.row==row and _CHLHelpers.countItem(seedId)>0 then
+                and plantSweep.row==row and _NexoraHelpers.countItem(seedId)>0 then
                 local pendingX=plantPending and plantPending.x or plantSweep.cursor
                 local direction=plantSweep.dir
                 if type(pendingX)=="number" and
@@ -9236,14 +9244,14 @@ end
                         local x=cx+k*mdir
                         local ahead=((x+0.5)-state.x)*mdir
                         if x>=0 and x<world.w and ahead>=-0.05 and ahead<=2.2
-                            and _CHLHelpers.tileAt("fg",x,row)==seedId and readyTree(x,row) then
+                            and _NexoraHelpers.tileAt("fg",x,row)==seedId and readyTree(x,row) then
                             walk=math.min(walk,tonumber(env.NexoraHubVelHarvestSlow) or 2.5)
                             break
                         end
                     end
                 end
                 if phase=="plant" and plantOn and seedId and plantSweep.row==row
-                    and _CHLHelpers.countItem(seedId)>0 then
+                    and _NexoraHelpers.countItem(seedId)>0 then
                     -- Slow only near the spot actually being planted next,
                     -- not every empty tile passed on the way to the sweep start.
                     local nt=rotation.nearestPlant
@@ -9303,7 +9311,7 @@ end
         local ok,list=pcall(fn)
         if not ok or type(list)~="table" then return false end
         for _,d in pairs(list) do
-        if _CHLHelpers.isHiddenCollectDrop(d) then continue end
+        if _NexoraHelpers.isHiddenCollectDrop(d) then continue end
             if type(d)=="table" and d.uid==drop.uid
                 and (tonumber(d.n) or 0)>0 then return true end
         end
@@ -9383,7 +9391,7 @@ end
         local item=target.id and db[target.id]
         local kind=target.id==112 and "gems"
             or (item and item.kind=="seed" and "seed" or "block")
-        local before=target.id and target.id~=112 and _CHLHelpers.countItem(target.id) or nil
+        local before=target.id and target.id~=112 and _NexoraHelpers.countItem(target.id) or nil
         local reached=false
         local tx=math.floor(target.x)
         local above=math.floor(target.y)==hy-1
@@ -9452,7 +9460,7 @@ end
         local disappeared=not touchDropPresent(target)
         if disappeared then
             touchCount+=1
-            local after=target.id and target.id~=112 and _CHLHelpers.countItem(target.id) or nil
+            local after=target.id and target.id~=112 and _NexoraHelpers.countItem(target.id) or nil
             print("[AUTO FARM TOUCH]",kind,"UID removed:",uid,
                 "| item",target.id,"| bag",before or "-", "->",after or "-")
         end
@@ -9560,7 +9568,7 @@ end
                     end
                 end
             end
-            local id=_CHLHelpers.tileAt("fg",x,y)
+            local id=_NexoraHelpers.tileAt("fg",x,y)
             local item=id and db[id]
             if type(stamp)=="number" and math.abs(stamp-now)<86400*90
                 and item and item.kind=="seed" then
@@ -9630,7 +9638,7 @@ end
             if not seenF[fn] then
                 seenF[fn]=true
                 visited+=1
-                for _,v in ipairs(_CHLHelpers.getUpvaluesSafe(fn)) do
+                for _,v in ipairs(_NexoraHelpers.getUpvaluesSafe(fn)) do
                     if type(v)=="table" then
                         if accept(v) then return true end
                     elseif type(v)=="function" then addFn(v) end
@@ -9660,13 +9668,13 @@ end
         return false
     end
     local function findTrees()
-        _CHLHelpers.hitchMark("findTrees")
+        _NexoraHelpers.hitchMark("findTrees")
         if treeData and treeWorld==world then return true end
         -- v1.0.30: native tree map lives in the shared state captured
         -- by world.treeLook. Find it directly before costly GC scanning.
         local look=rawget(world,"treeLook")
         if type(look)=="function" then
-            for _,state in ipairs(_CHLHelpers.getUpvaluesSafe(look)) do
+            for _,state in ipairs(_NexoraHelpers.getUpvaluesSafe(look)) do
                 if type(state)=="table" then
                     local nativeTrees=rawget(state,"trees")
                     if checkTreeTable(nativeTrees,true) then
@@ -9685,7 +9693,7 @@ end
         for _,name in ipairs({"tileChanged","treeChanged","setTree"}) do
             local fn=rawget(world,name)
             if type(fn)=="function" then
-                local ups=_CHLHelpers.getUpvaluesSafe(fn)
+                local ups=_NexoraHelpers.getUpvaluesSafe(fn)
                 local roots={}
                 for _,v in ipairs(ups) do
                     if type(v)=="table" and v~=world then roots[v]=true end
@@ -9693,7 +9701,7 @@ end
                 for _,g in ipairs(ups) do
                     if type(g)=="function" then
                         local hasW,nt,shared=false,0,{}
-                        for _,v in ipairs(_CHLHelpers.getUpvaluesSafe(g)) do
+                        for _,v in ipairs(_NexoraHelpers.getUpvaluesSafe(g)) do
                             if rawequal(v,world) then hasW=true
                             elseif type(v)=="table" then
                                 nt+=1
@@ -9726,7 +9734,7 @@ end
     -- the SAME selected seed ID and readiness evaluation.
     local function treeStatus(x,y)
         if not seedId then return "no-selection" end
-        local id=_CHLHelpers.tileAt("fg",x,y)
+        local id=_NexoraHelpers.tileAt("fg",x,y)
         if id~=seedId then return "other-seed" end
         local item=id and db[id]
         if type(item)~="table" or item.kind~="seed" then
@@ -9770,11 +9778,11 @@ end
     function rotation.matureHarvestTarget()
         local cached=rotation.harvestAuditGoal
         if cached and cached.fg==world.fg and cached.seed==seedId
-            and readyTree(cached.x,cached.y) and _CHLHelpers.canBuild(cached.x,cached.y) then return cached end
+            and readyTree(cached.x,cached.y) and _NexoraHelpers.canBuild(cached.x,cached.y) then return cached end
         rotation.harvestAuditGoal=nil
         for y=world.h-2,0,-1 do
             for x=0,world.w-1 do
-                if readyTree(x,y) and _CHLHelpers.canBuild(x,y) then
+                if readyTree(x,y) and _NexoraHelpers.canBuild(x,y) then
                     cached={x=x,y=y,fg=world.fg,seed=seedId}
                     rotation.harvestAuditGoal=cached
                     return cached
@@ -9788,7 +9796,7 @@ end
         end
         local locked=orderedHarvestGoal
         if locked and readyTree(locked.x,locked.y)
-            and _CHLHelpers.canBuild(locked.x,locked.y)
+            and _NexoraHelpers.canBuild(locked.x,locked.y)
             and (roamCooldown["harvest:"..(locked.y*world.w+locked.x)] or 0)<=os.clock() then
             return locked
         end
@@ -9825,7 +9833,7 @@ end
     end
     -- Only ordinary Farm/Rotation loot planning consults these zones.
     -- They never enter ReservedDropTiles or the independent PNB collector.
-    function _CHLHelpers.pnbLootZones(create)
+    function _NexoraHelpers.pnbLootZones(create)
         local key=tostring(rawget(world,"name") or "")
         if key=="" then return nil end
         local entry=config.Worlds[key] or config.Worlds[key:upper()]
@@ -9837,9 +9845,9 @@ end
         end
         return entry.ignoredPNBAreas
     end
-    function _CHLHelpers.roamLootExcluded(d)
+    function _NexoraHelpers.roamLootExcluded(d)
         if type(d)~="table" or type(d.x)~="number" or type(d.y)~="number" then return false end
-        local zones=_CHLHelpers.pnbLootZones(false)
+        local zones=_NexoraHelpers.pnbLootZones(false)
         if not zones then return false end
         local x,y=math.floor(d.x),math.floor(d.y)
         for _,zone in ipairs(zones) do
@@ -9851,14 +9859,14 @@ end
         end
         return false
     end
-    function _CHLHelpers.addPNBLootZone(x,y,radius)
-        if config.Paused or _CHLHelpers.worldPickerVisible() then return false,"World belum siap" end
+    function _NexoraHelpers.addPNBLootZone(x,y,radius)
+        if config.Paused or _NexoraHelpers.worldPickerVisible() then return false,"World belum siap" end
         if type(x)~="number" or type(y)~="number" or type(radius)~="number"
             or x~=x or y~=y or radius~=radius or radius%1~=0 or radius<0 or radius>6
             or x%1~=0 or y%1~=0 or x<0 or y<0 or x>=world.w or y>=world.h then
             return false,"Koordinat/radius tidak valid (radius 0-6)"
         end
-        local zones=_CHLHelpers.pnbLootZones(true)
+        local zones=_NexoraHelpers.pnbLootZones(true)
         if not zones then return false,"World belum siap" end
         for _,zone in ipairs(zones) do
             if type(zone)=="table" and zone.x==x and zone.y==y then
@@ -9875,7 +9883,7 @@ end
 
     cropDrop=function(d)
         if type(d)~="table" then return false end
-        if _CHLHelpers.roamLootExcluded(d) then return false end
+        if _NexoraHelpers.roamLootExcluded(d) then return false end
         -- Rotation travel pursues selected crop stock only. The independent
         -- PNB collector still takes nearby gems through its own filter.
         local multi=env.NexoraHubPremiumRotation
@@ -9899,7 +9907,7 @@ end
     end
     local function seedInventory()
         local available={}
-        local gameInv=_CHLHelpers.getGameInventory()
+        local gameInv=_NexoraHelpers.getGameInventory()
         if not gameInv or type(gameInv.slots)~="table" then
             if type(inv)=="table" and type(inv.slots)=="table" then
                 gameInv=inv
@@ -9932,7 +9940,7 @@ end
             local ok,drops=pcall(fn)
             if ok and type(drops)=="table" then
                 for _,d in pairs(drops) do
-        if _CHLHelpers.isHiddenCollectDrop(d) then continue end
+        if _NexoraHelpers.isHiddenCollectDrop(d) then continue end
                     if type(d)=="table" and type(d.id)=="number"
                         and type(d.x)=="number" and type(d.y)=="number"
                         and (tonumber(d.n) or 0)>0
@@ -9953,7 +9961,7 @@ end
     end
     local function itemChoices(seeds,blocks,extra)
         local ids={}
-        local gi=_CHLHelpers.getGameInventory()
+        local gi=_NexoraHelpers.getGameInventory()
         if not gi or type(gi.slots)~="table" then gi=inv end
         if gi and type(gi.slots)=="table" then
             for k,slot in pairs(gi.slots) do
@@ -9981,7 +9989,7 @@ end
         return list
     end
     local function nearby()
-        local state=_CHLHelpers.getState()
+        local state=_NexoraHelpers.getState()
         local targets={}
         if not state then return targets end
         local px,py=math.floor(state.x),math.floor(state.y-0.475)
@@ -9989,7 +9997,7 @@ end
             for dx=-2,2 do
                 local x,y=px+dx,py+dy
                 if x>=0 and y>=0 and x<world.w and y+1<world.h
-                    and _CHLHelpers.inRange(state,x,y) then
+                    and _NexoraHelpers.inRange(state,x,y) then
                     targets[#targets+1]={x=x,y=y}
                 end
             end
@@ -10019,7 +10027,7 @@ end
         end
         return false
     end
-    function _CHLHelpers.inPNBPlantArea(x,y)
+    function _NexoraHelpers.inPNBPlantArea(x,y)
         local name=tostring(rawget(world,"name") or "")
         local entry=config.Worlds and config.Worlds[name]
         local key=refs.worldKey()
@@ -10051,17 +10059,17 @@ end
     end
     local function plantSpot(x,y,includeLoot)
         if x<0 or y<0 or x>=world.w or y+1>=world.h
-            or _CHLHelpers.tileAt("fg",x,y)~=0 then return false end
-        local below=_CHLHelpers.tileAt("fg",x,y+1)
+            or _NexoraHelpers.tileAt("fg",x,y)~=0 then return false end
+        local below=_NexoraHelpers.tileAt("fg",x,y+1)
         local item=below and db[below]
         if type(item)~="table" or below==0 or item.kind=="seed"
             or not (item.solid==true or item.platform==true)
             or item.deadly or item.hurts or item.laser then return false end
         local production=env.NexoraHubDirtProduction
         if production and production.row and not production.externalSupply and (y~=production.row or x<2 or x>world.w-3) then return false end
-        if _CHLHelpers.inPNBPlantArea(x,y) then return false end
+        if _NexoraHelpers.inPNBPlantArea(x,y) then return false end
         if env.NexoraHubPileGuard~=false and nearDropPile(x,y) then return false end
-        if not _CHLHelpers.canBuild(x,y) then return false end
+        if not _NexoraHelpers.canBuild(x,y) then return false end
         if type(world.builderOk)=="function" then
             local ok,allowed=pcall(world.builderOk,x,y,true)
             if not ok or allowed==false then return false end
@@ -10100,7 +10108,7 @@ end
         plantPending=nil
     end
     local function nextPlantTarget()
-        if not plantOn or not seedId or _CHLHelpers.countItem(seedId)<=0 then return nil end
+        if not plantOn or not seedId or _NexoraHelpers.countItem(seedId)<=0 then return nil end
         local t=rotation.nearestPlant
         if t and plantSweep.inflight[t.key] then
             local dir=plantSweep.dir or 1
@@ -10187,15 +10195,15 @@ end
         if not ok or type(list)~="table" then return nil,"dropList error" end
         local tx=math.floor(point.dropX or point.x)
         local ty=math.floor(point.dropY or point.y)
-        if _CHLHelpers.rotationDisplaySeed.isBox(point) then
-            return _CHLHelpers.rotationDisplaySeed.source(point,seedId)
+        if _NexoraHelpers.rotationDisplaySeed.isBox(point) then
+            return _NexoraHelpers.rotationDisplaySeed.source(point,seedId)
         end
         local best,bestDist=nil,math.huge
         local cropSeen=0
         local nearSeen=0
         local nearest=""
         for _,d in pairs(list) do
-        if _CHLHelpers.isHiddenCollectDrop(d) then continue end
+        if _NexoraHelpers.isHiddenCollectDrop(d) then continue end
             if type(d)=="table" and tonumber(d.id)==seedId
                 and type(d.x)=="number" and type(d.y)=="number"
                 and (tonumber(d.n) or 0)>0 then
@@ -10269,7 +10277,7 @@ end
                 or reason=="route retries exhausted"
             local nativeRejected=reason=="3 unconfirmed native placements"
                 or reason=="native place rejected 3x"
-            if nativeRejected and _CHLHelpers.hasDropAtPlaceTile(target.x,target.y,true)==true then
+            if nativeRejected and _NexoraHelpers.hasDropAtPlaceTile(target.x,target.y,true)==true then
                 plantSweep.deferredLoot=plantSweep.deferredLoot or {}
                 plantSweep.deferredLoot[target.key]={x=target.x,y=target.y,world=refs.worldKey()}
                 print("[AUTO FARM PLANT DEFER LOOT]",target.x,target.y,"| retry after Collect")
@@ -10324,8 +10332,8 @@ end
         end
         local key=tostring(x)..":"..tostring(y)..":"..tostring(id)
         if receipts[key] then return end
-        if _CHLHelpers.tileAt("fg",x,y)~=id then return end
-        local current=_CHLHelpers.countItem(id)
+        if _NexoraHelpers.tileAt("fg",x,y)~=id then return end
+        local current=_NexoraHelpers.countItem(id)
         if current<before then
             receipts[key]=true
             print("[AUTO FARM SEED NATIVE DEBIT]",id,
@@ -10338,7 +10346,7 @@ end
                 before,"->",current,"|",x,y)
             return
         end
-        local bag=_CHLHelpers.getGameInventory()
+        local bag=_NexoraHelpers.getGameInventory()
         if not bag or type(bag.remove)~="function" then
             warn("[AUTO FARM SEED] Native inventory:remove unavailable",id)
             return
@@ -10352,12 +10360,12 @@ end
             warn("[AUTO FARM SEED] remove failed",id,err)
             return
         end
-        _CHLHelpers.refreshInventoryGui(bag)
+        _NexoraHelpers.refreshInventoryGui(bag)
         -- v1.0.146: one print per planted tile spammed the Delta console.
         seedDebitLogN+=1
         if env.NexoraHubVerbose or seedDebitLogN%10==1 then
             print("[AUTO FARM SEED CONFIRMED DEBIT]",id,
-                before,"->",_CHLHelpers.countItem(id),"|",x,y,"| #",seedDebitLogN)
+                before,"->",_NexoraHelpers.countItem(id),"|",x,y,"| #",seedDebitLogN)
         end
     end
 
@@ -10365,7 +10373,7 @@ end
     -- the avatar moves; delayed world confirmation is checked on later ticks.
     -- No task.wait here, no click/tap spam, one action per live target.
     moveFarmAction=function(run,inMotion)
-        _CHLHelpers.hitchMark("moveFarmAction")
+        _NexoraHelpers.hitchMark("moveFarmAction")
         if not alive() or ownRun~=run or dropPause or guardPaused
             or running or breakRunning then return false end
         if rotation.farmDropping or (rotation.enabled and rotation.mode~="farm") then return false end
@@ -10373,7 +10381,7 @@ end
         local state,px,py=touchPosition()
         if not state or not state.grounded then return false end
         local production=env.NexoraHubDirtProduction
-        if production and phase=="harvest" and _CHLHelpers.countItem(production.material)>=(production.cycle and production.cycle.mode=="seed" and 200 or production.goal) then return false end
+        if production and phase=="harvest" and _NexoraHelpers.countItem(production.material)>=(production.cycle and production.cycle.mode=="seed" and 200 or production.goal) then return false end
         local now=os.clock()
         if phase=="plant" and plantOn and seedId then
             -- Pipelined Plant: keep walking while earlier placements await
@@ -10385,7 +10393,7 @@ end
             local resolved=false
             for i=#pend,1,-1 do
                 local p=pend[i]
-                if now-p.at>=0.13 and _CHLHelpers.tileAt("fg",p.x,p.y)==p.id then
+                if now-p.at>=0.13 and _NexoraHelpers.tileAt("fg",p.x,p.y)==p.id then
                     -- Calibrate the confirm timeout from REAL latencies.
                     local lat=plantSweep.lat or {}
                     plantSweep.lat=lat
@@ -10436,7 +10444,7 @@ end
                         finishPlantTarget({x=p.x,y=p.y,key=p.key},
                             "3 unconfirmed native placements")
                         print("[AUTO FARM PLANT] Skip after retries",p.x,p.y,
-                            "| FG",_CHLHelpers.tileAt("fg",p.x,p.y),"| seed",_CHLHelpers.countItem(p.id))
+                            "| FG",_NexoraHelpers.tileAt("fg",p.x,p.y),"| seed",_NexoraHelpers.countItem(p.id))
                     elseif plantSweep.firstConfirmedRow~=p.y then
                         plantSweep.cursor=p.x
                         nextAction=now+0.25
@@ -10455,17 +10463,17 @@ end
             if #pend>=(tonumber(env.NexoraHubPlantInflight) or 12) then return resolved end
             if production and production.cycle and
                 (production.cycle.remaining<=#pend
-                    or _CHLHelpers.countItem(seedId)-#pend<=(production.reserveSeed or 0)) then return resolved end
-            if now<nextAction or _CHLHelpers.countItem(seedId)-#pend<=0 then return resolved end
+                    or _NexoraHelpers.countItem(seedId)-#pend<=(production.reserveSeed or 0)) then return resolved end
+            if now<nextAction or _NexoraHelpers.countItem(seedId)-#pend<=0 then return resolved end
             local t=plantSweep.firstTarget or nextPlantTarget()
             if t and plantSweep.deferredLoot and plantSweep.deferredLoot[t.key] then return resolved end
             if t and inflight[t.key] then return resolved end
             if not t or t.y~=py or not plantSpot(t.x,t.y)
-                or not _CHLHelpers.inRange(state,t.x,t.y) then return resolved end
+                or not _NexoraHelpers.inRange(state,t.x,t.y) then return resolved end
             -- Right after a Direct landing a tile 2 away was rejected:
             -- only plant adjacent tiles until the first one confirms.
             if now<(plantSweep.nearOnlyUntil or 0) and math.abs(t.x-px)>1 then return resolved end
-            local stock=_CHLHelpers.countItem(seedId)
+            local stock=_NexoraHelpers.countItem(seedId)
             if stock<=0 then return resolved end
             local ok,ret=pcall(refs.place,"fg",t.x,t.y,seedId,false,false)
             if ok and ret~=false then
@@ -10492,7 +10500,7 @@ end
         elseif phase=="harvest" and harvestOn and type(punch)=="function" then
             if harvestPending then
                 local p=harvestPending
-                if _CHLHelpers.tileAt("fg",p.x,p.y)==0 then
+                if _NexoraHelpers.tileAt("fg",p.x,p.y)==0 then
                     harvested+=1
                     observedTrees[p.y*world.w+p.x]=nil
                     local receipts=debitedPlantTiles[world]
@@ -10526,9 +10534,9 @@ end
                 for offset=-1,2 do
                     local x=mid+offset*dir
                     if x>=0 and x<world.w
-                        and _CHLHelpers.tileAt("fg",x,y)==seedId
-                        and readyTree(x,y) and _CHLHelpers.canBuild(x,y)
-                        and _CHLHelpers.inRange(state,x,y) then
+                        and _NexoraHelpers.tileAt("fg",x,y)==seedId
+                        and readyTree(x,y) and _NexoraHelpers.canBuild(x,y)
+                        and _NexoraHelpers.inRange(state,x,y) then
                         pick={x=x,y=y}
                         break
                     end
@@ -10537,10 +10545,10 @@ end
                 pick=orderedHarvestTarget()
             end
             if not pick or not readyTree(pick.x,pick.y)
-                or not _CHLHelpers.canBuild(pick.x,pick.y)
-                or not _CHLHelpers.inRange(state,pick.x,pick.y) then return false end
+                or not _NexoraHelpers.canBuild(pick.x,pick.y)
+                or not _NexoraHelpers.inRange(state,pick.x,pick.y) then return false end
             if not env.NexoraHubDirtProduction then
-                _CHLHelpers.markPNBBreak(pick.x,pick.y,"fg")
+                _NexoraHelpers.markPNBBreak(pick.x,pick.y,"fg")
             end
             local ok,ret=pcall(punch,pick.x,pick.y,true,nil)
             if ok and ret~=false then
@@ -10564,7 +10572,7 @@ end
         return farmPassable(x,y)
     end
 
-    _CHLHelpers.workerJump=(function()
+    _NexoraHelpers.workerJump=(function()
 local J={}
 function J.capability(p,db,fallback)
  local power,air=1,0
@@ -10616,12 +10624,12 @@ return J
     -- Full-world work scan + best reachable standing tile. No small XY window.
     -- Based on Zekio's work-target -> safe-stand -> path ordering.
     local function roamPath(run,plantTarget,specialGoal)
-        _CHLHelpers.hitchMark("roamPath")
+        _NexoraHelpers.hitchMark("roamPath")
         local state,hx,hy=touchPosition()
         if not state or state.grounded==false then return nil,"not grounded" end
         local W,H=world.w,world.h
         local workerJump=specialGoal and specialGoal.workerNativeJump
-            and _CHLHelpers.workerJump.capability(directPhysics,db,farmPhysics)
+            and _NexoraHelpers.workerJump.capability(directPhysics,db,farmPhysics)
         local workerRise=workerJump and math.floor(workerJump.rise-.07)
         local start=hy*W+hx
         local clock=os.clock()
@@ -10631,7 +10639,7 @@ return J
             selected=0,existing=0,growing=0,noTime=0,noGrowth=0,other=0}
         local goals={}
         if phase=="harvest" and not (rotation.enabled or harvestOn) then phase = (plantOn and "plant") or (collectOn and "collect") or "plant" end
-        local canPlant=phase=="plant" and plantOn and seedId and _CHLHelpers.countItem(seedId)>0
+        local canPlant=phase=="plant" and plantOn and seedId and _NexoraHelpers.countItem(seedId)>0
         local function current()
             return alive() and ownRun==run and (roamOn or nearest)
                 and env.NexoraHubFarmGeneration==gen
@@ -10655,7 +10663,7 @@ return J
             if x<0 or x>=W or y<0 or y+1>=H then return false end
             local id=y*W+x
             if supportCache[id]==nil then
-                local item=db[_CHLHelpers.tileAt("fg",x,y+1) or 0]
+                local item=db[_NexoraHelpers.tileAt("fg",x,y+1) or 0]
                 supportCache[id]=open(x,y) and item~=nil
                     and (item.solid==true or item.platform==true)
                     and not item.deadly and not item.hurts and not item.laser
@@ -10678,7 +10686,7 @@ return J
         local function descentClear(x,fromY,toY)
             for y=fromY+1,toY do
                 if not open(x,y) then return false end
-                local item=db[_CHLHelpers.tileAt("fg",x,y) or 0]
+                local item=db[_NexoraHelpers.tileAt("fg",x,y) or 0]
                 if item and item.platform==true then return false end
             end
             return true
@@ -10749,7 +10757,7 @@ return J
                                 and not plantSweep.inflight[key]
                                 and not (plantSweep.deferredLoot and plantSweep.deferredLoot[key])
                                 or kind=="harvest" and harvestOn and readyTree(x,y)
-                                    and _CHLHelpers.canBuild(x,y)
+                                    and _NexoraHelpers.canBuild(x,y)
                                     and (roamCooldown["harvest:"..key] or 0)<=clock) then
                             counts[kind]+=1
                             candidates[#candidates+1]=x
@@ -10777,8 +10785,8 @@ return J
                 end
             else
                 return nil,("no standable goals | target X%d Y%d | foreground %s | support %s")
-                    :format(x,y,tostring(_CHLHelpers.tileAt("fg",x,y)),
-                        tostring(_CHLHelpers.tileAt("fg",x,y+1)))
+                    :format(x,y,tostring(_NexoraHelpers.tileAt("fg",x,y)),
+                        tostring(_NexoraHelpers.tileAt("fg",x,y+1)))
             end
         elseif specialGoal and specialGoal.kind=="drop" then
             counts.drop=1
@@ -10812,14 +10820,14 @@ return J
                 local eligible={}
                 local bottomRow=-1
                 for _,d in pairs(drops) do
-        if _CHLHelpers.isHiddenCollectDrop(d) then continue end
+        if _NexoraHelpers.isHiddenCollectDrop(d) then continue end
                     if type(d)=="table" and type(d.uid)=="number"
                         and type(d.x)=="number" and type(d.y)=="number"
                         and type(d.id)=="number" and (tonumber(d.n) or 0)>0
                         and d.armed~=false and not d.taking and not d.pending and not d.display
                         and not reservedAutoDropPile(d) and cropDrop(d)
                         and (touchCooldown[d.uid] or 0)<=clock
-                        and (d.id==112 or _CHLHelpers.countItem(d.id)<200) then
+                        and (d.id==112 or _NexoraHelpers.countItem(d.id)<200) then
                         local x,y=math.floor(d.x),math.floor(d.y)
                         if x>=0 and x<W and y>=0 and y<H-1 then
                             eligible[#eligible+1]={x=x,y=y,uid=d.uid}
@@ -11155,7 +11163,7 @@ return J
                     for x=0,world.w-1 do
                         local key=plan.row*world.w+x
                         if (not production or production.externalSupply or (plan.row==production.row and x>=2 and x<=world.w-3))
-                            and plantOn and seedId and _CHLHelpers.countItem(seedId)>0
+                            and plantOn and seedId and _NexoraHelpers.countItem(seedId)>0
                             and not routeSkipped(x,plan.row)
                             and (roamCooldown["plant:"..key] or 0)<=os.clock()
                             and not plantSweep.inflight[key]
@@ -11189,7 +11197,7 @@ return J
                         if type(d)=="table" and type(d.y)=="number" and (tonumber(d.n) or 0)>0
                             and (d.id==seedId or d.id==(seedId and seedId-1))
                             and math.abs(math.floor(d.y)-oldRow)<=1
-                            and _CHLHelpers.countItem(d.id)<200 then waiting=true;break end
+                            and _NexoraHelpers.countItem(d.id)<200 then waiting=true;break end
                     end
                 end
                 if waiting then
@@ -11224,9 +11232,9 @@ return J
                 for _,d in pairs(drops) do
                     if type(d)=="table" and d.uid==locked and d.armed~=false
                         and not d.taking and not d.pending and not d.display
-                        and (tonumber(d.n) or 0)>0 and not _CHLHelpers.isHiddenCollectDrop(d)
+                        and (tonumber(d.n) or 0)>0 and not _NexoraHelpers.isHiddenCollectDrop(d)
                         and not reservedAutoDropPile(d) and cropDrop(d)
-                        and (d.id==112 or _CHLHelpers.countItem(d.id)<200)
+                        and (d.id==112 or _NexoraHelpers.countItem(d.id)<200)
                         and (touchCooldown[d.uid] or 0)<=os.clock()
                         and (roamCooldown["drop:"..d.uid] or 0)<=os.clock() then return d end
                 end
@@ -11496,7 +11504,7 @@ end
             -- Keep an achievable margin while checking real collider ahead.
             local requiredFeet=e.y+1-0.020
             local jumpCap=workerNativeJump
-                and _CHLHelpers.workerJump.capability(directPhysics,db,farmPhysics)
+                and _NexoraHelpers.workerJump.capability(directPhysics,db,farmPhysics)
             local maxRise=jumpCap and jumpCap.rise or farmPhysics.JUMP*farmPhysics.JUMP/
                 (2*math.max(1,farmPhysics.GRAV))
             if (dy>2 and not workerNativeJump) or dy+0.07>maxRise then
@@ -11546,7 +11554,7 @@ end
                     local lastHeight=nil
                     local blockedSince=nil
                     local releaseY=requiredFeet-0.20
-                    local airJump=jumpCap and _CHLHelpers.workerJump.begin(jumpCap,
+                    local airJump=jumpCap and _NexoraHelpers.workerJump.begin(jumpCap,
                         directPhysics and directPhysics.airJumped or 0)
                     while touchLive(run) and os.clock()-t0<2.1+(jumpCap and jumpCap.air*.85 or 0) do
                         local s,ax,ay=touchPosition()
@@ -11555,7 +11563,7 @@ end
                         local rising=(s.vy or 0)<-0.15
                         local jumpPending=false
                         if airJump then
-                            jumpPending=_CHLHelpers.workerJump.update(airJump,s,os.clock(),
+                            jumpPending=_NexoraHelpers.workerJump.update(airJump,s,os.clock(),
                                 touchInput,requiredFeet,directPhysics and directPhysics.airJumped or 0)
                         elseif airborne and (s.y<=releaseY or not rising) then
                             touchInput.jump=false
@@ -11961,7 +11969,7 @@ end
             if not current or not current.grounded or row~=target.y then break end
             moveFarmAction(run,false)
             if plantSweep.firstTarget and plantSweep.deferredLoot and plantSweep.deferredLoot[plantSweep.firstTarget.key] then break end
-            if _CHLHelpers.tileAt("fg",target.x,target.y)==seedId then
+            if _NexoraHelpers.tileAt("fg",target.x,target.y)==seedId then
                 plantSweep.firstConfirmedRow=target.y
                 confirmed=true
                 break
@@ -12136,7 +12144,7 @@ end
                 local uid=tonumber(target.key:match(":(%d+)$"))
                 return refill~=nil and uid and touchDropPresent({uid=uid})
             elseif target.kind=="plant" then
-                return plantOn and seedId and _CHLHelpers.countItem(seedId)>0
+                return plantOn and seedId and _NexoraHelpers.countItem(seedId)>0
                     and plantSpot(target.tx,target.ty,true)
             end
             local uid=tonumber(target.key:match(":(%d+)$"))
@@ -12292,7 +12300,7 @@ end
         local ok,drops=pcall(fn)
         if not ok or type(drops)~="table" then return includePending==true end
         for _,d in pairs(drops) do
-        if _CHLHelpers.isHiddenCollectDrop(d) then continue end
+        if _NexoraHelpers.isHiddenCollectDrop(d) then continue end
             if type(d)=="table" and type(d.uid)=="number"
                 and type(d.x)=="number" and type(d.y)=="number"
                 and type(d.id)=="number" and (tonumber(d.n) or 0)>0
@@ -12300,7 +12308,7 @@ end
                 and (includePending or (not d.pending and not d.taking
                     and (touchCooldown[d.uid] or 0)<=os.clock()))
                 and not reservedAutoDropPile(d) and cropDrop(d)
-                and (d.id==112 or _CHLHelpers.countItem(d.id)<200) then
+                and (d.id==112 or _NexoraHelpers.countItem(d.id)<200) then
                 return true
             end
         end
@@ -12310,7 +12318,7 @@ end
         local pending=plantSweep.deferredLoot or {}
         for key,target in pairs(pending) do
             if target.world~=refs.worldKey() then pending[key]=nil
-            elseif _CHLHelpers.hasDropAtPlaceTile(target.x,target.y,true)==false then
+            elseif _NexoraHelpers.hasDropAtPlaceTile(target.x,target.y,true)==false then
                 pending[key]=nil
                 plantSweep.skipped[key]=nil;plantSweep.missed[key]=nil
                 unreachable.tiles[key]=nil
@@ -12327,7 +12335,7 @@ end
         end
         if phase=="collect" then rotation.releaseLootTargets() end
         if phase=="plant" and plantOn and seedId
-            and _CHLHelpers.countItem(seedId)>0 and hasPlantWork(true) then
+            and _NexoraHelpers.countItem(seedId)>0 and hasPlantWork(true) then
             -- A deferred route/native confirmation is unfinished Plant work,
             -- not permission to bounce through an empty Collect phase.
             resetPlantSweep()
@@ -12356,7 +12364,7 @@ end
             local candidate=order[(idx+step-1)%3+1]
             local permitted=(candidate=="plant" and plantOn and seedId
                     and db[seedId] and db[seedId].kind=="seed"
-                    and (_CHLHelpers.countItem(seedId)>0 or
+                    and (_NexoraHelpers.countItem(seedId)>0 or
                         -- Rotation low soil: the dropped pile is NOT a refill
                         -- source (refill is disabled), so it can't enable Plant.
                         (os.clock()>=refillRetryAt and seedStashDrop()~=nil))
@@ -12491,11 +12499,11 @@ end
         -- separate trip there just means a long detour ("muter-muter").
         local maxTiles=tonumber(env.NexoraHubLeftoverNearTiles) or 18
         for _,d in pairs(drops) do
-        if _CHLHelpers.isHiddenCollectDrop(d) then continue end
+        if _NexoraHelpers.isHiddenCollectDrop(d) then continue end
             if type(d)=="table" and type(d.x)=="number" and type(d.y)=="number"
                 and (tonumber(d.n) or 0)>0 and not d.display
                 and cropDrop(d) and not reservedAutoDropPile(d)
-                and (d.id==112 or _CHLHelpers.countItem(d.id)<200) then
+                and (d.id==112 or _NexoraHelpers.countItem(d.id)<200) then
                 local dx,dy=math.floor(d.x),math.floor(d.y)
                 if (math.abs(dx-px)+math.abs(dy-py))<=maxTiles
                     and (dy~=py or (dx-px)*dir<0) then return true end
@@ -12510,7 +12518,7 @@ end
         -- After Break: seeds in the bag (incl. those collected during
         -- PNB) are planted FIRST when empty soil exists; then Harvest.
         -- Otherwise Harvest and its touch-collect follow Break.
-        local canPlant=plantOn and seedId and _CHLHelpers.countItem(seedId)>0
+        local canPlant=plantOn and seedId and _NexoraHelpers.countItem(seedId)>0
             and hasPlantWork(true)
         local resumeCollect=rotation.drainLoot and collectOn and anyFarmLoot()
         phase=(canPlant and "plant") or (resumeCollect and "collect")
@@ -12537,7 +12545,7 @@ end
             "| native work selection; no home detour")
         return true
     end
-    _CHLHelpers.checkpointPolicy=(function()
+    _NexoraHelpers.checkpointPolicy=(function()
 local P={}
 function P.destination(world,point,items)
     local index=world.checkpoint
@@ -12620,11 +12628,11 @@ end)()
     end
     function rotation.checkpointBack(dest,run)
         if config.Rotation.checkpointPNB~=true or rotation.checkpointTried then return false end
-        local policy=_CHLHelpers.checkpointPolicy
+        local policy=_NexoraHelpers.checkpointPolicy
         if not policy.destination(world,dest,db) then
             local arm=policy.nearest(world,dest,db)
             if arm then
-                local body=_CHLHelpers.getState()
+                local body=_NexoraHelpers.getState()
                 if body and math.floor(body.x)==arm.x and math.floor(body.y-.475)==arm.y then
                     rotation.checkpointArmWait=rotation.checkpointArmWait or os.clock()
                     if os.clock()-rotation.checkpointArmWait>=2 then
@@ -12645,11 +12653,11 @@ end)()
             return false
         end
         local expected=rawget(world,"fg")
-        local done,why=_CHLHelpers.checkpointPolicy.run({world=world,point=dest,items=db,
-            now=os.clock,wait=task.wait,state=_CHLHelpers.getState,
+        local done,why=_NexoraHelpers.checkpointPolicy.run({world=world,point=dest,items=db,
+            now=os.clock,wait=task.wait,state=_NexoraHelpers.getState,
             live=function()
                 return active and ownRun==run and rotation.enabled and rotation.mode=="goBreak"
-                    and config.Rotation.checkpointPNB==true and _CHLHelpers.sameWorldSession(expected)
+                    and config.Rotation.checkpointPNB==true and _NexoraHelpers.sameWorldSession(expected)
             end,
             prepare=function() touchUnhook();directRestore();physics.vx=0;physics.vy=0 end,
             respawn=function() physics.die() end,
@@ -12662,7 +12670,7 @@ end)()
         return done
     end
     local function rotationStep(run)
-        _CHLHelpers.hitchMark("rotationStep")
+        _NexoraHelpers.hitchMark("rotationStep")
         if not rotation.enabled then return false end
         -- The native world table is reused across worlds: a world switch
         -- during travel/PNB must cancel, never reuse saved coordinates.
@@ -12705,7 +12713,7 @@ end)()
             local returning=drop and type(drop.rotationSeedReturning)=="function"
                 and drop.rotationSeedReturning(seedId)
             local seedOK=seedId and rotation.selectedSeed==seedId
-            local fullSeed=seedOK and (_CHLHelpers.countItem(seedId)>=200 or _CHLHelpers.itemMaxed(seedId))
+            local fullSeed=seedOK and (_NexoraHelpers.countItem(seedId)>=200 or _NexoraHelpers.itemMaxed(seedId))
             -- A successful refill must finish its return path before
             -- Rotation evaluates any new planting/drop trip.
             if phase=="refill" then return false end
@@ -12763,7 +12771,7 @@ end)()
                     nextAction=os.clock()+1
                     return true
                 end
-                print("[ROTATION SEED DROP]",label,"| stock",_CHLHelpers.countItem(seedId),
+                print("[ROTATION SEED DROP]",label,"| stock",_NexoraHelpers.countItem(seedId),
                     "| keep",keep,"| spots left",rotation.plantSpotsLeft or "-")
                 local ok,done,why=pcall(drop.rotationSeedTrip,seedId,{x=x,y=y},keep)
                 if not ok or not done then
@@ -12772,7 +12780,7 @@ end)()
                     status("ROTATION SEED DROP RETRY | "..tostring(ok and why or done))
                 else
                     rotation.seedDropRetryAt=0
-                    print("[ROTATION SEED DROP] completed | stock",_CHLHelpers.countItem(seedId))
+                    print("[ROTATION SEED DROP] completed | stock",_NexoraHelpers.countItem(seedId))
                 end
                 nextAction=os.clock()+0.25
                 return true
@@ -12792,7 +12800,7 @@ end)()
                         rotationPlantCheckAt=0
                         nextAction=os.clock()+0.10
                         print("[ROTATION SEED FULL -> PLANT]",
-                            "stock",_CHLHelpers.countItem(seedId),
+                            "stock",_NexoraHelpers.countItem(seedId),
                             "| before",previous,
                             "| full-world planting spot found")
                         status("ROTATION PLANT PRIORITY | seed full, soil available")
@@ -12809,9 +12817,9 @@ end)()
             end
             local blockId=rotation.selectedBlock
             if not blockId then return false end
-            local stock=_CHLHelpers.countItem(blockId)
+            local stock=_NexoraHelpers.countItem(blockId)
             if stock<=0 then return false end
-            local full=stock>=200 or _CHLHelpers.itemMaxed(blockId)
+            local full=stock>=200 or _NexoraHelpers.itemMaxed(blockId)
             if env.NexoraHubDirtProduction and env.NexoraHubDirtProduction.externalSupply then return false end
             -- v1.0.155 AUTO FARM (Rotation engine, no PNB): a FULL block
             -- stack is dropped at Posisi Drop Block instead of PNB.
@@ -12879,7 +12887,7 @@ end)()
                 if now>=rotationPlantCheckAt then
                     rotationPlantCheckAt=now+1
                     local emptySpots=not hasPlantWork(true)
-                    local noSeed=seedId and _CHLHelpers.countItem(seedId)<=0
+                    local noSeed=seedId and _NexoraHelpers.countItem(seedId)<=0
                     -- Low soil: the dropped pile is not a refill source.
                     local stash=noSeed and not emptySpots
                         and not rotation.lowSoil and seedStashDrop() or nil
@@ -12934,7 +12942,7 @@ end)()
             -- Never drop a partial seed stack merely to prepare for PNB.
             if seedOK
                 and (phase~="plant" or (rotation.plantSpotsLeft or 0)==0)
-                and _CHLHelpers.countItem(seedId)>=200
+                and _NexoraHelpers.countItem(seedId)>=200
                 and os.clock()>=(rotation.seedDropRetryAt or 0) then
                 return seedTrip(0,"before PNB")
             end
@@ -13105,10 +13113,10 @@ end)()
                         rotation.dropEscape(run,rotation.pileX("block"),
                             rotation.blockHome and rotation.blockHome.x)
                         task.wait(0.4)
-                        if _CHLHelpers.countItem(bid)>0 then
+                        if _NexoraHelpers.countItem(bid)>0 then
                             rotation.blockRedrop=(rotation.blockRedrop or 0)+1
                             if rotation.blockRedrop<=3 then
-                                print("[AUTO FARM FULL DROP] bag still has",_CHLHelpers.countItem(bid),
+                                print("[AUTO FARM FULL DROP] bag still has",_NexoraHelpers.countItem(bid),
                                     "block -> back to stand",rotation.blockRedrop,"/3")
                                 rotation.mode="goBlock"
                                 rotation.blockStand={x=x,y=y}
@@ -13116,7 +13124,7 @@ end)()
                                 return true
                             end
                             done=false
-                            why="block masih ".._CHLHelpers.countItem(bid).." di tas setelah 3x drop (tumpukan terambil lagi?)"
+                            why="block masih ".._NexoraHelpers.countItem(bid).." di tas setelah 3x drop (tumpukan terambil lagi?)"
                         else
                             env.NexoraHubNotify("Drop","Block berhasil di-drop","ok",3)
                         end
@@ -13162,7 +13170,7 @@ end)()
                 rotation.seedStand=nil
                 if seedId and dropRt and type(dropRt.rotationSeedTrip)=="function" then
                     print("[ROTATION SEED DROP]",label,"| at stand",x,y,
-                        "| stock",_CHLHelpers.countItem(seedId),"| keep",keep)
+                        "| stock",_NexoraHelpers.countItem(seedId),"| keep",keep)
                     local ok,done,why=pcall(dropRt.rotationSeedTrip,seedId,
                         {x=x,y=y},keep)
                     if not ok or not done then
@@ -13187,7 +13195,7 @@ end)()
                     else
                         rotation.seedRetryN=0
                         rotation.seedDropRetryAt=0
-                        print("[ROTATION SEED DROP] completed | stock",_CHLHelpers.countItem(seedId))
+                        print("[ROTATION SEED DROP] completed | stock",_NexoraHelpers.countItem(seedId))
                         rotation.dropEscape(run,rotation.pileX("seed"),nil)
                         env.NexoraHubNotify("Drop","Seed berhasil di-drop","ok",3)
                     end
@@ -13200,7 +13208,7 @@ end)()
             end
             -- Reuse the SAVED Place/Break grids and delays without touching
             -- either manual UI toggle. The block being broken is the chosen crop.
-            if _CHLHelpers.selectedCount()==0 or #_CHLHelpers.breakList()==0 then
+            if _NexoraHelpers.selectedCount()==0 or #_NexoraHelpers.breakList()==0 then
                 warn("[ROTATION] Configure Place grid and Break grid first")
                 rotationRequestStop("Rotation grids missing")
                 return true
@@ -13227,7 +13235,7 @@ end)()
                 rotationRequestStop("Rotation PNB start failed")
                 return true
             end
-            _CHLHelpers.maxedFlags[rotation.blockId]=nil
+            _NexoraHelpers.maxedFlags[rotation.blockId]=nil
             rotation.mode="breaking"
             rotation.seedCapacityCheckAt=0
             rotation.seedCapacityFull=false
@@ -13275,7 +13283,7 @@ end)()
             end
             rotation.lastSupervise=now
             local blockId=rotation.blockId
-            local stock=_CHLHelpers.countItem(blockId)
+            local stock=_NexoraHelpers.countItem(blockId)
             local gridCount=pnb.gridBlocks(blockId)
             -- DropList may contain thousands of items. The Collect engine
             -- already runs its own pickup checks; Rotation only needs a
@@ -13364,7 +13372,7 @@ end)()
             if seedId and rotation.selectedSeed==seedId and stock>0
                 and nearbyLoot>loot and now>=(rotation.seedCapacityCheckAt or 0) then
                 rotation.seedCapacityCheckAt=now+1.25
-                local seedStock=_CHLHelpers.countItem(seedId)
+                local seedStock=_NexoraHelpers.countItem(seedId)
                 rotation.seedCapacityFull=seedStock>=200
                 if rotation.seedCapacityFull then
                     print("[PNB CAPACITY] seed full without requiring bubble | seed",seedStock,
@@ -13372,7 +13380,7 @@ end)()
                 end
             end
             if seedId and rotation.selectedSeed==seedId
-                and (_CHLHelpers.itemMaxed(seedId) or rotation.seedCapacityFull) and stock>0
+                and (_NexoraHelpers.itemMaxed(seedId) or rotation.seedCapacityFull) and stock>0
                 and nearbyLoot>loot
                 and now>=(rotation.seedDropRetryAt or 0) then
                 local dropRt=env.NexoraHubDropRuntime
@@ -13387,7 +13395,7 @@ end)()
                 end
                 if dropRt and type(dropRt.rotationSeedTrip)=="function"
                     and s0 and s0.grounded then
-                    print("[ROTATION PNB SEED FULL] seed",_CHLHelpers.countItem(seedId),
+                    print("[ROTATION PNB SEED FULL] seed",_NexoraHelpers.countItem(seedId),
                         "| uncollectable drops",nearbyLoot-loot,
                         "| pause PNB -> drop seed -> back to",bx,by)
                     status("PNB PAUSE | seed 200 penuh -> drop seed")
@@ -13404,7 +13412,7 @@ end)()
                     else
                         rotation.seedDropRetryAt=0
                         print("[ROTATION PNB SEED FULL] dropped | seed",
-                            _CHLHelpers.countItem(seedId),"| resume PNB")
+                            _NexoraHelpers.countItem(seedId),"| resume PNB")
                     end
                     -- Re-enter through goBreak: verifies the tile, settles
                     -- 1s and restarts Collect/Break/Place cleanly.
@@ -13432,7 +13440,7 @@ end)()
                     if rotation.recoverPlaceCount<=2 then
                         pnb.stopPlace()
                         task.wait(0.12)
-                        if not alive()or ownRun~=run or rotation.mode~="breaking"or not _CHLHelpers.sameWorldSession(farmWorldFG)then return true end
+                        if not alive()or ownRun~=run or rotation.mode~="breaking"or not _NexoraHelpers.sameWorldSession(farmWorldFG)then return true end
                         local fresh,started=pcall(pnb.startPlace)
                         print("[ROTATION PNB RECOVER PLACE]",
                             rotation.recoverPlaceCount,"/2 | stock",stock,
@@ -13452,7 +13460,7 @@ end)()
                     -- A restart is not progress, and positive stock is not completion.
                     pnb.stopPlace()
                     task.wait(.12)
-                    if not alive()or ownRun~=run or rotation.mode~="breaking"or not _CHLHelpers.sameWorldSession(farmWorldFG)then return true end
+                    if not alive()or ownRun~=run or rotation.mode~="breaking"or not _NexoraHelpers.sameWorldSession(farmWorldFG)then return true end
                     local called,started=pcall(pnb.startPlace)
                     rotation.lastRestart=now
                     rotation.quietSince=nil
@@ -13488,7 +13496,7 @@ end)()
                 -- grid (including the strict last-slot <=50 stock rule).
                 -- Do not declare PNB complete while a reachable drop remains.
                 local finalLoot,finalNearby,finalDeferred=pnb.actionableLoot(blockId)
-                local freshStock=_CHLHelpers.countItem(blockId)
+                local freshStock=_NexoraHelpers.countItem(blockId)
                 local freshGrid=pnb.gridBlocks(blockId)
                 if type(finalLoot)~="number"
                     or finalLoot>0 or freshStock>0 or freshGrid>0 then
@@ -13549,7 +13557,7 @@ end)()
     -- Route scan cooldown/no-goal is not a physical navigation failure.
     -- State machine: Plant -> optional one refill at saved seed pile -> Plant,
     -- or Harvest when the pile is empty / all eligible soil was planted.
-    function _CHLHelpers.refillNeed()
+    function _NexoraHelpers.refillNeed()
         local spots=0
         for y=0,world.h-2 do
             for x=0,world.w-1 do
@@ -13559,33 +13567,33 @@ end)()
         end
         return math.min(200,spots),spots
     end
-    _CHLHelpers.refillPickPending={}
-    function _CHLHelpers.pickRefillSeed(drop,target,live,run)
+    _NexoraHelpers.refillPickPending={}
+    function _NexoraHelpers.pickRefillSeed(drop,target,live,run)
         if not live() then return 0,"refill cancelled" end
         if type(drop)=="table" and drop.displaySeed and drop.id==seedId then
-            local ok,amount=_CHLHelpers.rotationDisplaySeed.transfer('take',drop.displaySeed,seedId,target,live)
+            local ok,amount=_NexoraHelpers.rotationDisplaySeed.transfer('take',drop.displaySeed,seedId,target,live)
             if not ok then return 0,amount end
             return amount,"Seed diambil dari Display Box"
         end
         if type(drop)~="table" or type(drop.uid)~="number" or drop.id~=seedId then
             return 0,"seed pile changed"
         end
-        if _CHLHelpers.refillPickPending[drop.uid] or drop.taking or drop.pending then
+        if _NexoraHelpers.refillPickPending[drop.uid] or drop.taking or drop.pending then
             return 0,"pickup already in progress"
         end
         local sourceWorld=refs.worldKey()
         local selectedSeed=seedId
-        local before=_CHLHelpers.countItem(selectedSeed)
+        local before=_NexoraHelpers.countItem(selectedSeed)
         local pileBefore=tonumber(drop.n) or 0
         local amount=math.max(0,math.min(target-before,200-before,pileBefore))
         if amount<=0 then return 0,"target reached" end
         local take=rawget(world,"takeDrop")
         if type(take)~="function" then return 0,"native pickup unavailable" end
-        _CHLHelpers.refillPickPending[drop.uid]=true
+        _NexoraHelpers.refillPickPending[drop.uid]=true
         drop.taking=true
         local ok,response=pcall(take,drop.uid,amount)
         drop.taking=false
-        _CHLHelpers.refillPickPending[drop.uid]=nil
+        _NexoraHelpers.refillPickPending[drop.uid]=nil
         -- Never apply a delayed receipt to another world or selected crop.
         if not live() or refs.worldKey()~=sourceWorld or seedId~=selectedSeed then
             return 0,"refill cancelled during pickup"
@@ -13597,16 +13605,16 @@ end)()
             -- collector it does not itself credit the local inventory/UI.
             -- Reuse the same reconciliation, which subtracts any credit already
             -- applied by the native callback and preserves changed pile counts.
-            local reconciled,why=pcall(_CHLHelpers.reconcileLocal,drop,awarded,pileBefore,before)
+            local reconciled,why=pcall(_NexoraHelpers.reconcileLocal,drop,awarded,pileBefore,before)
             if not reconciled then warn("[REFILL RECEIPT] reconcile failed",tostring(why)) end
             print("[REFILL RECEIPT] UID",drop.uid,"| received",awarded,"| bag",before,
-                "->",_CHLHelpers.countItem(selectedSeed))
+                "->",_NexoraHelpers.countItem(selectedSeed))
         end
         local deadline=os.clock()+1.0
-        local after=_CHLHelpers.countItem(seedId)
+        local after=_NexoraHelpers.countItem(seedId)
         while live() and after<=before and os.clock()<deadline do
             task.wait(0.08)
-            after=_CHLHelpers.countItem(seedId)
+            after=_NexoraHelpers.countItem(seedId)
         end
         -- Refused remote pickups need physical contact, not the same request
         -- repeated from the adjacent standing tile. Keep this approach short,
@@ -13621,7 +13629,7 @@ end)()
                     print("[REFILL APPROACH] pickup refused | UID",drop.uid,"| move toward seed",drop.x,drop.y)
                     local aim=math.clamp(drop.x,farmPhysics.HW+0.005,world.w-farmPhysics.HW-0.005)
                     local untilAt=os.clock()+1.8
-                    while live() and _CHLHelpers.countItem(seedId)<=before and os.clock()<untilAt do
+                    while live() and _NexoraHelpers.countItem(seedId)<=before and os.clock()<untilAt do
                         local st,_,row=touchPosition()
                         if not st or not st.grounded or row~=by then break end
                         if not farmBodyClear(aim,st.y,0.002) then break end
@@ -13636,7 +13644,7 @@ end)()
                         task.wait(0.04)
                     end
                     touchRelease()
-                    after=_CHLHelpers.countItem(seedId)
+                    after=_NexoraHelpers.countItem(seedId)
                 end
             end
         end
@@ -13647,7 +13655,7 @@ end)()
             "actual",actual,"remaining",math.max(0,target-after),"response",ok and tostring(response) or "error")
         return actual,actual>0 and "inventory increased" or "pickup unconfirmed"
     end
-    function _CHLHelpers.refillStand(drop)
+    function _NexoraHelpers.refillStand(drop)
         local x,y=math.floor(drop.x),math.floor(drop.y)
         local body=touchPosition()
         local best,dist=nil,math.huge
@@ -13664,7 +13672,7 @@ end)()
     local function startSeedRefill()
         if not plantOn or not seedId or not roamOn
             or os.clock()<refillRetryAt then return false,"cooldown or disabled" end
-        if _CHLHelpers.countItem(seedId)>0 then return false,"plant carried seeds first" end
+        if _NexoraHelpers.countItem(seedId)>0 then return false,"plant carried seeds first" end
         -- With low soil Rotation deliberately drops the seed excess; a
         -- refill would pick the pile back up and loop drop <-> refill.
         -- Harvest (1 seed per tree) supplies the last few spots instead.
@@ -13684,7 +13692,7 @@ end)()
         -- A tile-verified pile must exist BEFORE changing phase or moving.
         refill={mode="pickup",home={x=home.x,y=home.y},
             started=os.clock(),attempts=0,uid=drop.uid,seed=seedId,
-            target=_CHLHelpers.refillNeed()}
+            target=_NexoraHelpers.refillNeed()}
         phase="refill"
         print("[AUTO FARM REFILL] START | seed",seedId,
             "| pile",math.floor(drop.x),math.floor(drop.y),
@@ -13713,9 +13721,9 @@ end)()
             task.wait(0.2)
             return true
         end
-        if taskState.mode=="pickup" and _CHLHelpers.countItem(seedId)>0 then
+        if taskState.mode=="pickup" and _NexoraHelpers.countItem(seedId)>0 then
             taskState.mode="return"
-            print("[AUTO FARM REFILL] Seed received | bag",_CHLHelpers.countItem(seedId),
+            print("[AUTO FARM REFILL] Seed received | bag",_NexoraHelpers.countItem(seedId),
                 "| returning",taskState.home.x,taskState.home.y)
         end
         if taskState.mode=="return" then
@@ -13725,7 +13733,7 @@ end)()
                 phase="plant"
                 return true
             end
-            if _CHLHelpers.countItem(seedId)<=0 then
+            if _NexoraHelpers.countItem(seedId)<=0 then
                 cancelRefill("refill not in inventory")
                 return true
             end
@@ -13757,7 +13765,7 @@ end)()
         end
         local drop,why=seedStashDrop()
         if not drop then
-            if _CHLHelpers.countItem(seedId)>0 then
+            if _NexoraHelpers.countItem(seedId)>0 then
                 taskState.mode="return"
             else
                 cancelRefill(why or "seed pile empty")
@@ -13782,15 +13790,15 @@ end)()
                 nextAction=os.clock()+0.25
                 return true
             end
-            local before=_CHLHelpers.countItem(seedId)
-            taskState.target=_CHLHelpers.refillNeed()
-            local actual,pickWhy=_CHLHelpers.pickRefillSeed(drop,taskState.target,function() return touchLive(run) end,run)
+            local before=_NexoraHelpers.countItem(seedId)
+            taskState.target=_NexoraHelpers.refillNeed()
+            local actual,pickWhy=_NexoraHelpers.pickRefillSeed(drop,taskState.target,function() return touchLive(run) end,run)
             touchUnhook()
             if actual>0 then
                 taskState.attempts=0
-                if _CHLHelpers.countItem(seedId)>0 then
+                if _NexoraHelpers.countItem(seedId)>0 then
                     taskState.mode="return"
-                    print("[AUTO FARM REFILL] PICKED |",before,"->",_CHLHelpers.countItem(seedId))
+                    print("[AUTO FARM REFILL] PICKED |",before,"->",_NexoraHelpers.countItem(seedId))
                 end
             else
                 taskState.attempts+=1
@@ -13799,7 +13807,7 @@ end)()
                 if drop.displaySeed then status("REFILL DISPLAY BOX | "..tostring(pickWhy)) end
             end
         else
-            local stand=_CHLHelpers.refillStand(drop)
+            local stand=_NexoraHelpers.refillStand(drop)
             if not stand then cancelRefill("no safe pickup stand");return true end
             local moved,reason=roamStep(run,nil,{
                 kind="refill",x=stand.x,y=stand.y,uid=drop.uid
@@ -13901,7 +13909,7 @@ end)()
                 if not ok then warn("[FAST START] Tree:",err) end
             end
             if type(punch)~="function" then
-                local ok,fn=pcall(_CHLHelpers.detectNativePunch)
+                local ok,fn=pcall(_NexoraHelpers.detectNativePunch)
                 if ok and type(fn)=="function" then punch=fn end
                 if not ok then warn("[FAST START] Punch:",fn) end
             end
@@ -13925,7 +13933,7 @@ end)()
         status(collectOn and "COLLECT | Kembali dari drop; ambil sisa hasil panen"or "HARVEST | Kembali dari drop; lanjut panen")
         return true
     end
-    _CHLHelpers.farmFinishPolicy=(function()
+    _NexoraHelpers.farmFinishPolicy=(function()
 local P={}
 function P.check(s,d)
  local now=d.now
@@ -13954,9 +13962,9 @@ return P
         if rotation.harvestFull()then rotation.farmFinishState=nil;return false end
         local s=rotation.farmFinishState
         if not s or s.run~=ownRun then s={run=ownRun};rotation.farmFinishState=s end
-        if _CHLHelpers.farmFinishPolicy.check(s,{now=os.clock(),world=world,seed=harvestOn and seedId or nil,
+        if _NexoraHelpers.farmFinishPolicy.check(s,{now=os.clock(),world=world,seed=harvestOn and seedId or nil,
             pending=harvestPending or plantPending or refill,
-            loot=anyFarmLoot(true),canBuild=_CHLHelpers.canBuild})then
+            loot=anyFarmLoot(true),canBuild=_NexoraHelpers.canBuild})then
             stop(harvestOn and "Harvest + Collect selesai | Tidak ada pohon atau loot target tersisa"or "Collect selesai | Tidak ada loot target tersisa")
             return true
         end
@@ -13971,7 +13979,7 @@ return P
                     -- manual Place/Break/Collect entirely suspend Farm work.
                     task.wait(rotation.enabled and 0.08 or 0.12)
                     if not alive() or ownRun~=run then break end
-                    if not _CHLHelpers.sameWorldSession(farmWorldFG) then
+                    if not _NexoraHelpers.sameWorldSession(farmWorldFG) then
                         stop("World session changed | discard old navigation")
                         break
                     end
@@ -14034,7 +14042,7 @@ return P
                     -- a Farm/Harvest action cooldown.
                     if rotation.enabled and rotation.mode=="farm"
                         and rotation.selectedBlock
-                        and _CHLHelpers.itemMaxed(rotation.selectedBlock) then
+                        and _NexoraHelpers.itemMaxed(rotation.selectedBlock) then
                         if rotationStep(run) then continue end
                     end
                     if phase=="harvest" and rotation.harvestFull()
@@ -14092,9 +14100,9 @@ return P
                         local kind,itemId=nil,nil
                         local returnJob=drop and drop.farmReturning and drop.farmReturning()
                         if returnJob then kind,itemId=returnJob.kind,returnJob.id
-                        elseif (harvestOn or(collectOn and not plantOn))and blockId and _CHLHelpers.countItem(blockId)>=200 then
+                        elseif (harvestOn or(collectOn and not plantOn))and blockId and _NexoraHelpers.countItem(blockId)>=200 then
                             kind,itemId="block",blockId
-                        elseif not farmBlockOnly and seedId and _CHLHelpers.countItem(seedId)>=200
+                        elseif not farmBlockOnly and seedId and _NexoraHelpers.countItem(seedId)>=200
                             and (phase=="harvest" or not plantOn or (function()
                                 if os.clock()>=(farmSpotsAt or 0) then
                                     farmSpotsAt=os.clock()+3
@@ -14109,7 +14117,7 @@ return P
                             local s0,hx,hy=touchPosition()
                             if s0 and s0.grounded then
                                 print("[AUTO FARM FULL DROP] start",kind,"ID",itemId,
-                                    "| stock",_CHLHelpers.countItem(itemId),"| home",hx,hy)
+                                    "| stock",_NexoraHelpers.countItem(itemId),"| home",hx,hy)
                                 status(returnJob and "AUTO FARM | Kembali ke area panen; tanpa drop ulang"or ("AUTO FARM | "..kind.." penuh -> drop"))
                                 rotation.farmDropping=true
                                 local okT,doneT,whyT=pcall(drop.farmDropTrip,kind,itemId,returnJob and returnJob.home or {x=hx,y=hy},false,nil,nil,function()return alive()and ownRun==run and not rotation.harvestOnly()end)
@@ -14158,7 +14166,7 @@ return P
                             x=plantPending.x,y=plantPending.y,key=plantPending.key
                         } or nextPlantTarget()
                         if not plantGoal and not plantPending
-                            and (not seedId or _CHLHelpers.countItem(seedId)>0) then
+                            and (not seedId or _NexoraHelpers.countItem(seedId)>0) then
                             if plantSweep.row then
                                 -- Row audit found missed spots. Stop movement
                                 -- completely while waiting for retry window.
@@ -14189,7 +14197,7 @@ return P
                             nextPhase("plant disabled")
                             acted=true
                         elseif phase=="plant" and seedId
-                            and _CHLHelpers.countItem(seedId)<=0 then
+                            and _NexoraHelpers.countItem(seedId)<=0 then
                             local more=hasPlantWork()
                             if not more then
                                 print("[AUTO FARM REFILL] SKIP | no more planting spots")
@@ -14237,7 +14245,7 @@ return P
                                     finishPlantTarget(plantGoal,"no safe reachable standing path")
                                 elseif (phase=="harvest" or phase=="collect")
                                     and not anyFarmLoot()
-                                    and (not seedId or _CHLHelpers.countItem(seedId)<=0)
+                                    and (not seedId or _NexoraHelpers.countItem(seedId)<=0)
                                     and (phase~="harvest" or not harvestReadyFound) then
                                     -- Nothing to do yet: wait for tree maturity,
                                     -- inventory refill or periodic outside edits.
@@ -14312,7 +14320,7 @@ return P
         harvestDiscovery() -- scan separately; Plant need not wait
         local hasDrops=type(rawget(world,"dropList"))=="function"
         print("[AUTO FARM START] Ready to run | seed",seedId or "WAIT",
-            "stock",seedId and _CHLHelpers.countItem(seedId) or "unknown",
+            "stock",seedId and _NexoraHelpers.countItem(seedId) or "unknown",
             "| tree metadata",treeData~=nil,
             "| native punch",type(punch)=="function",
             "| drops",hasDrops,
@@ -14562,7 +14570,7 @@ return P
                             -- Auto Farm without Plant: seed not required
                         elseif not seedId or not db[seedId] then add("❌","Seed belum dipilih")
                         else
-                            local n=_CHLHelpers.countItem(seedId)
+                            local n=_NexoraHelpers.countItem(seedId)
                             add(n>0 and "✅" or "⚠️",("Seed %s | di tas %d"):format(tostring(db[seedId].name or seedId),n))
                         end
                         -- block
@@ -14570,7 +14578,7 @@ return P
                         if mode~="Rotasi" then
                             -- Auto Farm biasa: no PNB block needed
                         elseif not bid then add("❌","Block hasil panen tidak terbaca (pilih seed)")
-                        else add("✅",("Block PNB %s | stok %d"):format(tostring(db[bid] and db[bid].name or bid),_CHLHelpers.countItem(bid))) end
+                        else add("✅",("Block PNB %s | stok %d"):format(tostring(db[bid] and db[bid].name or bid),_NexoraHelpers.countItem(bid))) end
                         -- drop seed point
                         local sp=pts.seed
                         if type(sp)~="table" then add("⚠️","Titik Drop Seed belum disimpan di world ini")
@@ -14579,7 +14587,7 @@ return P
                             local fx,fy,fn=0,0,0
                             if seedId then
                                 for y=0,world.h-1 do for x=0,world.w-1 do
-                                    if _CHLHelpers.tileAt("fg",x,y)==seedId then fx+=x;fy+=y;fn+=1 end
+                                    if _NexoraHelpers.tileAt("fg",x,y)==seedId then fx+=x;fy+=y;fn+=1 end
                                 end end
                             end
                             local far=fn>0 and (math.abs(math.floor(fx/fn)-dx0)+math.abs(math.floor(fy/fn)-dy0)) or 0
@@ -14601,7 +14609,7 @@ return P
                             local sx,sy,n=0,0,0
                             if seedId then
                                 for y=0,world.h-1 do for x=0,world.w-1 do
-                                    if _CHLHelpers.tileAt("fg",x,y)==seedId then sx+=x;sy+=y;n+=1 end
+                                    if _NexoraHelpers.tileAt("fg",x,y)==seedId then sx+=x;sy+=y;n+=1 end
                                 end end
                             end
                             if n>0 then
@@ -14645,7 +14653,7 @@ return P
                 end
                 return badOut
     end
-    toggle=_CHLHelpers.activities.toggle("farm",group,{Title="Run Auto Farm",Value=false,
+    toggle=_NexoraHelpers.activities.toggle("farm",group,{Title="Run Auto Farm",Value=false,
         Desc="Manual Plant -> Collect -> Harvest | Rotation ada di tab terpisah",
         Callback=function(v)
             if switching then return end
@@ -14705,9 +14713,9 @@ return P
                 end
             else stop("UI toggle OFF") end
         end}, function() return switching end)
-    _CHLHelpers.statusAfter(statusUI,toggle)
+    _NexoraHelpers.statusAfter(statusUI,toggle)
     -- Dedicated Rotation tab with independent ON/OFF control.
-    _CHLHelpers.rotationPresentation=(function()
+    _NexoraHelpers.rotationPresentation=(function()
 return function(s,language)
     local en=language=='en'
     local required={
@@ -14846,7 +14854,7 @@ end
     setup:Button({Title="Buka Grid PNB",
         Desc="Pilih tile tempat memasang dan memecah block. Grid tersimpan akan dipakai Rotasi.",
         Callback=function() if env.NexoraHubPNBTab then env.NexoraHubPNBTab:Select() end end})
-    _CHLHelpers.rotationSetupState=function(session)
+    _NexoraHelpers.rotationSetupState=function(session)
         local cfg=config.Rotation
         local drop=env.NexoraHubSavedAutoDrop
         local points=drop and drop.world==refs.worldKey() and drop.points or {}
@@ -14867,12 +14875,12 @@ end
             world=tostring(rawget(world,"name") or ""),
             phase=message:match("^FARM [^|]+|%s*(%a+)") or rotation.mode,message=message}
     end
-    _CHLHelpers.rotationReadinessUI=readiness
+    _NexoraHelpers.rotationReadinessUI=readiness
     local advanced=rotationTab:Section({Title="Pengaturan lanjutan",Box=true,Opened=false})
     local details=advanced:Paragraph({Title="Cara kerja Rotasi",
         Desc="Rotasi menanam, memanen, dan mengumpulkan hasil. Saat tas block penuh, karakter kembali ke titik Break untuk PNB. Titik Drop dipakai saat perlu mengantar item atau mengambil seed."})
     details.Frame.Parent.Parent.LayoutOrder=50
-    _CHLHelpers.rotationAdvanced=advanced
+    _NexoraHelpers.rotationAdvanced=advanced
     advanced:Toggle({Title="Balik PNB via Checkpoint",Value=config.Rotation.checkpointPNB==true,
         Desc="Aktifkan checkpoint dalam 6 tile dari Posisi Break, lalu respawn saat balik PNB. Jika gagal, gunakan navigasi biasa.",
         Callback=function(on)
@@ -14897,7 +14905,7 @@ end
         local info=box:Paragraph({Title="Area yang dilewati",Desc=""})
         info.Frame.Parent.Parent.LayoutOrder=60
         local function refresh(message)
-            local zones=_CHLHelpers.pnbLootZones(false) or {}
+            local zones=_NexoraHelpers.pnbLootZones(false) or {}
             local lines={tostring(rawget(world,"name") or "")}
             if #zones==0 then lines[#lines+1]="Belum ada tanda"
             else
@@ -14911,14 +14919,14 @@ end
         box:Button({Title="Tandai di sini",
             Desc="Berdiri di tengah area PNB akun lain, lalu tandai. Rotasi akan melewati loot dalam area 5x5 tile di sini.",
             Callback=function()
-                local body=_CHLHelpers.getState()
+                local body=_NexoraHelpers.getState()
                 if not body or body.dead or body.active==false then refresh("Karakter belum siap");return end
-                local ok=_CHLHelpers.addPNBLootZone(math.floor(body.x),math.floor(body.y-0.475),2)
+                local ok=_NexoraHelpers.addPNBLootZone(math.floor(body.x),math.floor(body.y-0.475),2)
                 refresh(ok and "Tanda tersimpan" or "Gagal menyimpan tanda")
             end})
         box:Button({Title="Batalkan tanda terakhir",Callback=function()
-            if config.Paused or _CHLHelpers.worldPickerVisible() then refresh("World belum siap");return end
-            local zones=_CHLHelpers.pnbLootZones(false)
+            if config.Paused or _NexoraHelpers.worldPickerVisible() then refresh("World belum siap");return end
+            local zones=_NexoraHelpers.pnbLootZones(false)
             if not zones or #zones==0 then refresh("Belum ada tanda");return end
             table.remove(zones)
             refresh(config.save(true) and "Tanda terakhir dihapus" or "Gagal menyimpan tanda")
@@ -14973,7 +14981,7 @@ end
                 for x=(request.externalSupply and 0 or 2),(request.externalSupply and world.w-1 or world.w-3) do
                     if touchGround(x,y) then
                         supported+=1
-                        if plantSpot(x,y) or _CHLHelpers.tileAt("fg",x,y)==seedId then useful+=1 end
+                        if plantSpot(x,y) or _NexoraHelpers.tileAt("fg",x,y)==seedId then useful+=1 end
                     end
                 end
                 if (supported==world.w-4 or (request.externalSupply and supported>0)) and useful>0 then row=y;break end
@@ -14995,9 +15003,9 @@ end
                     for _,o in pairs(offsets) do
                         local tx,ty=x+o.dx,y+o.dy
                         if tx<0 or tx>=world.w or ty<0 or ty>=world.h or (tx==x and ty==y) then return false end
-                        local f,b=_CHLHelpers.tileAt("fg",tx,ty),_CHLHelpers.tileAt("bg",tx,ty)
+                        local f,b=_NexoraHelpers.tileAt("fg",tx,ty),_NexoraHelpers.tileAt("bg",tx,ty)
                         if f~=0 and not (resuming and f==request.material) then return false end
-                        if b~=0 or not _CHLHelpers.canBuild(tx,ty) then return false end
+                        if b~=0 or not _NexoraHelpers.canBuild(tx,ty) then return false end
                     end
                 end
                 return true
@@ -15039,15 +15047,15 @@ end
                 if not live() then break end
                 if rotation.mode=="farm" then pendingPNB=false end
                 -- Finish available Harvest/Collect work before a partial construction handoff.
-                if request.externalSupply and _CHLHelpers.countItem(request.material)<session.goal then
+                if request.externalSupply and _NexoraHelpers.countItem(request.material)<session.goal then
                     local pending=plantPending or harvestPending or next(plantSweep.inflight or {})
-                    local planting=_CHLHelpers.countItem(seedId)>0 and hasPlantWork(true)
-                    local harvesting=_CHLHelpers.countItem(seedId)<200 and rotation.matureHarvestTarget()~=nil
+                    local planting=_NexoraHelpers.countItem(seedId)>0 and hasPlantWork(true)
+                    local harvesting=_NexoraHelpers.countItem(seedId)<200 and rotation.matureHarvestTarget()~=nil
                     local collecting=anyFarmLoot(true)
                     if not pending and not harvesting and not collecting and not planting then
                         handoffAt=handoffAt or os.clock()
                         if os.clock()-handoffAt>=.6 then
-                            if _CHLHelpers.countItem(request.material)>0 then save(true);return true end
+                            if _NexoraHelpers.countItem(request.material)>0 then save(true);return true end
                             if not env.NexoraHubDirtSupply.localInputs()then save(true);return false,"DIRT_SUPPLY_NEEDED"end
                         end
                     else
@@ -15057,9 +15065,9 @@ end
                         end
                     end
                 end
-                if _CHLHelpers.countItem(request.material)>=session.goal
+                if _NexoraHelpers.countItem(request.material)>=session.goal
                     and not pendingPNB and rotation.mode~="breaking" then
-                    if request.externalSupply and _CHLHelpers.countItem(seedId)>0 and hasPlantWork(true)then
+                    if request.externalSupply and _NexoraHelpers.countItem(seedId)>0 and hasPlantWork(true)then
                         if phase~="plant"then phase="plant";resetPlantSweep();nextAction=0 end
                     else save(true);return true end
                 end
@@ -15070,8 +15078,8 @@ end
                 if os.clock()-reportAt>=2 then
                     reportAt=os.clock()
                     request.status("DF ROTASI | "..rotation.mode.." / "..phase.." Y"..row..
-                        " | Dirt ".._CHLHelpers.countItem(request.material)..(request.externalSupply and " | selesaikan panen / collect dahulu" or "/"..session.goal)..
-                        " | Seed ".._CHLHelpers.countItem(seedId))
+                        " | Dirt ".._NexoraHelpers.countItem(request.material)..(request.externalSupply and " | selesaikan panen / collect dahulu" or "/"..session.goal)..
+                        " | Seed ".._NexoraHelpers.countItem(seedId))
                 end
                 save(false)
                 rotation.workTick(run)
@@ -15145,8 +15153,8 @@ end
             local blockId=selectedBlock or (id and id-1)
             local result={world=tostring(rawget(world,"name") or ""),phase=phase,mode=rotation.mode,
                 running=active,plantable=0,ready=0,growing=0,unknown=0,loot=0,stash=0,
-                carriedSeeds=id and _CHLHelpers.countItem(id) or 0,
-                blocks=blockId and _CHLHelpers.countItem(blockId) or 0,
+                carriedSeeds=id and _NexoraHelpers.countItem(id) or 0,
+                blocks=blockId and _NexoraHelpers.countItem(blockId) or 0,
                 observedAt=os.clock(),nextMaturity=nil}
             if not id or not db[id] then return result end
             local previous=seedId;seedId=id
@@ -15154,7 +15162,7 @@ end
             local budget=(tonumber(env.NexoraHubSnapshotSliceMs) or 4)/1000
             for y=0,world.h-2 do
                 for x=0,world.w-1 do
-                    local fg=_CHLHelpers.tileAt("fg",x,y)
+                    local fg=_NexoraHelpers.tileAt("fg",x,y)
                     if fg==id then
                         local state,remaining=treeStatus(x,y)
                         if state=="ready" then result.ready+=1
@@ -15173,7 +15181,7 @@ end
             local ok,list=pcall(function() return type(fn)=="function" and fn() or nil end)
             if ok and type(list)=="table" then
                 for _,d in pairs(list) do
-        if _CHLHelpers.isHiddenCollectDrop(d) then continue end
+        if _NexoraHelpers.isHiddenCollectDrop(d) then continue end
                     if type(d)=="table" and (tonumber(d.n) or 0)>0 and not d.pending and not d.taking and not d.display
                         and (touchCooldown[d.uid] or 0)<=os.clock() then
                         if point and d.id==id and type(d.x)=="number" and type(d.y)=="number"
@@ -15182,14 +15190,14 @@ end
                         -- Multiworld scheduling must use the same stock-only
                         -- policy as rotation travel; gems alone are not work.
                         if (d.id==id or d.id==blockId)
-                            and not _CHLHelpers.roamLootExcluded(d)
-                            and not reservedAutoDropPile(d) and _CHLHelpers.countItem(d.id)<200 then result.loot+=1 end
+                            and not _NexoraHelpers.roamLootExcluded(d)
+                            and not reservedAutoDropPile(d) and _NexoraHelpers.countItem(d.id)<200 then result.loot+=1 end
                     end
                 end
             end
             result.groundStash=result.stash
-            if point and _CHLHelpers.rotationDisplaySeed.isBox(point) then
-                local stored,why=_CHLHelpers.rotationDisplaySeed.source(point,id)
+            if point and _NexoraHelpers.rotationDisplaySeed.isBox(point) then
+                local stored,why=_NexoraHelpers.rotationDisplaySeed.source(point,id)
                 result.displayStash=stored and stored.n or 0
                 result.stash=result.displayStash
                 result.stashReason=why
@@ -15244,17 +15252,17 @@ end
                 return false,"Posisi stok bukan untuk world sekarang"
             end
             local origin=refs.worldKey()
-            local initial=_CHLHelpers.countItem(id)
+            local initial=_NexoraHelpers.countItem(id)
             local ok,done,why=pcall(function()
                 local moved,reason=env.NexoraHubFarmRuntime.navigate(point.x,point.y,callerLive,false)
                 if not moved then return false,reason end
                 local deadline=os.clock()+15
                 while callerLive() and refs.worldKey()==origin and os.clock()<deadline do
-                    if _CHLHelpers.countItem(id)>=200 then return true end
+                    if _NexoraHelpers.countItem(id)>=200 then return true end
                     local list=world.dropList()
                     local target
                     for _,drop in pairs(type(list)=="table" and list or {}) do
-        if _CHLHelpers.isHiddenCollectDrop(drop) then continue end
+        if _NexoraHelpers.isHiddenCollectDrop(drop) then continue end
                         if type(drop)=="table" and drop.id==id and not drop.display
                             and not drop.pending and not drop.taking and (tonumber(drop.n) or 0)>0
                             and type(drop.x)=="number" and type(drop.y)=="number"
@@ -15263,7 +15271,7 @@ end
                             target=drop;break
                         end
                     end
-                    if not target then return _CHLHelpers.countItem(id)>initial,"Stok item di posisi tersimpan habis" end
+                    if not target then return _NexoraHelpers.countItem(id)>initial,"Stok item di posisi tersimpan habis" end
                     local x,y=math.floor(target.x),math.floor(target.y)
                     if not touchGround(x,y) and touchGround(x,y+1) then y+=1 end
                     local reached,err=env.NexoraHubFarmRuntime.navigate(x,y,callerLive,false)
@@ -15280,7 +15288,7 @@ end
                     if not picked then return false,tostring(err) end
                     task.wait(0.35)
                 end
-                return _CHLHelpers.countItem(id)>initial,"Pickup stok belum terkonfirmasi / dibatalkan"
+                return _NexoraHelpers.countItem(id)>initial,"Pickup stok belum terkonfirmasi / dibatalkan"
             end)
             touchUnhook()
             if not ok then return false,tostring(done) end
@@ -15307,30 +15315,30 @@ end
             local ok,done,why=pcall(function()
                 local total=piles()
                 if total<keep then return false,"Stok titik Drop Seed kurang dari cadangan" end
-                if total-keep+_CHLHelpers.countItem(id)<200 then return false,"Muatan belum 200 seed; menunggu tambahan" end
+                if total-keep+_NexoraHelpers.countItem(id)<200 then return false,"Muatan belum 200 seed; menunggu tambahan" end
                 local deadline=os.clock()+45
-                while live() and _CHLHelpers.countItem(id)<200 and os.clock()<deadline do
+                while live() and _NexoraHelpers.countItem(id)<200 and os.clock()<deadline do
                     local available,drop=piles()
                     if available<keep then return false,"Stok titik Drop Seed kurang dari cadangan" end
-                    if not drop or available==keep then return _CHLHelpers.countItem(id)==200,"Muatan belum 200 seed; cadangan dipertahankan" end
-                    local stand=_CHLHelpers.refillStand(drop)
+                    if not drop or available==keep then return _NexoraHelpers.countItem(id)==200,"Muatan belum 200 seed; cadangan dipertahankan" end
+                    local stand=_NexoraHelpers.refillStand(drop)
                     if not stand then return false,"Tidak ada pijakan aman di samping seed" end
                     local moved,reason=env.NexoraHubFarmRuntime.navigate(stand.x,stand.y,live,false)
                     if not moved then return false,reason end
                     -- Recount after travel: another player can take stock while we approach.
                     available=piles()
                     if available<keep then return false,"Stok titik Drop Seed kurang dari cadangan" end
-                    local before=_CHLHelpers.countItem(id)
+                    local before=_NexoraHelpers.countItem(id)
                     if available-keep+before<200 then return false,"Muatan belum 200 seed; stok berubah saat berjalan" end
                     local amount=math.max(0,math.min(200-before,available-keep,tonumber(drop.n) or 0))
-                    if amount<=0 then return _CHLHelpers.countItem(id)==200,"Cadangan seed dipertahankan" end
-                    local picked,reason=pcall(_CHLHelpers.pickRefillSeed,drop,before+amount,live,nil)
+                    if amount<=0 then return _NexoraHelpers.countItem(id)==200,"Cadangan seed dipertahankan" end
+                    local picked,reason=pcall(_NexoraHelpers.pickRefillSeed,drop,before+amount,live,nil)
                     touchUnhook()
                     if not picked then return false,tostring(reason) end
-                    if _CHLHelpers.countItem(id)<=before then return false,"Pickup seed belum terkonfirmasi" end
+                    if _NexoraHelpers.countItem(id)<=before then return false,"Pickup seed belum terkonfirmasi" end
                     task.wait(.35)
                 end
-                return _CHLHelpers.countItem(id)==200,"Seed berlebih diambil"
+                return _NexoraHelpers.countItem(id)==200,"Seed berlebih diambil"
             end)
             touchUnhook();seedId=previousSeed
             if not ok then return false,tostring(done) end
@@ -15338,7 +15346,7 @@ end
         end,
         collectStoredSeed=function(id,quantity,callerLive)
             if active or rotation.enabled then return false,"Farm masih berjalan" end
-            if _CHLHelpers.countItem(id)>0 then return true,"Tanam seed di tas dahulu" end
+            if _NexoraHelpers.countItem(id)>0 then return true,"Tanam seed di tas dahulu" end
             local previousSeed,previousBlockOnly,previousBlock,previousPhase=seedId,farmBlockOnly,farmBlockId,phase
             seedId=id;farmBlockOnly=false;farmBlockId=nil;phase="collect"
             local sourceWorld=refs.worldKey()
@@ -15347,11 +15355,11 @@ end
                 if target==0 then return false,"Tidak ada kebutuhan seed" end
                 local attempts=0
                 local deadline=os.clock()+90
-                while callerLive() and refs.worldKey()==sourceWorld and _CHLHelpers.countItem(id)<=0
+                while callerLive() and refs.worldKey()==sourceWorld and _NexoraHelpers.countItem(id)<=0
                     and attempts<4 and os.clock()<deadline do
                     local drop,reason=seedStashDrop()
-                    if not drop then return _CHLHelpers.countItem(id)>0,reason or "Stok seed kosong" end
-                    local stand=_CHLHelpers.refillStand(drop)
+                    if not drop then return _NexoraHelpers.countItem(id)>0,reason or "Stok seed kosong" end
+                    local stand=_NexoraHelpers.refillStand(drop)
                     if not stand then return false,"Tidak ada pijakan aman di samping seed" end
                     local reached,err=env.NexoraHubFarmRuntime.navigate(stand.x,stand.y,callerLive,false)
                     if not reached then return false,err end
@@ -15359,16 +15367,16 @@ end
                     local session={run=run,generation=gen}
                     session.live=function() return callerLive() and ownRun==run and refs.worldKey()==sourceWorld end
                     env.NexoraHubBuilderTravel=session
-                    local before=_CHLHelpers.countItem(id)
-                    local picked,err,pickWhy=pcall(_CHLHelpers.pickRefillSeed,drop,target,session.live,run)
+                    local before=_NexoraHelpers.countItem(id)
+                    local picked,err,pickWhy=pcall(_NexoraHelpers.pickRefillSeed,drop,target,session.live,run)
                     touchUnhook()
                     if env.NexoraHubBuilderTravel==session then env.NexoraHubBuilderTravel=nil end
                     if not picked then return false,tostring(err) end
                     if drop.displaySeed and err<=0 then return false,pickWhy end
-                    if _CHLHelpers.countItem(id)<=before then attempts+=1 else attempts=0 end
+                    if _NexoraHelpers.countItem(id)<=before then attempts+=1 else attempts=0 end
                     task.wait(0.2)
                 end
-                return _CHLHelpers.countItem(id)>0,_CHLHelpers.countItem(id)>0 and "seed diambil" or "Pickup seed belum terkonfirmasi"
+                return _NexoraHelpers.countItem(id)>0,_NexoraHelpers.countItem(id)>0 and "seed diambil" or "Pickup seed belum terkonfirmasi"
             end)
             touchUnhook()
             seedId,farmBlockOnly,farmBlockId,phase=previousSeed,previousBlockOnly,previousBlock,previousPhase
@@ -15717,7 +15725,7 @@ do
     }
 
     local function pTile()
-        local state = _CHLHelpers.getState()
+        local state = _NexoraHelpers.getState()
         if not state then return nil end
         return math.floor(state.x),math.floor(state.y-0.475),state
     end
@@ -15769,7 +15777,7 @@ do
         return hudCache
     end
     findHudScan=function()
-        _CHLHelpers.hitchMark("findHudScan")
+        _NexoraHelpers.hitchMark("findHudScan")
         local found
         local ok, gc = pcall(getgc,true)
         if not ok or type(gc) ~= "table" then return nil end
@@ -16248,7 +16256,7 @@ do
                     phys.vx=0;release();return true
                 end
                 local frameDt=math.max(1/120,segDt or 1/60)
-                local walk=tonumber(env.NexoraHubVelocityBuilderSpeed) or _CHLHelpers.airRobinsonSpeed(db[496])
+                local walk=tonumber(env.NexoraHubVelocityBuilderSpeed) or _NexoraHelpers.airRobinsonSpeed(db[496])
                 phys.vx=math.sign(want)*math.min(walk,math.abs(want)/frameDt)
                 input.velMoving=true
                 if os.clock()-(env.NexoraHubVelLogAt or 0)>3 then
@@ -16281,7 +16289,7 @@ do
         local phys=env.NexoraHubDirectPhysics
         if type(phys)~="table" then return nil end
         local oldG,oldS=phys.GRAV,phys.SHORT_JUMP_GRAV
-        local speed=tonumber(env.NexoraHubVelocityBuilderSpeed) or _CHLHelpers.airRobinsonSpeed(db[496])
+        local speed=tonumber(env.NexoraHubVelocityBuilderSpeed) or _NexoraHelpers.airRobinsonSpeed(db[496])
         local okAll=true
         local RS=game:GetService("RunService")
         for _,leg in ipairs(legs) do
@@ -16808,7 +16816,7 @@ do
     }
 
     local function inventoryCounts()
-        local active=_CHLHelpers.getGameInventory()
+        local active=_NexoraHelpers.getGameInventory()
         if not active or type(active.slots)~="table" then return nil end
         local counts={}
         for k,slot in pairs(active.slots) do
@@ -16846,7 +16854,7 @@ do
         for id in pairs(selectedDropIds) do
             local kind=category(id)
             local bySlots=counts[id] or 0
-            local byNative=_CHLHelpers.countItem(id)
+            local byNative=_NexoraHelpers.countItem(id)
             local n=tonumber(byNative) or 0
             if n<=0 then n=bySlots
             elseif bySlots>0 then n=math.min(n,bySlots) end
@@ -16871,7 +16879,7 @@ do
         if type(counts)~="table" then return nil end
         for id in pairs(selectedDropIds) do
             if category(id) and not (rotation.enabled and id==rotation.selectedBlock) then
-                local native=_CHLHelpers.countItem(id)
+                local native=_NexoraHelpers.countItem(id)
                 local n=tonumber(native) or 0
                 if n<=0 then n=counts[id] or 0
                 elseif (counts[id] or 0)>0 then
@@ -16884,7 +16892,7 @@ do
     end
     local function dropOne(hud,it)
         local fn=rawget(hud,"onDrop")
-        local before=_CHLHelpers.countItem(it.id)
+        local before=_NexoraHelpers.countItem(it.id)
         if before<=0 then return true end
         -- The threshold is a trigger, not a reserve quantity. When the
         -- selected item has 200 in inventory, send all 200 to native onDrop.
@@ -16900,11 +16908,11 @@ do
         -- Inventory updates may arrive well AFTER the native onDrop call.
         -- Wait for reconciliation instead of treating a delayed server ACK
         -- as a failed drop, which previously left Farm paused at 180/200.
-        local after=_CHLHelpers.countItem(it.id)
+        local after=_NexoraHelpers.countItem(it.id)
         local deadline=os.clock()+4
         while alive() and after>=before and os.clock()<deadline do
             task.wait(0.15)
-            after=_CHLHelpers.countItem(it.id)
+            after=_NexoraHelpers.countItem(it.id)
         end
         if not alive() then
             return false,"Drop was interrupted by Auto Drop OFF"
@@ -16990,7 +16998,7 @@ do
         if not ok or type(list)~="table" then return nil end
         local bx,by,bn
         for _,d in pairs(list) do
-        if _CHLHelpers.isHiddenCollectDrop(d) then continue end
+        if _NexoraHelpers.isHiddenCollectDrop(d) then continue end
             if type(d)=="table" and d.id==itemId and type(d.x)=="number"
                 and type(d.y)=="number" and (tonumber(d.n) or 0)>0
                 and math.abs(math.floor(d.x)-point.dropX)<=2
@@ -17041,7 +17049,7 @@ end
 
     end)()
     local function dropAtPoint(hud,it,point,beforeDrop)
-        local displayBox=_CHLHelpers.rotationDisplaySeed.isBox(point)
+        local displayBox=_NexoraHelpers.rotationDisplaySeed.isBox(point)
         local problem=not displayBox and env.NexoraHubDropRuntime.targetProblem(point)
         if problem then return false,problem,"target" end
         statusUpdate("Menuju Drop "..it.kind.." ITEM ("..point.dropX..","..point.dropY..") | pickup dijeda")
@@ -17058,8 +17066,8 @@ end
         end
         local done,err,code
         if displayBox then
-            done,err=_CHLHelpers.rotationDisplaySeed.transfer('put',point,it.id,
-                math.min(_CHLHelpers.countItem(it.id),it.amount or 200),alive)
+            done,err=_NexoraHelpers.rotationDisplaySeed.transfer('put',point,it.id,
+                math.min(_NexoraHelpers.countItem(it.id),it.amount or 200),alive)
         else done,err,code=dropOne(hud,it) end
         if not done then return false,err,code end
         if it.kind=="block" then env.NexoraHubDropRuntime.lastBlockPoint=point end
@@ -17077,7 +17085,7 @@ end
         if it.kind~="block" or external then return dropAtPoint(hud,it,point,beforeDrop) end
         local tripWorld=refs.worldKey()
         return blockFallback(points,tripWorld,it.id,it.amount,{
-            count=_CHLHelpers.countItem,
+            count=_NexoraHelpers.countItem,
             live=function()return alive() and refs.worldKey()==tripWorld end,
             status=statusUpdate,
             attempt=function(p,n)
@@ -17131,7 +17139,7 @@ end
         end
         local enough=false
         for _,it in ipairs(items) do
-            if _CHLHelpers.countItem(it.id)>=threshold then enough=true;break end
+            if _NexoraHelpers.countItem(it.id)>=threshold then enough=true;break end
         end
         if not enough and not returningHome then
             print("[DROP] WAIT, no item meets threshold")
@@ -17150,7 +17158,7 @@ end
             if not alive() then return false,"Dibatalkan" end
             local point=points[it.kind]
             if not point or point.world~=refs.worldKey() then return false,"Posisi drop tidak valid" end
-            if returningHome or _CHLHelpers.countItem(it.id)<threshold then
+            if returningHome or _NexoraHelpers.countItem(it.id)<threshold then
                 print("[DROP] Skip travel: below threshold / return-only",it.id)
                 continue
             end
@@ -17194,13 +17202,13 @@ end
             or type(point.dropX)~="number" or type(point.dropY)~="number" then
             return false,"Simpan Posisi Drop Seed terlebih dahulu"
         end
-        local displayBox=_CHLHelpers.rotationDisplaySeed.isBox(point)
+        local displayBox=_NexoraHelpers.rotationDisplaySeed.isBox(point)
         local problem=env.NexoraHubDropRuntime.targetProblem(point)
         if problem and not displayBox then return false,problem end
         local actualX,actualY,actual=pTile()
         if not actual or not actual.grounded then return false,"not grounded" end
         local limit=keepN or 199
-        if not rotationSeedReturn and _CHLHelpers.countItem(itemId)<=limit then return true end
+        if not rotationSeedReturn and _NexoraHelpers.countItem(itemId)<=limit then return true end
         local back=rotationSeedReturn
         if not back then
             if not home or not home.x or not home.y then
@@ -17224,12 +17232,12 @@ end
                 local faced,err=faceDropTarget(stand)
                 if not faced then return false,err end
                 release()
-                local extra=_CHLHelpers.countItem(itemId)-(keepN or 0)
-                if _CHLHelpers.countItem(itemId)>limit and extra>0 then
+                local extra=_NexoraHelpers.countItem(itemId)-(keepN or 0)
+                if _NexoraHelpers.countItem(itemId)>limit and extra>0 then
                     -- Use native drop implementation with inventory ACK.
                     local dropped,dropWhy
                     if displayBox then
-                        dropped,dropWhy=_CHLHelpers.rotationDisplaySeed.transfer('put',point,itemId,extra,alive)
+                        dropped,dropWhy=_NexoraHelpers.rotationDisplaySeed.transfer('put',point,itemId,extra,alive)
                     else
                         dropped,dropWhy=dropOne(hud,{kind="seed",id=itemId,amount=extra})
                     end
@@ -17256,11 +17264,11 @@ end
                 end
                 rotationSeedReturn=back
                 print("[ROTATION SEED DROP] confirmed | returning Farm",
-                    back.x,back.y,"| stock",_CHLHelpers.countItem(itemId))
+                    back.x,back.y,"| stock",_NexoraHelpers.countItem(itemId))
             end
             -- A late update can leave inventory full: never falsely
             -- announce that the trip succeeded in this case.
-            if _CHLHelpers.countItem(itemId)>limit then
+            if _NexoraHelpers.countItem(itemId)>limit then
                 rotationSeedReturn=nil
                 return false,"Seed still above "..limit.."; awaiting inventory confirmation"
             end
@@ -17312,12 +17320,12 @@ end
             local bound,why=bindInput();if not bound then return false,why end
             if not returning then
                 local hud=findHud();if not hud then return false,"HUD.onDrop unavailable"end
-                local amount=math.min(_CHLHelpers.countItem(itemId),requestedAmount or math.huge)
+                local amount=math.min(_NexoraHelpers.countItem(itemId),requestedAmount or math.huge)
                 if amount>0 then
-                    local before=_CHLHelpers.countItem(itemId)
+                    local before=_NexoraHelpers.countItem(itemId)
                     local dropped,dropWhy=dropWithBackup(hud,{kind=kind,id=itemId,amount=amount},point,beforeDrop,externalPoint~=nil)
                     if not dropped then
-                        if _CHLHelpers.countItem(itemId)<before then rememberReturn()end
+                        if _NexoraHelpers.countItem(itemId)<before then rememberReturn()end
                         return false,dropWhy
                     end
                 end
@@ -17451,7 +17459,7 @@ end
             statusUpdate("Batas Auto Drop: "..threshold.."/200 per item")
         end
     })
-    control=_CHLHelpers.activities.toggle("drop",group,{Title="Auto Drop",Desc="Pause Farm + PNB, drop item terpilih, kembali ke posisi Farm terakhir & resume",Value=enabled,
+    control=_NexoraHelpers.activities.toggle("drop",group,{Title="Auto Drop",Desc="Pause Farm + PNB, drop item terpilih, kembali ke posisi Farm terakhir & resume",Value=enabled,
         Callback=function(on)
             if on and refs.eventBusy() then
                 statusUpdate("Matikan Event dahulu")
@@ -17487,7 +17495,7 @@ end
     status=group:Paragraph({Title="Status Auto Drop",
         Desc=enabled and "ON (restored) | Memantau seed/block terpilih"
             or "OFF | Atur Drop Seed/Block, pilih item; Farm menyimpan posisi pulang"})
-    _CHLHelpers.statusAfter(status,control)
+    _NexoraHelpers.statusAfter(status,control)
     -- Build navigation only when a destination is used.
     task.spawn(function()
         local lastX,lastY=nil,nil
@@ -17656,7 +17664,7 @@ do
         local styleNames={}
         for label,key in pairs(styleKeys) do styleNames[key]=label end
         local http=game:GetService("HttpService")
-        local prefFile="ChliseHub-Visual-"..tostring(player.UserId)..".json"
+        local prefFile="NexoraHub-Visual-"..tostring(player.UserId)..".json"
         local function normalizePrefs(input)
             input=type(input)=="table" and input or {}
             local name=type(input.name)=="string" and input.name or ""
@@ -18146,7 +18154,7 @@ do
                 refreshStatus()
             end
         })
-        _CHLHelpers.statusAfter(status,spoofToggle)
+        _NexoraHelpers.statusAfter(status,spoofToggle)
         persist()
         refreshStatus()
         task.spawn(function()
@@ -18363,7 +18371,7 @@ do
                     if okD and type(drops)=="table" then
                         local processed=0
                         for _,drop in pairs(drops) do
-        if _CHLHelpers.isHiddenCollectDrop(drop) then continue end
+        if _NexoraHelpers.isHiddenCollectDrop(drop) then continue end
                             if type(drop)=="table" and (tonumber(drop.n) or 0)>0 then
                                 local r=item(drop.id)
                                 if r then
@@ -18540,7 +18548,7 @@ return function(a,c,p)
 end
 
 end)()
- _CHLHelpers.withPickupPaused=(function()
+ _NexoraHelpers.withPickupPaused=(function()
 return function(c,world,callback)
  if type(c)~='table'or c.world~=world or type(c.touchesDrop)~='function'or type(world.takeDrop)~='function'then
   return false,'Sambungan pickup native belum siap; perjalanan drop ditunda'
@@ -18567,8 +18575,8 @@ return function(c,world,callback)
 end
 
  end)()
- _CHLHelpers.makeDisplayDelivery=function(d)
-  d.pickupGuard=_CHLHelpers.withPickupPaused
+ _NexoraHelpers.makeDisplayDelivery=function(d)
+  d.pickupGuard=_NexoraHelpers.withPickupPaused
   return (function()
 return function(d)
  local a,r,world=d.a,d.r,d.world
@@ -18691,7 +18699,7 @@ return function(d,runShop)
  env.NexoraHubShopStop=true
  local http=game:GetService('HttpService')
  local owner=env.NexoraHubBootGuard
- local path='ChliseHub/shop_'..d.player.UserId..'.json'
+ local path='NexoraHub/shop_'..d.player.UserId..'.json'
  local stored={}
  pcall(function() if isfile(path) then stored=http:JSONDecode(readfile(path)) end end)
  if type(stored)~='table' then stored={} end
@@ -18878,7 +18886,7 @@ end)()
   r.plan=stored.progress.plan;r.cursor=stored.progress.cursor
  end
  local function persist()
-  if not isfolder('ChliseHub') then makefolder('ChliseHub') end
+  if not isfolder('NexoraHub') then makefolder('NexoraHub') end
   writefile(path,http:JSONEncode({schema=1,settings=saved,transfer=r.transfer,uncertain=r.uncertain,buyToken=r.buyToken,displayDelivery=r.displayDelivery,bought=r.bought,completed=r.completed,
    progress=r.plan and r.cursor and {plan=r.plan,cursor=r.cursor} or nil}))
  end
@@ -19286,7 +19294,7 @@ end
 
   end)()({a=a,r=r,world=refs.world,H={release=function()
    local farm=env.NexoraHubFarmRuntime;if farm and farm.releaseTouch then farm.releaseTouch()end
-  end},floorDelivery=floorDelivery,pickupGuard=_CHLHelpers.withPickupPaused,save=persist,now=os.clock,wait=task.wait},_CHLHelpers.makeDisplayDelivery)
+  end},floorDelivery=floorDelivery,pickupGuard=_NexoraHelpers.withPickupPaused,save=persist,now=os.clock,wait=task.wait},_NexoraHelpers.makeDisplayDelivery)
   a.deliver=function(...)
    local ok,n=delivery(...)
    if ok then r.dropReadyAt=os.clock()+1.5 end
@@ -19528,8 +19536,8 @@ end
 end
 
 end)()
- _CHLHelpers.mountShop=function()
-  return mountShop({env=env,H=_CHLHelpers,Window=Window,config=config,refs=refs,tab=tab,player=player},runShop)
+ _NexoraHelpers.mountShop=function()
+  return mountShop({env=env,H=_NexoraHelpers,Window=Window,config=config,refs=refs,tab=tab,player=player},runShop)
  end
 end
 
@@ -19561,7 +19569,7 @@ do
         if builderStatus then pcall(function() builderStatus:SetDesc(tostring(v)) end) end
     end
     local function stop(reason)
-        _CHLHelpers.activities.finish("worldAction",reason)
+        _NexoraHelpers.activities.finish("worldAction",reason)
         revision+=1
         active=false
         worldControl.sync()
@@ -19601,7 +19609,7 @@ do
     -- large collection of new top-level local registers or nested globals.
     local builder={active=false,rev=0,width=30,rows=4,gap=3,
         placed=0,existing=0,deferred=0,blocked=0,dug=0,progressAt=0}
-    _CHLHelpers.dirtTiming=(function()
+    _NexoraHelpers.dirtTiming=(function()
 return function(d)
  local ranges={confirmMs={100,800,50,450},breakMs={140,600,20,180}}
  local function number(key,value)
@@ -19615,7 +19623,7 @@ return function(d)
  local r={values={confirmMs=number('confirmMs',saved.confirmMs)or number('confirmMs',d.env.NexoraHubDirtConfirmMs)or 450,
   breakMs=number('breakMs',saved.breakMs)or number('breakMs',d.env.NexoraHubDirtBreakMs)or 180}}
  local function save()
-  if not d.files.isfolder('ChliseHub')then d.files.makefolder('ChliseHub')end
+  if not d.files.isfolder('NexoraHub')then d.files.makefolder('NexoraHub')end
   d.files.writefile(d.path,d.http:JSONEncode({schema=1,confirmMs=r.values.confirmMs,breakMs=r.values.breakMs}))
  end
  local function mirror()
@@ -19631,10 +19639,10 @@ return function(d)
  return r
 end
 
-    end)()({env=env,path='ChliseHub/dirt_settings_'..player.UserId..'.json',http=game:GetService('HttpService'),
+    end)()({env=env,path='NexoraHub/dirt_settings_'..player.UserId..'.json',http=game:GetService('HttpService'),
         files={isfile=isfile,readfile=readfile,isfolder=isfolder,makefolder=makefolder,writefile=writefile}})
-    if _CHLHelpers.dirtTiming.error then warn('[DIRT FARM SETTINGS]',_CHLHelpers.dirtTiming.error)end
-    builder.breakConfirmMs=_CHLHelpers.dirtTiming.values.confirmMs
+    if _NexoraHelpers.dirtTiming.error then warn('[DIRT FARM SETTINGS]',_NexoraHelpers.dirtTiming.error)end
+    builder.breakConfirmMs=_NexoraHelpers.dirtTiming.values.confirmMs
     local builderSection=tab:Section({Title="Auto Dirt Farm Builder",Box=true,Opened=true})
     local materialDrop
     materialDrop=builderSection:Dropdown({Title="Farm Material: Dirt / All Platforms",
@@ -19648,7 +19656,7 @@ end
             if meta and (meta.platform==true
                 or tostring(meta.name or ""):lower()=="dirt") then
                 chosen=id
-                print("[DIRT FARM MATERIAL]", "Material "..tostring(meta.name).." | stock ".._CHLHelpers.countItem(id))
+                print("[DIRT FARM MATERIAL]", "Material "..tostring(meta.name).." | stock ".._NexoraHelpers.countItem(id))
             end
         end})
     builderSection:Button({Title="Refresh Material List",Callback=function()
@@ -19679,12 +19687,12 @@ end
             if builder.breakConfirmMs==math.clamp(math.floor(v/50+0.5)*50,100,800) then return end
             builder.breakConfirmMs=math.clamp(math.floor(v/50+0.5)*50,100,800)
             env.NexoraHubDirtConfirmMs=builder.breakConfirmMs
-            local saved,why=_CHLHelpers.dirtTiming.set('confirmMs',builder.breakConfirmMs)
+            local saved,why=_NexoraHelpers.dirtTiming.set('confirmMs',builder.breakConfirmMs)
             if not saved then warn('[DIRT FARM SETTINGS]',why)end
             print("[DIRT FARM SETTING] konfirmasi",builder.breakConfirmMs,"ms")
         end
     })
-    builder.breakIntervalMs=_CHLHelpers.dirtTiming.values.breakMs
+    builder.breakIntervalMs=_NexoraHelpers.dirtTiming.values.breakMs
     builderSection:Slider({
         Title="Interval Pukul Dirt (ms)",
         Desc="Jeda antar pukulan. Nilai kecil lebih cepat. Berlaku langsung saat Dirt Farm berjalan.",
@@ -19695,7 +19703,7 @@ end
             if not v or v~=v then return end
             builder.breakIntervalMs=math.clamp(math.floor(v/20+0.5)*20,140,600)
             env.NexoraHubDirtBreakMs=builder.breakIntervalMs
-            local saved,why=_CHLHelpers.dirtTiming.set('breakMs',builder.breakIntervalMs)
+            local saved,why=_NexoraHelpers.dirtTiming.set('breakMs',builder.breakIntervalMs)
             if not saved then warn('[DIRT FARM SETTINGS]',why)end
             print("[DIRT FARM SETTING] interval pukul",builder.breakIntervalMs,"ms")
         end
@@ -19715,7 +19723,7 @@ end
     builderSection:Paragraph({Title="Cara pakai",
         Desc="Pilih bahan di 'Farm Material' (Dirt), berdiri di baris paling atas area, lalu nyalakan Auto Dirt Farm. Selebar world: baris celah digali bersih (block + background), lantai diisi Dirt, selang-seling turun sampai bedrock. Lubang tangga bergantian di ujung lantai."})
     local function bottomPoint()
-        local s=_CHLHelpers.getState()
+        local s=_NexoraHelpers.getState()
         if not s or not s.grounded then return nil end
         local floorY=math.floor(s.y+0.01)
         if floorY<1 or floorY>=world.h-1 then return nil end
@@ -19723,7 +19731,7 @@ end
             x=math.floor(s.x),y=floorY}
     end
     local function stopBuilder(reason)
-        _CHLHelpers.activities.finish("dirt",reason)
+        _NexoraHelpers.activities.finish("dirt",reason)
         if builder.active and builder.progressSave then pcall(builder.progressSave,true) end
         builder.rev+=1
         builder.active=false
@@ -19750,11 +19758,11 @@ end
     }
     local function builderWalkable(x,y)
         if x<0 or x>=world.w or y<1 or y>=world.h-1 then return false end
-        local id=_CHLHelpers.tileAt("fg",x,y)
+        local id=_NexoraHelpers.tileAt("fg",x,y)
         local item=id and db[id]
         if type(item)=="table" and item.solid==true
             and item.platform~=true and item.kind~="seed" then return false end
-        local below=db[_CHLHelpers.tileAt("fg",x,y+1) or 0]
+        local below=db[_NexoraHelpers.tileAt("fg",x,y+1) or 0]
         return type(below)=="table"
             and (below.solid==true or below.platform==true)
             and not below.deadly and not below.hurts and not below.laser
@@ -19765,7 +19773,7 @@ end
             tell("Builder WAIT | matikan Auto Farm / Rotation / Drop / World Action dahulu")
             return
         end
-        if not chosen or _CHLHelpers.countItem(chosen)<=0 then
+        if not chosen or _NexoraHelpers.countItem(chosen)<=0 then
             tell("Builder memerlukan material Dirt / Platform di inventory")
             return
         end
@@ -19774,7 +19782,7 @@ end
             tell("Shared Safe Walk belum tersedia")
             return
         end
-        local state=_CHLHelpers.getState()
+        local state=_NexoraHelpers.getState()
         if not state or not state.grounded then
             tell("Berdiri dulu sebelum Start Builder")
             return
@@ -19786,7 +19794,7 @@ end
         local originalWorld=world
         local itemId=chosen
         local isDirt=tostring(db[itemId] and db[itemId].name or ""):lower()=="dirt"
-        local breakNative=isDirt and _CHLHelpers.detectNativePunch() or nil
+        local breakNative=isDirt and _NexoraHelpers.detectNativePunch() or nil
         local remembered=builder.bottom
         local point=remembered and remembered.world==
             tostring(rawget(world,"name") or "") and remembered or bottomPoint()
@@ -19815,10 +19823,10 @@ end
                     -- access at every completed row.
                     local stair=(rowIndex%2==0) and lastX or startX
                     if x~=stair then
-                        local id=_CHLHelpers.tileAt("fg",x,y)
+                        local id=_NexoraHelpers.tileAt("fg",x,y)
                         if id==itemId then
                             builder.existing+=1
-                        elseif (id==0 and _CHLHelpers.canBuild(x,y))
+                        elseif (id==0 and _NexoraHelpers.canBuild(x,y))
                             or (isDirt and breakNative and type(db[id])=="table"
                                 and ({dirt=true,rock=true,lava=true})[
                                     tostring(db[id].name or ""):lower()]
@@ -19873,11 +19881,11 @@ end
                         env.NexoraHubFarmRuntime.running()) then
                         stopBuilder("other automation started");break
                     end
-                    if _CHLHelpers.tileAt("fg",tile.x,tile.y)==itemId then
+                    if _NexoraHelpers.tileAt("fg",tile.x,tile.y)==itemId then
                         builder.existing+=1
                         continue
                     end
-                    local current=_CHLHelpers.tileAt("fg",tile.x,tile.y)
+                    local current=_NexoraHelpers.tileAt("fg",tile.x,tile.y)
                     local meta=db[current]
                     local carve=isDirt and breakNative and type(meta)=="table"
                         and ({dirt=true,rock=true,lava=true})[
@@ -19888,15 +19896,15 @@ end
                     if current~=0 and not carve then
                         builder.blocked+=1;continue
                     end
-                    if current==0 and not _CHLHelpers.canBuild(tile.x,tile.y) then
+                    if current==0 and not _NexoraHelpers.canBuild(tile.x,tile.y) then
                         builder.blocked+=1;continue
                     end
-                    if _CHLHelpers.countItem(itemId)<=0 then
+                    if _NexoraHelpers.countItem(itemId)<=0 then
                         stopBuilder("material exhausted");break
                     end
-                    local body=_CHLHelpers.getState()
+                    local body=_NexoraHelpers.getState()
                     if not body then builder.deferred+=1;continue end
-                    if not _CHLHelpers.inRange(body,tile.x,tile.y) then
+                    if not _NexoraHelpers.inRange(body,tile.x,tile.y) then
                         -- Prefer standing on the same row as target or one
                         -- row lower. A real support must exist at that tile.
                         local targetStand=nil
@@ -19910,7 +19918,7 @@ end
                                 local cx,cy=(tile.x+0.5)-(sx+0.5),(tile.y+0.5)-(sy+0.5)
                                 if cx*cx+cy*cy<=(MAX_RANGE-0.1)^2
                                     and builderWalkable(sx,sy)
-                                    and _CHLHelpers.canBuild(sx,sy) then
+                                    and _NexoraHelpers.canBuild(sx,sy) then
                                     local delta=(sx+0.5-body.x)^2
                                         +(sy+0.5-(body.y-0.475))^2
                                     if not targetStand or delta<targetStand.d then
@@ -19943,30 +19951,30 @@ end
                             end
                             continue
                         end
-                        body=_CHLHelpers.getState()
+                        body=_NexoraHelpers.getState()
                     end
                     -- Carve only verified, ordinary terrain, never a lock or
                     -- a supporting tile directly under the standing player.
-                    if body and carve and _CHLHelpers.inRange(body,tile.x,tile.y)
+                    if body and carve and _NexoraHelpers.inRange(body,tile.x,tile.y)
                         and not (math.floor(body.x)==tile.x
                             and math.floor(body.y+0.01)==tile.y) then
                         local hits=0
                         while builder.active and builder.rev==rev and hits<24
                             and not guardPaused and not dropPause
-                            and _CHLHelpers.tileAt("fg",tile.x,tile.y)==current do
+                            and _NexoraHelpers.tileAt("fg",tile.x,tile.y)==current do
                             local okHit=pcall(breakNative,tile.x,tile.y,true,nil)
                             if not okHit then break end
                             hits+=1
                             task.wait(0.20)
                         end
-                        if _CHLHelpers.tileAt("fg",tile.x,tile.y)==0 then
+                        if _NexoraHelpers.tileAt("fg",tile.x,tile.y)==0 then
                             builder.dug+=1
                         end
-                        body=_CHLHelpers.getState()
+                        body=_NexoraHelpers.getState()
                     end
-                    if body and _CHLHelpers.inRange(body,tile.x,tile.y)
-                        and _CHLHelpers.tileAt("fg",tile.x,tile.y)==0
-                        and _CHLHelpers.canBuild(tile.x,tile.y) then
+                    if body and _NexoraHelpers.inRange(body,tile.x,tile.y)
+                        and _NexoraHelpers.tileAt("fg",tile.x,tile.y)==0
+                        and _NexoraHelpers.canBuild(tile.x,tile.y) then
                         local didPlace=false
                         for attempt=1,2 do
                             if not builder.active or builder.rev~=rev then break end
@@ -19974,7 +19982,7 @@ end
                                 tile.x,tile.y,itemId,false,false)
                             if placedOk and result~=false then
                                 task.wait(0.20)
-                                if _CHLHelpers.tileAt("fg",tile.x,tile.y)==itemId then
+                                if _NexoraHelpers.tileAt("fg",tile.x,tile.y)==itemId then
                                     didPlace=true
                                     builder.placed+=1
                                     break
@@ -20034,11 +20042,11 @@ end
         if not nav or type(nav.walk)~="function" then
             tell("Navigator belum tersedia");return
         end
-        local punchFn=_CHLHelpers.detectNativePunch()
+        local punchFn=_NexoraHelpers.detectNativePunch()
         if type(punchFn)~="function" then
             tell("Native punch belum ditemukan");return
         end
-        local s0=_CHLHelpers.getState()
+        local s0=_NexoraHelpers.getState()
         if not s0 or s0.dead or not s0.grounded then
             tell("Berdiri di lantai dulu");return
         end
@@ -20082,16 +20090,16 @@ end
                         and not m.deadly and not m.hurts and not m.laser
                 end
                 local function here()
-                    local b=_CHLHelpers.getState()
+                    local b=_NexoraHelpers.getState()
                     if not b or b.dead then return nil end
                     return math.floor(b.x),math.floor(b.y-0.475),b
                 end
                 local function reach(x,y)
-                    local b=_CHLHelpers.getState()
-                    return b~=nil and _CHLHelpers.inRange(b,x,y)
+                    local b=_NexoraHelpers.getState()
+                    return b~=nil and _NexoraHelpers.inRange(b,x,y)
                 end
                 local function hit(x,y,layer)
-                    local before=_CHLHelpers.tileAt(layer,x,y)
+                    local before=_NexoraHelpers.tileAt(layer,x,y)
                     if not before or before==0 then return true end
                     if not diggable(before) then return false end
                     local n,changedAt=0,nil
@@ -20099,7 +20107,7 @@ end
                     while live() and os.clock()<deadline do
                         waitPause()
                         if not live() then return false end
-                        local current=_CHLHelpers.tileAt(layer,x,y)
+                        local current=_NexoraHelpers.tileAt(layer,x,y)
                         if current~=nil and current~=before then
                             changedAt=changedAt or os.clock()
                             -- A local prediction can briefly disappear then roll back.
@@ -20112,9 +20120,9 @@ end
                         else
                             changedAt=nil
                             if n>=30 or not reach(x,y) or not diggable(current) then return false end
-                            local foreground=_CHLHelpers.tileAt("fg",x,y)
+                            local foreground=_NexoraHelpers.tileAt("fg",x,y)
                             if layer=="bg" and foreground~=0 then return false end
-                            local okHit=_CHLHelpers.punchVisual(punchFn,x,y)
+                            local okHit=_NexoraHelpers.punchVisual(punchFn,x,y)
                             if not okHit then return false end
                             n+=1
                             task.wait(builder.breakIntervalMs/1000)
@@ -20125,7 +20133,7 @@ end
                 -- Walk-through objects (Main Door, signs, ...) that cannot
                 -- be punched are kept: they don't block the gap row.
                 local function passable(id,x,y)
-                    if x~=nil and y~=nil then return _CHLHelpers.farmPassable(x,y) end
+                    if x~=nil and y~=nil then return _NexoraHelpers.farmPassable(x,y) end
                     if not id or id==0 then return true end
                     local m=meta(id)
                     return m~=nil and m.solid~=true
@@ -20134,7 +20142,7 @@ end
                 builder.keptTiles={}
                 local function clearGap(x,y)
                     if x<0 or x>=W then return false end
-                    local id=_CHLHelpers.tileAt("fg",x,y)
+                    local id=_NexoraHelpers.tileAt("fg",x,y)
                     if id and id~=0 then
                         if not diggable(id) then
                             if passable(id,x,y) then
@@ -20151,13 +20159,13 @@ end
                         end
                         if not hit(x,y,"fg") then return false end
                     end
-                    local bg=_CHLHelpers.tileAt("bg",x,y)
+                    local bg=_NexoraHelpers.tileAt("bg",x,y)
                     if bg and bg~=0 and diggable(bg) and not hit(x,y,"bg") then return false end
-                    return passable(_CHLHelpers.tileAt("fg",x,y),x,y)
+                    return passable(_NexoraHelpers.tileAt("fg",x,y),x,y)
                 end
 
                 local function clearUpper(x,y)
-                    local id=_CHLHelpers.tileAt("fg",x,y)
+                    local id=_NexoraHelpers.tileAt("fg",x,y)
                     if id and id~=0 and not diggable(id) then
                         local key="upper:"..x..","..y
                         if not builder.keptTiles[key] then
@@ -20172,15 +20180,15 @@ end
                 builder.ensureMaterial=function(floorY,force)
                     local supply=itemId==2 and env.NexoraHubDirtSupply
                     local homeCycle=supply and supply.needsCycle()
-                    if supply and not homeCycle and _CHLHelpers.countItem(2)>0 and _CHLHelpers.countItem(3)<=0 then
+                    if supply and not homeCycle and _NexoraHelpers.countItem(2)>0 and _NexoraHelpers.countItem(3)<=0 then
                         if builder.progress then
                             builder.progress.production=nil
                             if builder.progressSave then builder.progressSave(true)end
                         end
                         return true
                     end
-                    if not force and not homeCycle and _CHLHelpers.countItem(itemId)>0 and not (builder.progress and builder.progress.production) then return true end
-                    if force and not homeCycle and _CHLHelpers.countItem(itemId)>=200 then
+                    if not force and not homeCycle and _NexoraHelpers.countItem(itemId)>0 and not (builder.progress and builder.progress.production) then return true end
+                    if force and not homeCycle and _NexoraHelpers.countItem(itemId)>=200 then
                         return false,"Place gagal tetapi inventory terbaca penuh; perlu verifikasi stok material"
                     end
                     local farm=env.NexoraHubFarmRuntime
@@ -20206,13 +20214,13 @@ end
                             for _,fy in ipairs(builder.dirtRows) do
                                 for cx=0,W-1 do
                                     if not (builder.dirtHole and builder.dirtHole(cx,fy))
-                                        and not solidFloor(_CHLHelpers.tileAt("fg",cx,fy)) then needed+=1 end
+                                        and not solidFloor(_NexoraHelpers.tileAt("fg",cx,fy)) then needed+=1 end
                                 end
                             end
                         end
                         record={home={x=x,y=y},floorY=floorY,row=builder.progress and builder.progress.materialRow,
                             cycle=builder.progress and builder.progress.materialCycle,
-                            target=math.clamp(needed+(force and _CHLHelpers.countItem(itemId) or 0),1,200)}
+                            target=math.clamp(needed+(force and _NexoraHelpers.countItem(itemId) or 0),1,200)}
                         if not builder.progress then
                             builder.progress={version=2,world=tostring(startWorld),w=W,h=world.h,
                                 material=itemId,top=builder.dirtTop,stairPhase=builder.dirtPhase,buildStyle="ceiling-1",
@@ -20230,7 +20238,7 @@ end
                         end
                     end
                     saveProduction()
-                    if supply and _CHLHelpers.countItem(2)<=0 and not supply.localInputs()then
+                    if supply and _NexoraHelpers.countItem(2)<=0 and not supply.localInputs()then
                         local x,y=here()
                         if not x then return false,"Posisi Dirt Farm belum siap"end
                         return supply.begin({world=tostring(world.name or ""):upper(),x=x,y=y})
@@ -20270,49 +20278,49 @@ end
                     end
                     saveProduction()
                     tell("Dirt Farm LANJUT PASANG | Y"..record.floorY..
-                        " | stock ".._CHLHelpers.countItem(itemId))
-                    return _CHLHelpers.countItem(itemId)>0,"Produksi belum menambah block"
+                        " | stock ".._NexoraHelpers.countItem(itemId))
+                    return _NexoraHelpers.countItem(itemId)>0,"Produksi belum menambah block"
                 end
                 local function makeFloor(x,y,allowProduction)
                     if x<0 or x>=W then return false end
                     if builder.dirtHole and builder.dirtHole(x,y) then
                         return false,"lubang tangga dipertahankan"
                     end
-                    local id=_CHLHelpers.tileAt("fg",x,y)
+                    local id=_NexoraHelpers.tileAt("fg",x,y)
                     if id==nil then return false end
                     if id~=0 and solidFloor(id) then return true end
                     if id~=0 then
                         if not diggable(id) then builder.blocked+=1;return false end
                         hit(x,y,"fg")
-                        if (_CHLHelpers.tileAt("fg",x,y) or 0)~=0 then return false end
+                        if (_NexoraHelpers.tileAt("fg",x,y) or 0)~=0 then return false end
                     end
-                    if not _CHLHelpers.canBuild(x,y) then builder.blocked+=1;return false end
-                    if _CHLHelpers.countItem(itemId)<=0 then
+                    if not _NexoraHelpers.canBuild(x,y) then builder.blocked+=1;return false end
+                    if _NexoraHelpers.countItem(itemId)<=0 then
                         if allowProduction==false then return false,"empty" end
                         local stocked,why=builder.ensureMaterial(y)
                         if not stocked then return false,why end
                         if not live() then return false,"stopped" end
-                        id=_CHLHelpers.tileAt("fg",x,y)
+                        id=_NexoraHelpers.tileAt("fg",x,y)
                         if id~=0 then return solidFloor(id),"Tile target berubah saat produksi" end
-                        if not _CHLHelpers.canBuild(x,y) then return false,"Tile tidak dapat dipasang setelah produksi" end
+                        if not _NexoraHelpers.canBuild(x,y) then return false,"Tile tidak dapat dipasang setelah produksi" end
                     end
                     for supplyAttempt=1,(allowProduction==false and 1 or 2) do
                             for attempt=1,(allowProduction==false and 1 or 3) do
                             if not live() then return false end
-                            local before=_CHLHelpers.countItem(itemId)
+                            local before=_NexoraHelpers.countItem(itemId)
                             pcall(refs.place,"fg",x,y,itemId,false,false)
                             task.wait(0.22)
-                            if _CHLHelpers.tileAt("fg",x,y)==itemId then
+                            if _NexoraHelpers.tileAt("fg",x,y)==itemId then
                                 -- Native place may update FG without consuming the bag.
                                 -- Debit once for this confirmed placement only.
-                                if _CHLHelpers.countItem(itemId)==before then
-                                    local bag=_CHLHelpers.getGameInventory()
+                                if _NexoraHelpers.countItem(itemId)==before then
+                                    local bag=_NexoraHelpers.getGameInventory()
                                     if not bag or type(bag.remove)~="function" then
                                         return false,"Inventory material tidak dapat disinkronkan"
                                     end
                                     local removed=pcall(function() bag:remove(itemId,1) end)
                                     if not removed then return false,"Pengurangan material gagal" end
-                                    _CHLHelpers.refreshInventoryGui(bag)
+                                    _NexoraHelpers.refreshInventoryGui(bag)
                                 end
                                 builder.placed+=1
                                 return true
@@ -20320,22 +20328,22 @@ end
                     end
                         if allowProduction~=false and supplyAttempt==1 then
                             if not reach(x,y) then return false,"Target place di luar jangkauan" end
-                            _CHLHelpers.getGameInventory(true)
+                            _NexoraHelpers.getGameInventory(true)
                             print("[DIRT FARM] PLACE UNCONFIRMED | X",x,"Y",y,
-                                "| stock hint",_CHLHelpers.countItem(itemId),"| refresh + production retry")
-                            local current=_CHLHelpers.tileAt("fg",x,y)
+                                "| stock hint",_NexoraHelpers.countItem(itemId),"| refresh + production retry")
+                            local current=_NexoraHelpers.tileAt("fg",x,y)
                             if current~=0 then return solidFloor(current),"Tile target berubah" end
-                            if not _CHLHelpers.canBuild(x,y) then return false,"Tile tidak dapat dipasang" end
+                            if not _NexoraHelpers.canBuild(x,y) then return false,"Tile tidak dapat dipasang" end
                             -- A delayed/rejected place is not evidence of empty stock.
                             -- Only enter production after refreshed stock is actually zero.
-                            if _CHLHelpers.countItem(itemId)<=0 then
+                            if _NexoraHelpers.countItem(itemId)<=0 then
                                 local supplied,why=builder.ensureMaterial(y)
                                 if not supplied then return false,why end
                             end
                             if not live() then return false,"stopped" end
-                            local current=_CHLHelpers.tileAt("fg",x,y)
+                            local current=_NexoraHelpers.tileAt("fg",x,y)
                             if current~=0 then return solidFloor(current),"Tile berubah saat produksi" end
-                            if not _CHLHelpers.canBuild(x,y) then return false,"Tile tidak dapat dipasang setelah produksi" end
+                            if not _NexoraHelpers.canBuild(x,y) then return false,"Tile tidak dapat dipasang setelah produksi" end
                         end
                     end
                     builder.deferred+=1
@@ -20356,8 +20364,8 @@ end
                         for dx=-2,2 do
                             local x,y=px+dx,py+dy
                             if x>=0 and x<W and y>=0 and y<world.h
-                                and isLava(_CHLHelpers.tileAt("fg",x,y)) then
-                                if reach(x,y) and diggable(_CHLHelpers.tileAt("fg",x,y)) then
+                                and isLava(_NexoraHelpers.tileAt("fg",x,y)) then
+                                if reach(x,y) and diggable(_NexoraHelpers.tileAt("fg",x,y)) then
                                     print("[DIRT FARM LAVA] break",x,y)
                                     hit(x,y,"fg")
                                     -- broken Lava in a floor row leaves a hole:
@@ -20365,12 +20373,12 @@ end
                                     local g0=builder.dirtTop
                                     if g0 and y>g0 and (y-g0)%2==1
                                         and not (builder.dirtHole and builder.dirtHole(x,y))
-                                        and (_CHLHelpers.tileAt("fg",x,y) or 0)==0 then
+                                        and (_NexoraHelpers.tileAt("fg",x,y) or 0)==0 then
                                         print("[DIRT FARM LAVA] refill floor",x,y)
                                         makeFloor(x,y)
                                     end
                                 end
-                                if isLava(_CHLHelpers.tileAt("fg",x,y)) then left=true end
+                                if isLava(_NexoraHelpers.tileAt("fg",x,y)) then left=true end
                             end
                         end
                     end
@@ -20379,14 +20387,14 @@ end
                 -- Never step into a column with Lava in the body, ceiling or
                 -- floor tile.
                 local function lavaAt(x,y)
-                    return isLava(_CHLHelpers.tileAt("fg",x,y)) or isLava(_CHLHelpers.tileAt("fg",x,y-1))
-                        or isLava(_CHLHelpers.tileAt("fg",x,y+1))
+                    return isLava(_NexoraHelpers.tileAt("fg",x,y)) or isLava(_NexoraHelpers.tileAt("fg",x,y-1))
+                        or isLava(_NexoraHelpers.tileAt("fg",x,y+1))
                 end
                 local function hardRow(y)
                     if y>=world.h-1 then return true end
                     local hard=0
                     for x=0,W-1 do
-                        local id=_CHLHelpers.tileAt("fg",x,y)
+                        local id=_NexoraHelpers.tileAt("fg",x,y)
                         if id and id~=0 and solidFloor(id) and not diggable(id) then
                             hard+=1
                         end
@@ -20411,9 +20419,9 @@ end
                         print("[DIRT FARM WALK FAIL]",px,py,"->",x,y,"| ok",okW,
                             "| reached",tostring(reached),"| why",tostring(why),
                             "| fresh",fresh,
-                            "| head",nm(_CHLHelpers.tileAt("fg",x,y-1)),
-                            "| body",nm(_CHLHelpers.tileAt("fg",x,y)),"bg",nm(_CHLHelpers.tileAt("bg",x,y)),
-                            "| floor",nm(_CHLHelpers.tileAt("fg",x,y+1)))
+                            "| head",nm(_NexoraHelpers.tileAt("fg",x,y-1)),
+                            "| body",nm(_NexoraHelpers.tileAt("fg",x,y)),"bg",nm(_NexoraHelpers.tileAt("bg",x,y)),
+                            "| floor",nm(_NexoraHelpers.tileAt("fg",x,y+1)))
                     end
                     return px==x and py==y, okW and why or tostring(reached)
                 end
@@ -20453,7 +20461,7 @@ end
                         local RS=game:GetService("RunService")
                         local t0,dt=os.clock(),1/60
                         while live() and os.clock()-t0<1.5 do
-                            local qs=_CHLHelpers.getState()
+                            local qs=_NexoraHelpers.getState()
                             if not qs or qs.dead then break end
                             local want=toX+0.5-qs.x
                             if math.abs(want)<0.06 then break end
@@ -20465,10 +20473,10 @@ end
                     end
                     for cx=px,toX,d do
                         local why=lavaAt(cx,y) and "lava"
-                            or (not passable(_CHLHelpers.tileAt("fg",cx,y),cx,y) and "jalur tertutup")
-                            or (not solidFloor(_CHLHelpers.tileAt("fg",cx,y+1)) and "pijakan kosong")
+                            or (not passable(_NexoraHelpers.tileAt("fg",cx,y),cx,y) and "jalur tertutup")
+                            or (not solidFloor(_NexoraHelpers.tileAt("fg",cx,y+1)) and "pijakan kosong")
                         if not why and builder.triple and builder.triple.up then
-                            local uf,ub=_CHLHelpers.tileAt("fg",cx,y-2),_CHLHelpers.tileAt("bg",cx,y-2)
+                            local uf,ub=_NexoraHelpers.tileAt("fg",cx,y-2),_NexoraHelpers.tileAt("bg",cx,y-2)
                             if uf==nil or ub==nil or (uf~=0 and diggable(uf)) or (ub~=0 and diggable(ub)) then
                                 why="atas belum bersih"
                             end
@@ -20479,7 +20487,7 @@ end
                         end
                     end
                     local function need(cx)
-                        return not stairHole(cx,y-1) and not solidFloor(_CHLHelpers.tileAt("fg",cx,y-1))
+                        return not stairHole(cx,y-1) and not solidFloor(_NexoraHelpers.tileAt("fg",cx,y-1))
                     end
                     local speed=tonumber(env.NexoraHubDirtPlaceWalkSpeed) or 4.5
                     local frontier=px
@@ -20488,7 +20496,7 @@ end
                     task.spawn(function()
                         local dt=1/60
                         while moving and live() do
-                            local s=_CHLHelpers.getState()
+                            local s=_NexoraHelpers.getState()
                             if not s or s.dead then break end
                             local limit=frontier+d
                             local goal=d>0 and math.min(toX,limit) or math.max(toX,limit)
@@ -20543,7 +20551,7 @@ end
                     end
                     while live() do
                         waitPause()
-                        if placeWalk and cpEmpty and _CHLHelpers.countItem(itemId)>0 then
+                        if placeWalk and cpEmpty and _NexoraHelpers.countItem(itemId)>0 then
                             local _,r=continuousPlace(y,toX)
                             cpEmpty=r=="empty"
                         end
@@ -20560,8 +20568,8 @@ end
                             if py~=y then
                                 -- Recover only to a verified safe tile on this row.
                                 local recovered=px and math.abs((py or y+3)-y)<=2
-                                    and passable(_CHLHelpers.tileAt("fg",px,y),px,y)
-                                    and solidFloor(_CHLHelpers.tileAt("fg",px,y+1))
+                                    and passable(_NexoraHelpers.tileAt("fg",px,y),px,y)
+                                    and solidFloor(_NexoraHelpers.tileAt("fg",px,y+1))
                                     and walk(px,y)
                                 px,py=here()
                                 if not recovered or py~=y then
@@ -20601,7 +20609,7 @@ end
                                 if tx<0 or tx>=W or (d~=0 and (tx-toX)*d>0) then break end
                                 for _,ry in ipairs(tr.up and {y,y-2} or {y}) do
                                     if not (k==0 and ry==y) and (reach(tx,ry) or (tr.up and ry==y-2)) then
-                                        local f,b=_CHLHelpers.tileAt("fg",tx,ry),_CHLHelpers.tileAt("bg",tx,ry)
+                                        local f,b=_NexoraHelpers.tileAt("fg",tx,ry),_NexoraHelpers.tileAt("bg",tx,ry)
                                         if (f==0 or diggable(f)) and ((f and f~=0 and diggable(f) and not passable(f,tx,ry))
                                             or (b and b~=0 and diggable(b))) then
                                             list[#list+1]={x=tx,y=ry}
@@ -20611,7 +20619,7 @@ end
                                 if d==0 then break end
                             end
                             local function done(t)
-                                local f,b=_CHLHelpers.tileAt("fg",t.x,t.y),_CHLHelpers.tileAt("bg",t.x,t.y)
+                                local f,b=_NexoraHelpers.tileAt("fg",t.x,t.y),_NexoraHelpers.tileAt("bg",t.x,t.y)
                                 local fOk=f~=nil and (f==0 or passable(f,t.x,t.y) or not diggable(f))
                                 local bOk=b~=nil and (b==0 or not diggable(b))
                                 return fOk and bOk
@@ -20636,12 +20644,12 @@ end
                                                 any=true
                                             end
                                         elseif reach(t.x,t.y) then
-                                            local current=_CHLHelpers.tileAt("fg",t.x,t.y)
+                                            local current=_NexoraHelpers.tileAt("fg",t.x,t.y)
                                             if current~=0 and not diggable(current) then
                                                 return false,"Tile berubah; tanaman/block lain dipertahankan"
                                             end
                                             any=true
-                                            _CHLHelpers.punchVisual(punchFn,t.x,t.y)
+                                            _NexoraHelpers.punchVisual(punchFn,t.x,t.y)
                                             task.wait(builder.breakIntervalMs/1000)
                                         end
                                     end
@@ -20685,7 +20693,7 @@ end
                             if mode=="place" or mode=="triple" then
                                 wantFloor=not stairHole(tx,fy)
                             else
-                                wantFloor=k==1 and not solidFloor(_CHLHelpers.tileAt("fg",tx,fy))
+                                wantFloor=k==1 and not solidFloor(_NexoraHelpers.tileAt("fg",tx,fy))
                             end
                             if wantFloor and reach(tx,fy) then
                                 local _,why=makeFloor(tx,fy)
@@ -20701,24 +20709,24 @@ end
                             -- broken yet: wait/retry, do not walk into it.
                             fails+=1
                             task.wait(0.2)
-                        elseif passable(_CHLHelpers.tileAt("fg",nx,y),nx,y)
-                            and solidFloor(_CHLHelpers.tileAt("fg",nx,fy)) then
+                        elseif passable(_NexoraHelpers.tileAt("fg",nx,y),nx,y)
+                            and solidFloor(_NexoraHelpers.tileAt("fg",nx,fy)) then
                             -- Columns that need no work are crossed in ONE
                             -- move to the next unfinished tile, instead of a call per
                             -- column: no stop-go on prepared/natural floor.
                             local function ready(cx)
                                 if cx<0 or cx>=W or lavaAt(cx,y) then return false end
-                                if not passable(_CHLHelpers.tileAt("fg",cx,y),cx,y) then return false end
-                                if not solidFloor(_CHLHelpers.tileAt("fg",cx,fy)) then return false end
+                                if not passable(_NexoraHelpers.tileAt("fg",cx,y),cx,y) then return false end
+                                if not solidFloor(_NexoraHelpers.tileAt("fg",cx,fy)) then return false end
                                 if tr and tr.place and not stairHole(cx,y-1)
-                                    and not solidFloor(_CHLHelpers.tileAt("fg",cx,y-1)) then return false end
+                                    and not solidFloor(_NexoraHelpers.tileAt("fg",cx,y-1)) then return false end
                                 if tr and tr.up then
-                                    local upper=_CHLHelpers.tileAt("fg",cx,y-2)
-                                    local upperBg=_CHLHelpers.tileAt("bg",cx,y-2)
+                                    local upper=_NexoraHelpers.tileAt("fg",cx,y-2)
+                                    local upperBg=_NexoraHelpers.tileAt("bg",cx,y-2)
                                     if upper==nil or not passable(upper,cx,y-2) or upperBg==nil
                                         or (upperBg~=0 and diggable(upperBg)) then return false end
                                 end
-                                local bg=_CHLHelpers.tileAt("bg",cx,y)
+                                local bg=_NexoraHelpers.tileAt("bg",cx,y)
                                 return bg~=nil and (bg==0 or not diggable(bg))
                             end
                             local target=nx
@@ -20757,7 +20765,7 @@ end
                             task.wait(0.15)
                         end
                         if fails>=8 then
-                            local gapId,floorId=_CHLHelpers.tileAt("fg",nx,y),_CHLHelpers.tileAt("fg",nx,fy)
+                            local gapId,floorId=_NexoraHelpers.tileAt("fg",nx,y),_NexoraHelpers.tileAt("fg",nx,fy)
                             local function nm(id)
                                 return id==0 and "kosong" or tostring(meta(id) and meta(id).name or id)
                             end
@@ -20767,7 +20775,7 @@ end
                         if os.clock()-builder.progressAt>=2.5 then
                             builder.progressAt=os.clock()
                             tell("Dirt Farm Y"..y.." X"..px.." | placed "..builder.placed..
-                                " | dug "..builder.dug.." | Dirt ".._CHLHelpers.countItem(itemId))
+                                " | dug "..builder.dug.." | Dirt ".._NexoraHelpers.countItem(itemId))
                         end
                     end
                     return false,"berhenti"
@@ -20787,7 +20795,7 @@ end
                 local tops=env.NexoraHubDirtTop or {}
                 env.NexoraHubDirtTop=tops
                 -- Load the compact geometry template for this world.
-                builder.templateFile="ChliseHub/dirt_template_"..
+                builder.templateFile="NexoraHub/dirt_template_"..
                     tostring(startWorld):gsub(".",function(c) return string.format("%02x",string.byte(c)) end)..".json"
                 builder.savedTemplate=nil
                 if type(readfile)=="function" and type(isfile)=="function" then
@@ -20839,7 +20847,7 @@ end
                     end
                     p.paired=p.paired==true
                     local production=p.production
-                    if production and _CHLHelpers.countItem(itemId)>0
+                    if production and _NexoraHelpers.countItem(itemId)>0
                         and not (production.cycle and production.cycle.phase=="pnb") then
                         p.materialCycle=production.cycle
                         p.materialRow=production.row
@@ -20863,8 +20871,8 @@ end
                         local options={}
                         local origin=tonumber(p.x) or math.floor(s0.x)
                         for x=0,W-1 do
-                            if passable(_CHLHelpers.tileAt("fg",x,expected),x,expected)
-                                and solidFloor(_CHLHelpers.tileAt("fg",x,expected+1))
+                            if passable(_NexoraHelpers.tileAt("fg",x,expected),x,expected)
+                                and solidFloor(_NexoraHelpers.tileAt("fg",x,expected+1))
                                 and not lavaAt(x,expected) then
                                 options[#options+1]=x
                             end
@@ -20954,7 +20962,7 @@ end
                         end
                         rows[#rows+1]=y
                         for x=0,W-1 do
-                            if not stairHole(x,y) and not solidFloor(_CHLHelpers.tileAt("fg",x,y)) then
+                            if not stairHole(x,y) and not solidFloor(_NexoraHelpers.tileAt("fg",x,y)) then
                                 need+=1
                             end
                         end
@@ -20975,7 +20983,7 @@ end
                             need=0
                             for _,fy in ipairs(rows) do
                                 for x=0,W-1 do
-                                    if not stairHole(x,fy) and not solidFloor(_CHLHelpers.tileAt("fg",x,fy)) then need+=1 end
+                                    if not stairHole(x,fy) and not solidFloor(_NexoraHelpers.tileAt("fg",x,fy)) then need+=1 end
                                 end
                             end
                             print("[DIRT TEMPLATE] LOADED | floors",#rows)
@@ -20988,9 +20996,9 @@ end
                         return
                     end
                     print("[DIRT FARM] PLAN | floors",#rows,"| Y",rows[1],"..",rows[#rows],
-                        "| Dirt needed ~",need,"| have",_CHLHelpers.countItem(itemId))
+                        "| Dirt needed ~",need,"| have",_NexoraHelpers.countItem(itemId))
                     tell("Dirt Farm: "..#rows.." lantai | butuh ~"..need..
-                        " Dirt | punya ".._CHLHelpers.countItem(itemId))
+                        " Dirt | punya ".._NexoraHelpers.countItem(itemId))
                 end
                 -- The template describes every floor, walking gap and stair hole.
                 -- Existing safe solid floors are accepted; material is used for repairs.
@@ -21002,9 +21010,9 @@ end
                     for _,fy in ipairs(builder.dirtRows) do
                         if not floorY or fy==floorY then
                             for x=0,W-1 do
-                                local f=_CHLHelpers.tileAt("fg",x,fy)
-                                local gap=_CHLHelpers.tileAt("fg",x,fy-1)
-                                local bg=_CHLHelpers.tileAt("bg",x,fy-1)
+                                local f=_NexoraHelpers.tileAt("fg",x,fy)
+                                local gap=_NexoraHelpers.tileAt("fg",x,fy-1)
+                                local bg=_NexoraHelpers.tileAt("bg",x,fy-1)
                                 if stairHole(x,fy) then
                                     if f~=0 then
                                         missing+=1
@@ -21030,8 +21038,8 @@ end
                     end
                     local ok,why=pcall(function()
                         if type(makefolder)=="function" then
-                            if type(isfolder)~="function" or not isfolder("ChliseHub") then
-                                pcall(makefolder,"ChliseHub")
+                            if type(isfolder)~="function" or not isfolder("NexoraHub") then
+                                pcall(makefolder,"NexoraHub")
                             end
                         end
                         writefile(builder.templateFile,game:GetService("HttpService"):JSONEncode(builder.template))
@@ -21071,8 +21079,8 @@ end
                     local sd=nearEdge<px and -1 or 1
                     for cx=px+sd,nearEdge,sd do
                         if lavaAt(cx,gy) then badWhy="lava"
-                        elseif not passable(_CHLHelpers.tileAt("fg",cx,gy),cx,gy) then badWhy="blok di celah"
-                        elseif not solidFloor(_CHLHelpers.tileAt("fg",cx,gy+1)) then badWhy="lantai bolong"
+                        elseif not passable(_NexoraHelpers.tileAt("fg",cx,gy),cx,gy) then badWhy="blok di celah"
+                        elseif not solidFloor(_NexoraHelpers.tileAt("fg",cx,gy+1)) then badWhy="lantai bolong"
                         end
                         if badWhy then clearPath,badX=false,cx;break end
                     end
@@ -21110,7 +21118,7 @@ end
                 local function missingSupport(floorY)
                     local missing=0
                     for x=0,W-1 do
-                        if not stairHole(x,floorY) and not solidFloor(_CHLHelpers.tileAt("fg",x,floorY)) then
+                        if not stairHole(x,floorY) and not solidFloor(_NexoraHelpers.tileAt("fg",x,floorY)) then
                             missing+=1
                         end
                     end
@@ -21124,7 +21132,7 @@ end
                 local function landOn(sx,ty)
                     local t0=os.clock()
                     while live() and os.clock()-t0<3 do
-                        local b=_CHLHelpers.getState()
+                        local b=_NexoraHelpers.getState()
                         if b and not b.dead and b.grounded
                             and math.floor(b.y-0.475)>=ty then break end
                         task.wait(0.05)
@@ -21139,8 +21147,8 @@ end
                     local function closer(x,fy)
                         if reach(x,y) and reach(x,fy) then return true end
                         for _,sx in ipairs({edge+step,edge}) do
-                            if not stairHole(sx,y+1) and solidFloor(_CHLHelpers.tileAt("fg",sx,y+1))
-                                and passable(_CHLHelpers.tileAt("fg",sx,y),sx,y) and not lavaAt(sx,y) then
+                            if not stairHole(sx,y+1) and solidFloor(_NexoraHelpers.tileAt("fg",sx,y+1))
+                                and passable(_NexoraHelpers.tileAt("fg",sx,y),sx,y) and not lavaAt(sx,y) then
                                 if walk(sx,y) and reach(x,y) and reach(x,fy) then
                                     print("[DIRT FARM] EDGE CROSS | stand X",sx,"Y",y,"| work X",x)
                                     return true
@@ -21155,7 +21163,7 @@ end
                         if not reach(x,y) or not clearGap(x,y) then
                             return false,"celah tepi belum bersih X"..x.." Y"..y
                         end
-                        local bg=_CHLHelpers.tileAt("bg",x,y)
+                        local bg=_NexoraHelpers.tileAt("bg",x,y)
                         if bg and bg~=0 and diggable(bg) then
                             return false,"background tepi belum bersih X"..x.." Y"..y
                         end
@@ -21166,7 +21174,7 @@ end
                         local fy=buildAbove and y-1 or y+1
                         if not reach(x,fy) then return false,"lantai tepi di luar jangkauan" end
                         if stairHole(x,fy) then
-                            if not clearGap(x,fy) or (_CHLHelpers.tileAt("fg",x,fy) or 0)~=0 then
+                            if not clearGap(x,fy) or (_NexoraHelpers.tileAt("fg",x,fy) or 0)~=0 then
                                 return false,"lubang tangga belum terbuka X"..x.." Y"..fy
                             end
                         else
@@ -21183,12 +21191,12 @@ end
                         for dy=-1,1 do
                             local tx,ty=x+dx,y+dy
                             if tx>=0 and tx<W and ty>=0 and ty<world.h
-                                and isLava(_CHLHelpers.tileAt("fg",tx,ty)) then
+                                and isLava(_NexoraHelpers.tileAt("fg",tx,ty)) then
                                 if not reach(tx,ty) then
                                     return false,"Lava dekat tangga belum terjangkau X"..tx.." Y"..ty
                                 end
                                 print("[DIRT FARM LAVA] stair break",tx,ty)
-                                if not hit(tx,ty,"fg") or isLava(_CHLHelpers.tileAt("fg",tx,ty)) then
+                                if not hit(tx,ty,"fg") or isLava(_NexoraHelpers.tileAt("fg",tx,ty)) then
                                     return false,"Lava tangga belum pecah X"..tx.." Y"..ty
                                 end
                                 local k=(ty-1-gy0)/2
@@ -21230,11 +21238,11 @@ end
                         if not reach(tx,y) or not clearGap(tx,y) then
                             return false,"celah masuk belum siap X"..tx.." Y"..y
                         end
-                        if _CHLHelpers.tileAt("fg",tx,y)==nil then
+                        if _NexoraHelpers.tileAt("fg",tx,y)==nil then
                             return false,"data celah masuk belum tersedia X"..tx
                         end
                     end
-                    if not solidFloor(_CHLHelpers.tileAt("fg",fromX,y+1)) then
+                    if not solidFloor(_NexoraHelpers.tileAt("fg",fromX,y+1)) then
                         return false,"pijakan masuk belum tersedia; lantai perlu dibangun dari baris bawah"
                     end
                     if not walk(fromX,y) then return false,"gagal masuk lintasan X"..fromX end
@@ -21258,7 +21266,7 @@ end
                         task.wait(0.35)
                         local fix={}
                         for x=0,W-1 do
-                            if not stairHole(x,y+1) and not solidFloor(_CHLHelpers.tileAt("fg",x,y+1)) then
+                            if not stairHole(x,y+1) and not solidFloor(_NexoraHelpers.tileAt("fg",x,y+1)) then
                                 fix[#fix+1]=x
                             end
                         end
@@ -21268,7 +21276,7 @@ end
                         table.sort(fix,function(a,b) return ascend and a<b or (not ascend and a>b) end)
                         for _,fx in ipairs(fix) do
                             if not live() then return false,"stopped" end
-                            if not solidFloor(_CHLHelpers.tileAt("fg",fx,y+1)) then
+                            if not solidFloor(_NexoraHelpers.tileAt("fg",fx,y+1)) then
                                 if not reach(fx,y+1) and not walk(fx,y) then
                                     return false,"jalur perbaikan lantai gagal X"..fx.." Y"..y
                                 end
@@ -21308,7 +21316,7 @@ end
                     -- A stopped batch may not have reached its deferred-target write yet.
                     if k>0 and not supportOnly then
                         for x=2,W-3 do
-                            local f,b=_CHLHelpers.tileAt("fg",x,y-2),_CHLHelpers.tileAt("bg",x,y-2)
+                            local f,b=_NexoraHelpers.tileAt("fg",x,y-2),_NexoraHelpers.tileAt("bg",x,y-2)
                             if diggable(f) or (f==0 and diggable(b)) then
                                 builder.pendingUpper[x..":"..(y-2)]={x=x,y=y-2}
                                 builder.progress.paired=false
@@ -21329,7 +21337,7 @@ end
                     if remaining>0 then
                         local reopened=0
                         for _,hx in ipairs({0,1,W-2,W-1}) do
-                            local f=_CHLHelpers.tileAt("fg",hx,y+1)
+                            local f=_NexoraHelpers.tileAt("fg",hx,y+1)
                             if stairHole(hx,y+1) and f and f~=0 and diggable(f) then
                                 if not live() then return false,"stopped" end
                                 local sx=hx<=1 and hx+1 or hx-1
@@ -21353,7 +21361,7 @@ end
                         local function ceilingLeft()
                             local list={}
                             for x=0,W-1 do
-                                local id=_CHLHelpers.tileAt("fg",x,y-1)
+                                local id=_NexoraHelpers.tileAt("fg",x,y-1)
                                 if stairHole(x,y-1) then
                                     if id~=0 then list[#list+1]={x=x,hole=true,id=id} end
                                 elseif not solidFloor(id) then
@@ -21380,7 +21388,7 @@ end
                                     local _,why=makeFloor(t.x,y-1)
                                     if why=="empty" then return false,"empty" end
                                 end
-                                local id=_CHLHelpers.tileAt("fg",t.x,y-1)
+                                local id=_NexoraHelpers.tileAt("fg",t.x,y-1)
                                 if (t.hole and id==0) or (not t.hole and solidFloor(id)) then
                                     print("[DIRT FARM] CEILING REPAIRED | X",t.x,"Y",y-1)
                                     break
@@ -21412,7 +21420,7 @@ end
                     builder.progress.entered=false
                     local entry=left and 2 or W-3
                     if reach(entry,floorY)
-                        and not solidFloor(_CHLHelpers.tileAt("fg",entry,floorY)) then
+                        and not solidFloor(_NexoraHelpers.tileAt("fg",entry,floorY)) then
                         local built,why=makeFloor(entry,floorY)
                         if not built then return false,why or "pijakan awal baris teratas belum siap" end
                     end
@@ -21480,7 +21488,7 @@ end
                                     local safe,why=stairLavaSafe(standing,y)
                                     if not safe then fail(why);return end
                                     if not walk(standing,y) then fail("gagal mendekati tangga turun");return end
-                                    if not solidFloor(_CHLHelpers.tileAt("fg",hole,ny)) then
+                                    if not solidFloor(_NexoraHelpers.tileAt("fg",hole,ny)) then
                                         fixed,w=makeFloor(hole,ny)
                                         if not fixed then fail(w or "anak tangga sementara belum siap");return end
                                     end
@@ -21488,7 +21496,7 @@ end
                                     -- a diagonal fall cannot cross solid Dirt at (hole,y).
                                     if not clearGap(hole,y) then fail("tile masuk tangga belum terbuka");return end
                                     if not clearGap(hole,y+1) then fail("lubang turun belum terbuka");return end
-                                    if not passable(_CHLHelpers.tileAt("fg",hole,y),hole,y) or not passable(_CHLHelpers.tileAt("fg",hole,y+1),hole,y+1) then
+                                    if not passable(_NexoraHelpers.tileAt("fg",hole,y),hole,y) or not passable(_NexoraHelpers.tileAt("fg",hole,y+1),hole,y+1) then
                                         fail("jalur masuk tangga belum terkonfirmasi");return
                                     end
                                     safe,why=stairLavaSafe(hole,y+1)
@@ -21556,7 +21564,7 @@ end
                         if missing>0 then
                             local missingFloor=false
                             for x=2,W-3 do
-                                if not stairHole(x,y+1) and not solidFloor(_CHLHelpers.tileAt("fg",x,y+1)) then
+                                if not stairHole(x,y+1) and not solidFloor(_NexoraHelpers.tileAt("fg",x,y+1)) then
                                     missingFloor=true;break
                                 end
                             end
@@ -21568,9 +21576,9 @@ end
                             end
                             local repairs={}
                             for x=0,W-1 do
-                                local f=_CHLHelpers.tileAt("fg",x,y+1)
-                                local g=_CHLHelpers.tileAt("fg",x,y)
-                                local bg=_CHLHelpers.tileAt("bg",x,y)
+                                local f=_NexoraHelpers.tileAt("fg",x,y+1)
+                                local g=_NexoraHelpers.tileAt("fg",x,y)
+                                local bg=_NexoraHelpers.tileAt("bg",x,y)
                                 local badFloor=stairHole(x,y+1) and f~=0
                                     or (not stairHole(x,y+1) and not solidFloor(f))
                                 if badFloor or g==nil or not passable(g,x,y)
@@ -21654,7 +21662,7 @@ end
                 local bottom=rows[n]
                 for _,x in ipairs({0,1,W-2,W-1})do
                     if not live()then return end
-                    if not stairHole(x,bottom)and _CHLHelpers.tileAt("fg",x,bottom)==0 then
+                    if not stairHole(x,bottom)and _NexoraHelpers.tileAt("fg",x,bottom)==0 then
                         if not walk(math.clamp(x,2,W-3),bottom-1)then
                             fail("ujung lantai bawah belum terjangkau X"..x);return
                         end
@@ -21677,12 +21685,12 @@ end
             end
         end)
     end
-    builder.toggle=_CHLHelpers.activities.toggle("dirt",builderSection,{Title="Auto Dirt Farm",Value=false,
+    builder.toggle=_NexoraHelpers.activities.toggle("dirt",builderSection,{Title="Auto Dirt Farm",Value=false,
         Desc="Dirt habis: gunakan sisa seed/tanaman, lalu cari bahan di world baru. Pulang saat 50 seed atau 200 Dirt. OFF menyimpan progres.",
         Callback=function(on)
             if builder.syncing then return end
             if on then
-                if _CHLHelpers.activities.replaying then
+                if _NexoraHelpers.activities.replaying then
                     local saved=config.Activities.dirt
                     if type(saved)=="table" then
                         chosen=tonumber(saved.material) or chosen
@@ -21698,14 +21706,14 @@ end
                 end
             elseif env.NexoraHubDirtSupply and (env.NexoraHubDirtSupply.plan or env.NexoraHubDirtSupplyPending)then
                 env.NexoraHubDirtSupply.cancel()
-                _CHLHelpers.activities.visiting=false
-                _CHLHelpers.activities.finish("dirt","manual")
+                _NexoraHelpers.activities.visiting=false
+                _NexoraHelpers.activities.finish("dirt","manual")
             elseif builder.active then
                 stopBuilder("manual")
             end
         end}, function() return builder.syncing end)
     builderStatus=builderSection:Paragraph({Title="Status Auto Dirt Farm",Desc="OFF | Pilih Farm Material dahulu"})
-    _CHLHelpers.statusAfter(builderStatus,builder.toggle)
+    _NexoraHelpers.statusAfter(builderStatus,builder.toggle)
     occupied=function()
         local farm=env.NexoraHubFarmRuntime
         return running or breakRunning or dropPause or guardPaused
@@ -21714,7 +21722,7 @@ end
     end
     function builder.wSafe(x,y,state)
         return x>=0 and y>=0 and x<world.w and y<world.h
-            and _CHLHelpers.canBuild(x,y) and _CHLHelpers.inRange(state,x,y)
+            and _NexoraHelpers.canBuild(x,y) and _NexoraHelpers.inRange(state,x,y)
     end
     function builder.wLavaId(id)
         local item=id and db[id]
@@ -21752,7 +21760,7 @@ end
             navFailures=0,lastMissed=math.huge,stalled=0,lavaBusy=false}
         local progress=0
         -- Anchor the band at the actual player's tile, never at map Y=0.
-        local initialState=_CHLHelpers.getState()
+        local initialState=_NexoraHelpers.getState()
         if not initialState or initialState.dead then stop("Clear World: posisi karakter tidak tersedia");return end
         local bandTop=math.max(0,math.min(world.h-1,math.floor(initialState.y-0.475)))
         -- ALWAYS navigate LEFT before the first lane. The initial run only
@@ -21772,11 +21780,11 @@ end
             if x<0 or x>=world.w or y<0 or y>=world.h then return nil end
             local spawn=rawget(world,"spawn")
             if spawn and spawn.X==x and spawn.Y==y then return nil end
-            if not _CHLHelpers.canBuild(x,y) then return nil end
-            local fg=_CHLHelpers.tileAt("fg",x,y)
+            if not _NexoraHelpers.canBuild(x,y) then return nil end
+            local fg=_NexoraHelpers.tileAt("fg",x,y)
             if builder.wBreakable(fg) then return "fg",fg end
             if fg==0 and builder.wClearBg then
-                local bg=_CHLHelpers.tileAt("bg",x,y)
+                local bg=_NexoraHelpers.tileAt("bg",x,y)
                 if builder.wBreakable(bg) then return "bg",bg end
             end
             return nil
@@ -21814,7 +21822,7 @@ end
             for y=math.max(0,top),math.min(world.h-1,bottom) do
                 for x=math.max(0,left),math.min(world.w-1,right) do
                     local index=y*world.w+x
-                    if builder.wLavaId(_CHLHelpers.tileAt("fg",x,y)) then
+                    if builder.wLavaId(_NexoraHelpers.tileAt("fg",x,y)) then
                         lavaTiles[index]={x=x,y=y}
                     else lavaTiles[index]=nil end
                 end
@@ -21824,7 +21832,7 @@ end
             -- Only entries discovered by the initial scan (or workAt) are
             -- considered. Do not rescan 6,000 world tiles every farm tick.
             for index,t in pairs(lavaTiles) do
-                if not builder.wLavaId(_CHLHelpers.tileAt("fg",t.x,t.y)) then
+                if not builder.wLavaId(_NexoraHelpers.tileAt("fg",t.x,t.y)) then
                     lavaTiles[index]=nil
                 end
             end
@@ -21835,9 +21843,9 @@ end
             local px,py=math.floor(body.x),math.floor(body.y-0.475)
             scanLava(px-3,px+3,py-3,py+3)
             for index,t in pairs(lavaTiles) do
-                if not builder.wLavaId(_CHLHelpers.tileAt("fg",t.x,t.y)) then
+                if not builder.wLavaId(_NexoraHelpers.tileAt("fg",t.x,t.y)) then
                     lavaTiles[index]=nil
-                elseif _CHLHelpers.inRange(body,t.x,t.y) then
+                elseif _NexoraHelpers.inRange(body,t.x,t.y) then
                     local dx=t.x+0.5-body.x
                     local dy=t.y+0.5-(body.y-0.475)
                     local d=dx*dx+dy*dy
@@ -21849,33 +21857,33 @@ end
 
         function sweep.placeLavaFloor(x,y,dirt)
             if not live() or guardPaused or dropPause then return false end
-            if _CHLHelpers.tileAt("fg",x,y)~=0 or not _CHLHelpers.canBuild(x,y) then return false end
-            local body=_CHLHelpers.getState()
-            if not body or body.dead or not _CHLHelpers.inRange(body,x,y) then return false end
-            local before=_CHLHelpers.countItem(dirt)
+            if _NexoraHelpers.tileAt("fg",x,y)~=0 or not _NexoraHelpers.canBuild(x,y) then return false end
+            local body=_NexoraHelpers.getState()
+            if not body or body.dead or not _NexoraHelpers.inRange(body,x,y) then return false end
+            local before=_NexoraHelpers.countItem(dirt)
             if before<=0 then return false end
             local ok,result=pcall(refs.place,"fg",x,y,dirt,false,false)
             task.wait(0.25)
-            if not ok or result==false or _CHLHelpers.tileAt("fg",x,y)~=dirt then return false end
+            if not ok or result==false or _NexoraHelpers.tileAt("fg",x,y)~=dirt then return false end
             placed+=1
-            if _CHLHelpers.countItem(dirt)==before then
-                local bag=_CHLHelpers.getGameInventory()
+            if _NexoraHelpers.countItem(dirt)==before then
+                local bag=_NexoraHelpers.getGameInventory()
                 if bag and type(bag.remove)=="function" then
                     pcall(function() bag:remove(dirt,1) end)
-                    _CHLHelpers.refreshInventoryGui(bag)
+                    _NexoraHelpers.refreshInventoryGui(bag)
                 end
             end
             print("[WORLD CLEAR LAVA FLOOR]",x,y)
             return true
         end
         function sweep.prepareLava(t)
-            local body=_CHLHelpers.getState()
+            local body=_NexoraHelpers.getState()
             if not body or body.dead or not body.grounded then return false end
-            local below=db[_CHLHelpers.tileAt("fg",t.x,t.y+1) or 0]
+            local below=db[_NexoraHelpers.tileAt("fg",t.x,t.y+1) or 0]
             local safeBelow=t.y+1<world.h and type(below)=="table"
                 and (below.solid==true or below.platform==true)
                 and not below.deadly and not below.hurts and not below.laser
-                and _CHLHelpers.tileAt("fg",t.x,t.y-1)==0
+                and _NexoraHelpers.tileAt("fg",t.x,t.y-1)==0
             if safeBelow then
                 print("[WORLD CLEAR LAVA SAFE BELOW]",t.x,t.y,"| landing",t.y+1)
                 return true,nil
@@ -21889,7 +21897,7 @@ end
                     if type(id)=="number" and type(item)=="table"
                         and tostring(item.name or ""):lower()=="dirt"
                         and item.solid==true and not item.deadly and not item.hurts
-                        and _CHLHelpers.countItem(id)>0 then dirt=id;break end
+                        and _NexoraHelpers.countItem(id)>0 then dirt=id;break end
                 end
                 if not dirt then
                     stop("Lava membutuhkan Dirt untuk pijakan aman | X"..t.x.." Y"..t.y)
@@ -21903,21 +21911,21 @@ end
                         if not live() or guardPaused or dropPause then return false end
                         local x,y=t.x+side*gap,t.y-1
                         if x<0 or x>=world.w or y<1 then continue end
-                        if not _CHLHelpers.inRange({x=x+0.5,y=y+0.999},t.x,t.y) then continue end
-                        local fg=_CHLHelpers.tileAt("fg",x,y)
-                        if fg~=0 or _CHLHelpers.tileAt("fg",x,y-1)~=0 then continue end
+                        if not _NexoraHelpers.inRange({x=x+0.5,y=y+0.999},t.x,t.y) then continue end
+                        local fg=_NexoraHelpers.tileAt("fg",x,y)
+                        if fg~=0 or _NexoraHelpers.tileAt("fg",x,y-1)~=0 then continue end
                         if not builderWalkable(x,y)
-                            and _CHLHelpers.tileAt("fg",x,y+1)==0 then
-                            if _CHLHelpers.countItem(dirt)<2 then continue end
+                            and _NexoraHelpers.tileAt("fg",x,y+1)==0 then
+                            if _NexoraHelpers.countItem(dirt)<2 then continue end
                             sweep.placeLavaFloor(x,y+1,dirt)
                         end
                         if builderWalkable(x,y) and nav and type(nav.walk)=="function" then
                             pcall(nav.walk,x,y,true)
-                            body=_CHLHelpers.getState()
+                            body=_NexoraHelpers.getState()
                             if body and body.grounded and not body.dead
                                 and math.floor(body.x)==x and math.floor(body.y-0.475)==y
                                 and math.abs(t.x+0.5-body.x)>=0.81
-                                and _CHLHelpers.inRange(body,t.x,t.y) then
+                                and _NexoraHelpers.inRange(body,t.x,t.y) then
                                 moved=true;break
                             end
                         end
@@ -21936,17 +21944,17 @@ end
             if not live() then return false end
             local safe,floorDirt=sweep.prepareLava(t)
             if not safe then return false end
-            if not _CHLHelpers.canBuild(t.x,t.y) or not builder.wBreakable(_CHLHelpers.tileAt("fg",t.x,t.y)) then
+            if not _NexoraHelpers.canBuild(t.x,t.y) or not builder.wBreakable(_NexoraHelpers.tileAt("fg",t.x,t.y)) then
                 stop("Lava X"..t.x.." Y"..t.y.." protected / not breakable")
                 return false
             end
             print("[WORLD CLEAR LAVA FIRST] x",t.x,"y",t.y)
             for attempt=1,32 do
                 if not live() or guardPaused or dropPause then return false end
-                local id=_CHLHelpers.tileAt("fg",t.x,t.y)
+                local id=_NexoraHelpers.tileAt("fg",t.x,t.y)
                 if not builder.wLavaId(id) then
                     lavaTiles[t.y*world.w+t.x]=nil
-                    if floorDirt and _CHLHelpers.tileAt("fg",t.x,t.y)==0 then
+                    if floorDirt and _NexoraHelpers.tileAt("fg",t.x,t.y)==0 then
                         if not sweep.placeLavaFloor(t.x,t.y,floorDirt) then
                             stop("Lava hancur, pemulihan lantai belum terkonfirmasi | X"..t.x.." Y"..t.y)
                             return false
@@ -21956,18 +21964,18 @@ end
                         "| attempts",attempt-1)
                     return true
                 end
-                local body=_CHLHelpers.getState()
-                if not body or body.dead or not _CHLHelpers.inRange(body,t.x,t.y) then
+                local body=_NexoraHelpers.getState()
+                if not body or body.dead or not _NexoraHelpers.inRange(body,t.x,t.y) then
                     stop("Lava not in safe punch range X"..t.x.." Y"..t.y)
                     return false
                 end
-                local ok,err=_CHLHelpers.punchVisual(punch,t.x,t.y)
+                local ok,err=_NexoraHelpers.punchVisual(punch,t.x,t.y)
                 if not ok then
                     stop("Lava native punch failed: "..tostring(err))
                     return false
                 end
                 task.wait(math.max(0.14,breakSpeed/1000))
-                if _CHLHelpers.tileAt("fg",t.x,t.y)==0 then
+                if _NexoraHelpers.tileAt("fg",t.x,t.y)==0 then
                     cleared+=1;progress+=1
                 end
             end
@@ -21976,7 +21984,7 @@ end
             return false
         end
         local function interceptLava(goalX,goalY)
-            local state=_CHLHelpers.getState()
+            local state=_NexoraHelpers.getState()
             if not state or state.dead or not state.grounded then return false end
             local sx=math.floor(state.x)
             local sy=math.floor(state.y-0.475)
@@ -21986,7 +21994,7 @@ end
                 math.min(sy,goalY)-1,math.max(sy,goalY)+1)
             local nearest,distance=nil,math.huge
             for index,t in pairs(lavaTiles) do
-                if not builder.wLavaId(_CHLHelpers.tileAt("fg",t.x,t.y)) then
+                if not builder.wLavaId(_NexoraHelpers.tileAt("fg",t.x,t.y)) then
                     lavaTiles[index]=nil
                 elseif (t.x-sx)*dir>=0 and (goalX-t.x)*dir>=0
                     -- Body and immediate support of this route only. Lava
@@ -21998,7 +22006,7 @@ end
                 end
             end
             if not nearest then return false end
-            if _CHLHelpers.inRange(state,nearest.x,nearest.y) then
+            if _NexoraHelpers.inRange(state,nearest.x,nearest.y) then
                 punchLava(nearest)
                 return true
             end
@@ -22011,9 +22019,9 @@ end
                 local advance=0
                 for step=1,math.min(4,distance-3) do
                     local x=sx+dir*step
-                    local id=_CHLHelpers.tileAt("fg",x,sy)
+                    local id=_NexoraHelpers.tileAt("fg",x,sy)
                     local item=id and db[id]
-                    if not builderWalkable(x,sy) or not _CHLHelpers.canBuild(x,sy)
+                    if not builderWalkable(x,sy) or not _NexoraHelpers.canBuild(x,sy)
                         or (item and (item.deadly or item.hurts or item.laser)) then break end
                     advance=step
                 end
@@ -22021,7 +22029,7 @@ end
                     local x=sx+dir*advance
                     local ok,reached=pcall(nav.walk,x,sy,true)
                     if not live() or guardPaused or dropPause then return true end
-                    local body=_CHLHelpers.getState()
+                    local body=_NexoraHelpers.getState()
                     if ok and reached and body and body.grounded
                         and math.floor(body.x)==x and math.floor(body.y-0.475)==sy then
                         print("[WORLD CLEAR LAVA WALK CLOSER]",x,sy,"| lava",nearest.x,nearest.y)
@@ -22033,14 +22041,14 @@ end
                 -- Try the adjacent supported step before a distant punch stand.
                 for delta=1,-1,-2 do
                     local x,y=sx+dir,sy+delta
-                    local id=_CHLHelpers.tileAt("fg",x,y)
+                    local id=_NexoraHelpers.tileAt("fg",x,y)
                     local item=id and db[id]
-                    if builderWalkable(x,y) and _CHLHelpers.canBuild(x,y)
-                        and _CHLHelpers.tileAt("fg",x,y-1)==0
+                    if builderWalkable(x,y) and _NexoraHelpers.canBuild(x,y)
+                        and _NexoraHelpers.tileAt("fg",x,y-1)==0
                         and not (item and (item.deadly or item.hurts or item.laser)) then
                         local ok,reached=pcall(nav.walk,x,y,true)
                         if not live() or guardPaused or dropPause then return true end
-                        local body=_CHLHelpers.getState()
+                        local body=_NexoraHelpers.getState()
                         if ok and reached and body and body.grounded
                             and math.floor(body.x)==x and math.floor(body.y-0.475)==y then
                             print("[WORLD CLEAR LAVA STEP CLOSER]",x,y,"| lava",nearest.x,nearest.y)
@@ -22057,10 +22065,10 @@ end
                 for y=math.max(1,nearest.y-1),math.min(world.h-2,nearest.y+1) do
                     if x>=0 and x<world.w and y>=1 and y<world.h-1
                         and builderWalkable(x,y) then
-                        local fg=_CHLHelpers.tileAt("fg",x,y)
+                        local fg=_NexoraHelpers.tileAt("fg",x,y)
                         local item=fg and db[fg]
                         if not (item and (item.deadly or item.hurts or item.laser))
-                            and _CHLHelpers.inRange({x=x+0.5,y=y+0.999},nearest.x,nearest.y) then
+                            and _NexoraHelpers.inRange({x=x+0.5,y=y+0.999},nearest.x,nearest.y) then
                             stands[#stands+1]={x=x,y=y}
                         end
                     end
@@ -22074,9 +22082,9 @@ end
                     "| staging",stand.x,stand.y)
                 local ok,reached,reason=pcall(nav.walk,stand.x,stand.y)
                 if not live() or guardPaused or dropPause then return true end
-                local arrived=_CHLHelpers.getState()
+                local arrived=_NexoraHelpers.getState()
                 if arrived and not arrived.dead and arrived.grounded
-                    and _CHLHelpers.inRange(arrived,nearest.x,nearest.y) then
+                    and _NexoraHelpers.inRange(arrived,nearest.x,nearest.y) then
                     punchLava(nearest)
                     return true
                 end
@@ -22090,14 +22098,14 @@ end
         -- The worker targets ONLY the current two-row band.
         local function punchInBand(x,y,body)
             if x<0 or x>=world.w or y<bandTop or y>bandTop+1 then return false end
-            if not _CHLHelpers.inRange(body,x,y) then return false end
+            if not _NexoraHelpers.inRange(body,x,y) then return false end
             local layer,id=candidate(x,y)
             if not layer then return false end
             local px=math.floor(body.x)
             local py=math.floor(body.y-0.475)
             -- Do not punch a supporting floor while the avatar stands on it.
             if layer=="fg" and y==py+1 and x==px then return false end
-            local ok,ret=_CHLHelpers.punchVisual(punch,x,y)
+            local ok,ret=_NexoraHelpers.punchVisual(punch,x,y)
             if not ok or ret==false then return false end
             task.wait(math.max(0.14,breakSpeed/1000))
             local nextLayer,nextId=candidate(x,y)
@@ -22108,7 +22116,7 @@ end
             return true
         end
         local function punchNear()
-            local body=_CHLHelpers.getState()
+            local body=_NexoraHelpers.getState()
             if not body or body.dead or not body.grounded then return false end
             local px=math.floor(body.x)
             local left=math.max(0,px-2)
@@ -22142,7 +22150,7 @@ end
         end
 
         function sweep.recover()
-            local body=_CHLHelpers.getState()
+            local body=_NexoraHelpers.getState()
             if not body or body.dead or not body.grounded then return true end
             if not nav or type(nav.walk)~="function" then return false end
             local px,py=math.floor(body.x),math.floor(body.y-0.475)
@@ -22158,11 +22166,11 @@ end
                 if seen[key] then return end
                 seen[key]=true
                 if x==px and y==py then return end
-                if not builderWalkable(x,y) or not _CHLHelpers.canBuild(x,y)
-                    or _CHLHelpers.tileAt("fg",x,y-1)~=0 then return end
-                local meta=db[_CHLHelpers.tileAt("fg",x,y) or 0]
+                if not builderWalkable(x,y) or not _NexoraHelpers.canBuild(x,y)
+                    or _NexoraHelpers.tileAt("fg",x,y-1)~=0 then return end
+                local meta=db[_NexoraHelpers.tileAt("fg",x,y) or 0]
                 if meta and (meta.deadly or meta.hurts or meta.laser) then return end
-                local reaches=_CHLHelpers.inRange({x=x+0.5,y=y+0.999},target.x,target.y)
+                local reaches=_NexoraHelpers.inRange({x=x+0.5,y=y+0.999},target.x,target.y)
                 if not reaches and distance(x,y)>=currentDistance then return end
                 if os.clock()-((sweep.recoveryTried or {})[key] or -math.huge)<3 then return end
                 stands[#stands+1]={x=x,y=y,key=key,
@@ -22184,7 +22192,7 @@ end
                 sweep.recoveryTried[stand.key]=os.clock()
                 local ok,reached=pcall(nav.walk,stand.x,stand.y,true)
                 if not live() or guardPaused or dropPause then return true end
-                local arrived=_CHLHelpers.getState()
+                local arrived=_NexoraHelpers.getState()
                 if ok and reached and arrived and arrived.grounded and not arrived.dead
                     and math.floor(arrived.x)==stand.x
                     and math.floor(arrived.y-0.475)==stand.y then
@@ -22195,7 +22203,7 @@ end
             end
             -- A new block is useful only when it creates a reachable punch stand.
             -- Do not extend a floor toward a distant target.
-            body=_CHLHelpers.getState()
+            body=_NexoraHelpers.getState()
             if not body or body.dead or not body.grounded then return true end
             px,py=math.floor(body.x),math.floor(body.y-0.475)
             local toward=target.x>=px and 1 or -1
@@ -22203,20 +22211,20 @@ end
                 local x=px+toward*side
                 for y=py,py+2 do
                     local standY=y-1
-                    local below=db[_CHLHelpers.tileAt("fg",x,y+1) or 0]
+                    local below=db[_NexoraHelpers.tileAt("fg",x,y+1) or 0]
                     local naturalLower=type(below)=="table"
                         and (below.solid==true or below.platform==true)
                         and not below.deadly and not below.hurts and not below.laser
                     local key=x..":"..y
                     if x<0 or x>=world.w or y<2 or y>=world.h-1
-                        or (naturalLower and _CHLHelpers.inRange(
+                        or (naturalLower and _NexoraHelpers.inRange(
                             {x=x+0.5,y=y+0.999},target.x,target.y))
-                        or not _CHLHelpers.inRange({x=x+0.5,y=standY+0.999},target.x,target.y)
-                        or not _CHLHelpers.inRange(body,x,y)
-                        or not _CHLHelpers.canBuild(x,y)
-                        or _CHLHelpers.tileAt("fg",x,y)~=0
-                        or _CHLHelpers.tileAt("fg",x,y-1)~=0
-                        or _CHLHelpers.tileAt("fg",x,y-2)~=0
+                        or not _NexoraHelpers.inRange({x=x+0.5,y=standY+0.999},target.x,target.y)
+                        or not _NexoraHelpers.inRange(body,x,y)
+                        or not _NexoraHelpers.canBuild(x,y)
+                        or _NexoraHelpers.tileAt("fg",x,y)~=0
+                        or _NexoraHelpers.tileAt("fg",x,y-1)~=0
+                        or _NexoraHelpers.tileAt("fg",x,y-2)~=0
                         or (math.abs(x+0.5-body.x)<=0.81 and y<body.y)
                         or os.clock()-((sweep.placeAttempts or {})[key] or -math.huge)<8 then
                         continue
@@ -22226,7 +22234,7 @@ end
                         if type(id)=="number" and type(item)=="table"
                             and tostring(item.name or ""):lower()=="dirt"
                             and item.solid==true and not item.deadly and not item.hurts
-                            and _CHLHelpers.countItem(id)>0 then dirt=id;break end
+                            and _NexoraHelpers.countItem(id)>0 then dirt=id;break end
                     end
                     if not dirt then
                         tell("CLEAR RECOVERY WAIT | perlu 1 Dirt untuk menjangkau X"..target.x.." Y"..target.y)
@@ -22264,7 +22272,7 @@ end
             if x then
                 bandTop=y
                 cursor=x
-                local body=_CHLHelpers.getState()
+                local body=_NexoraHelpers.getState()
                 direction=body and x<math.floor(body.x) and -1 or 1
                         sweep.focus=x
                 sweep.waitingX=nil
@@ -22314,7 +22322,7 @@ end
                     scanLava(0,world.w-1,bandTop,bandTop+1)
                     sweep.lavaBand=bandTop
                 end
-                local state=_CHLHelpers.getState()
+                local state=_NexoraHelpers.getState()
                 local nearbyLava=closestLavaInRange(state)
                 if nearbyLava then
                     sweep.lavaBusy=true
@@ -22343,7 +22351,7 @@ end
                             " | STOP agar tidak melewatkan band")
                         break
                     end
-                    local state=_CHLHelpers.getState()
+                    local state=_NexoraHelpers.getState()
                     local atX=state and math.floor(state.x) or missX
                     direction=missX>=atX and 1 or -1
                     cursor=missX
@@ -22359,7 +22367,7 @@ end
                     if missedX and missedY<bandTop then
                         bandTop=missedY
                         cursor=missedX
-                        local body=_CHLHelpers.getState()
+                        local body=_NexoraHelpers.getState()
                         direction=body and missedX<math.floor(body.x) and -1 or 1
                         sweep.focus=missedX
                         sweep.recoveryTried={}
@@ -22382,7 +22390,7 @@ end
                     end
                     bandTop=nextY
                     cursor=nextX
-                    local state=_CHLHelpers.getState()
+                    local state=_NexoraHelpers.getState()
                     direction=state and nextX<math.floor(state.x) and -1 or 1
                     sweep.focus=nextX
                     sweep.round=0
@@ -22397,7 +22405,7 @@ end
                 task.wait(0.10)
                 continue
             end
-            local body=_CHLHelpers.getState()
+            local body=_NexoraHelpers.getState()
             if not body or body.dead then
                 stop("Clear World: player hilang saat sweep")
                 break
@@ -22447,10 +22455,10 @@ end
             for tx=math.max(0,cursor-2),math.min(world.w-1,cursor+2) do
                 for y=math.max(1,math.min(bandTop-2,math.floor(body.y-0.475)-1)),
                     math.min(world.h-2,math.max(bandTop+2,math.floor(body.y-0.475)+1)) do
-                    if builderWalkable(tx,y) and _CHLHelpers.canBuild(tx,y)
-                        and _CHLHelpers.tileAt("fg",tx,y-1)==0
+                    if builderWalkable(tx,y) and _NexoraHelpers.canBuild(tx,y)
+                        and _NexoraHelpers.tileAt("fg",tx,y-1)==0
                         and (tx~=px or math.floor(body.y-0.475)~=y)
-                        and needed and _CHLHelpers.inRange(
+                        and needed and _NexoraHelpers.inRange(
                             {x=tx+0.5,y=y+0.999},needed.x,needed.y) then
                         local score=(tx+0.5-body.x)^2+
                             (y-math.floor(body.y-0.475))^2
@@ -22487,7 +22495,7 @@ end
             end
             local ok,reached,reason=pcall(nav.walk,goalX,goalY)
             if not live() then break end
-            local landed=_CHLHelpers.getState()
+            local landed=_NexoraHelpers.getState()
             if landed and not landed.dead and landed.grounded then
                 local actualX=math.floor(landed.x)
                 local actualY=math.floor(landed.y-0.475)
@@ -22538,13 +22546,13 @@ end
         if active then return end
         if builder.active then tell("Matikan Auto Dirt Farm dahulu");return end
         if occupied() then tell("Matikan Auto Farm/Rotation/PNB dahulu");return end
-        punch=_CHLHelpers.detectNativePunch()
+        punch=_NexoraHelpers.detectNativePunch()
         if type(punch)~="function" then tell("Native punch belum ditemukan");return end
         config.Activities.worldAction={mode="Clear World"}
         placed,cleared=0,0
         active=true
         worldControl.sync()
-        if not _CHLHelpers.activities.replaying then _CHLHelpers.activities.intent("worldAction",true) end
+        if not _NexoraHelpers.activities.replaying then _NexoraHelpers.activities.intent("worldAction",true) end
         revision+=1
         local run,initialWorld=revision,world
         tell("ON Clear World")
@@ -22553,17 +22561,17 @@ end
             if not ok then warn("[WORLD CLEAR ERROR]",err);stop(tostring(err)) end
         end)
     end
-    worldControl.toggle=_CHLHelpers.activities.toggle("worldAction",group,{
+    worldControl.toggle=_NexoraHelpers.activities.toggle("worldAction",group,{
         Title="Auto Clear World",Value=false,Callback=function(value)
             if worldControl.updating then return end
             if value then env.NexoraHubWorldAction.start()
             else
-                _CHLHelpers.activities.intent("worldAction",false)
+                _NexoraHelpers.activities.intent("worldAction",false)
                 stop("manual")
             end
             worldControl.sync()
         end},function() return worldControl.updating end)
-    _CHLHelpers.statusAfter(statusUI,worldControl.toggle)
+    _NexoraHelpers.statusAfter(statusUI,worldControl.toggle)
 end
 
 -- 9. CONFIG UI / DISK PERSISTENCE
@@ -22684,7 +22692,7 @@ end)
     end
     runtime.connection=player.OnTeleport:Connect(function(state)
         if state==Enum.TeleportState.Started or state==Enum.TeleportState.InProgress then
-            _CHLHelpers.activities.capture();_CHLHelpers.activities.save();runtime.arm()
+            _NexoraHelpers.activities.capture();_NexoraHelpers.activities.save();runtime.arm()
         end
     end)
     if config.AutoExecute then runtime.arm() end
@@ -22703,7 +22711,7 @@ end
             config.save(true)
             report()
         end})
-    _CHLHelpers.statusAfter(info,saveToggle)
+    _NexoraHelpers.statusAfter(info,saveToggle)
     group:Button({Title="Save Config Now",
         Callback=function() config.save(true);report() end})
     group:Button({Title="Load Config",
@@ -22808,10 +22816,10 @@ do
     local executeToggle=sec:Toggle({Title="Auto Execute Hub",Value=config.AutoExecute,
         Desc="Memuat ulang hub saat teleport/rejoin; terpisah dari Auto Return.",
         Callback=function(v) env.NexoraHubReturnControl.setAutoExecute(v) end})
-    _CHLHelpers.statusAfter(env.NexoraHubAutoExecuteRuntime and env.NexoraHubAutoExecuteRuntime.statusControl,executeToggle)
+    _NexoraHelpers.statusAfter(env.NexoraHubAutoExecuteRuntime and env.NexoraHubAutoExecuteRuntime.statusControl,executeToggle)
 
 do
-    local A=_CHLHelpers.activities
+    local A=_NexoraHelpers.activities
     local function adapter(id,getter,running,start)
         A.adapters[id]={running=function()
             local runtime=getter()
@@ -22838,7 +22846,7 @@ do
     A.info=sec:Paragraph({Title="Pemulihan Aktivitas",Desc="ON/OFF manual disimpan; lanjut setelah world siap; PNB memakai Posisi Break"})
 end
     local info=sec:Paragraph({Title="Status Return",Desc="Siap | posisi config tetap; aktivitas ON menentukan titik kembali"})
-    _CHLHelpers.statusAfter(info,returnToggle)
+    _NexoraHelpers.statusAfter(info,returnToggle)
     local function report(message)
         print("[NX RETURN]",message)
         pcall(function() info:SetDesc(message) end)
@@ -22861,9 +22869,9 @@ end
         if msg~=lastStatus then lastStatus=msg;report(msg) end
     end
     local function isWorldReady(home)
-        local s=_CHLHelpers.getState()
+        local s=_NexoraHelpers.getState()
         return s~=nil and s.dead~=true and s.active~=false
-            and not _CHLHelpers.worldPickerVisible()
+            and not _NexoraHelpers.worldPickerVisible()
             and rawget(world,"name")==home.world
             and type(rawget(world,"fg"))=="table"
             and type(rawget(world,"bg"))=="table",s
@@ -22880,7 +22888,7 @@ end
     -- activity identity and last safe working position are saved here.
     local home=nil
     local lastWork=nil
-    local A=_CHLHelpers.activities
+    local A=_NexoraHelpers.activities
     local seenWorld=config.AppliedWorld
     local candidate,candidateAt=nil,0
     local function applyWorld(name)
@@ -22932,19 +22940,19 @@ end
     local function observe()
         -- Menu retains old world tables but the character may already be at
         -- a transition/spawn coordinate. Never replace the last work tile.
-        if _CHLHelpers.worldPickerVisible() then return nil end
+        if _NexoraHelpers.worldPickerVisible() then return nil end
         local names=activity()
         -- Universal Return must also work when the user manually leaves
         -- while idle (no Farm/PNB toggles), as demonstrated in standalone
         -- testing. The ON toggle explicitly opts into restoring that world.
         if #names==0 then return nil end
-        local s=_CHLHelpers.getState()
+        local s=_NexoraHelpers.getState()
         local worldName=rawget(world,"name")
         if not s or s.dead or s.active==false or type(worldName)~="string"
             or worldName=="" then return nil end
         local x,y=math.floor(s.x),math.floor(s.y-0.475)
         if x<0 or x>=world.w or y<0 or y>=world.h then return nil end
-        local saved=_CHLHelpers.activities.isPNB() and _CHLHelpers.activities.pnbPoint(worldName)
+        local saved=_NexoraHelpers.activities.isPNB() and _NexoraHelpers.activities.pnbPoint(worldName)
         if saved then x,y=saved.x,saved.y end
         return {world=worldName,x=x,y=y,description=table.concat(names,", ")}
     end
@@ -22964,7 +22972,7 @@ end
         A.visiting=false
         if not home then return end
         previousFG=rawget(world,"fg")
-        pickerConfirmed=_CHLHelpers.worldPickerVisible()
+        pickerConfirmed=_NexoraHelpers.worldPickerVisible()
         goneAt=os.clock()
         attempts=0
         nextTry=os.clock()+20
@@ -23007,13 +23015,13 @@ end
         while live() do
             task.wait(0.5) -- Light two-property UI check; no getgc/route scan.
             if not live() then break end
-            if _CHLHelpers.checkpointPolicy and _CHLHelpers.checkpointPolicy.expected(
+            if _NexoraHelpers.checkpointPolicy and _NexoraHelpers.checkpointPolicy.expected(
                 env.NexoraHubCheckpointRespawning,rawget(world,"name"),rawget(world,"fg"),os.clock()) then
                 goneAt=nil -- Native PNB respawn is not a world exit.
                 continue
             end
-            local pickerOpen=_CHLHelpers.worldPickerVisible()
-            local body=_CHLHelpers.getState()
+            local pickerOpen=_NexoraHelpers.worldPickerVisible()
+            local body=_NexoraHelpers.getState()
             local name=tostring(rawget(world,"name") or "")
             local stableWorld=not pickerOpen and body and not body.dead and body.active~=false
                 and name~="" and type(rawget(world,"fg"))=="table"
@@ -23142,7 +23150,7 @@ end
             elseif stage=="settle" then
                 if not ready then stage="enter";nextTry=os.clock()+3
                 elseif os.clock()-verifyAt>=1.5 then
-                    if not _CHLHelpers.activities.isPNB() then
+                    if not _NexoraHelpers.activities.isPNB() then
                         -- No movement owner is active. Once the WorldPicker
                         -- has closed and the live state is ready, entering
                         -- the world is success: don't require BuilderNav.
@@ -23153,7 +23161,7 @@ end
                         display("AUTO RETURN SUCCESS | world "..target.world..
                             " | lanjut "..target.description.." melalui fitur masing-masing")
                     else
-                        local point=_CHLHelpers.activities.pnbPoint(target.world)
+                        local point=_NexoraHelpers.activities.pnbPoint(target.world)
                         if point then target.x,target.y=point.x,point.y end
                         stage="return"
                         display(point and ("PNB ke Posisi Break "..target.x..","..target.y)
@@ -23161,8 +23169,8 @@ end
                     end
                 end
             elseif stage=="return" then
-                local point=_CHLHelpers.activities.pnbPoint(target.world)
-                if not _CHLHelpers.activities.isPNB() then
+                local point=_NexoraHelpers.activities.pnbPoint(target.world)
+                if not _NexoraHelpers.activities.isPNB() then
                     release();stage="watch";home=nil;goneAt=nil
                     continue
                 end
@@ -23293,13 +23301,13 @@ do
             session.seedDestination=nil
             session.progressSignature=nil
             session.enteredAt=os.clock()
-            _CHLHelpers.activities.adoptRotationTransfer()
+            _NexoraHelpers.activities.adoptRotationTransfer()
         end
         function session.stop(reason)
             if reason~="hub reloaded" and reason~="reload" and reason~="activity return" then
                 config.Activities.rotationTransfer=nil
             end
-            _CHLHelpers.activities.finish("rotation",reason)
+            _NexoraHelpers.activities.finish("rotation",reason)
             if not session.enabled and not session.switching then return end
             session.enabled=false;session.revision+=1
             local farm=env.NexoraHubFarmRuntime
@@ -23315,7 +23323,7 @@ do
             report("OFF | "..tostring(reason or "manual"))
         end
         local function travel(target,live,recovery)
-            if target==name() and not _CHLHelpers.worldPickerVisible() then return true end
+            if target==name() and not _NexoraHelpers.worldPickerVisible() then return true end
             local farm=env.NexoraHubFarmRuntime
             local waitedAt=os.clock()
             while not recovery and live() and farm.running() and farm.mode()~="farm" do
@@ -23327,7 +23335,7 @@ do
             session.switching=true
             local activity=config.Activities
             if activity and activity.states and activity.states.rotation==true then
-                _CHLHelpers.activities.archive()
+                _NexoraHelpers.activities.archive()
                 activity.world=target
                 config.LastWorld=target;env.NexoraHubReturnTarget=target
                 activity.rotationTransfer={from=name(),to=target,expiresAt=os.time()+300}
@@ -23343,14 +23351,14 @@ do
                 local leave=env.NexoraHubLeaveCurrentWorld
                 local enter=env.NexoraHubEnterPreviousWorld
                 if type(leave)~="function" or type(enter)~="function" then error("Menu world belum tersedia") end
-                if not _CHLHelpers.worldPickerVisible() then
+                if not _NexoraHelpers.worldPickerVisible() then
                     local left=leave()
                     if not left then error("Leave World gagal") end
                 end
                 local untilAt=os.clock()+8
-                while live() and not _CHLHelpers.worldPickerVisible() and os.clock()<untilAt do task.wait(0.1) end
+                while live() and not _NexoraHelpers.worldPickerVisible() and os.clock()<untilAt do task.wait(0.1) end
                 if not live() then error("dibatalkan") end
-                if not _CHLHelpers.worldPickerVisible() then error("WorldPicker belum terbuka") end
+                if not _NexoraHelpers.worldPickerVisible() then error("WorldPicker belum terbuka") end
                 local recoveryControl=recovery and env.NexoraHubReturnControl or nil
                 if recovery then
                     if not recoveryControl or not recoveryControl.enabled then error("Auto Return OFF") end
@@ -23361,9 +23369,9 @@ do
                     if recovery then
                         while live() do
                             if not recoveryControl.enabled then error("Auto Return OFF") end
-                            if not _CHLHelpers.worldPickerVisible() then
+                            if not _NexoraHelpers.worldPickerVisible() then
                                 if name()~=target then error("Pemain memilih world lain saat Return") end
-                                local body=_CHLHelpers.getState()
+                                local body=_NexoraHelpers.getState()
                                 if body and not body.dead and body.active~=false
                                     and type(world.fg)=="table" and type(world.bg)=="table" then
                                     applyWorld();return
@@ -23381,8 +23389,8 @@ do
                     if accepted then
                         local deadline,stable=os.clock()+15,nil
                         while live() and os.clock()<deadline do
-                            local body=_CHLHelpers.getState()
-                            if name()==target and not _CHLHelpers.worldPickerVisible() and body and not body.dead
+                            local body=_NexoraHelpers.getState()
+                            if name()==target and not _NexoraHelpers.worldPickerVisible() and body and not body.dead
                                 and body.active~=false and type(world.fg)=="table" and type(world.bg)=="table" then
                                 stable=stable or os.clock()
                                 if os.clock()-stable>=1 then applyWorld();return end
@@ -23393,8 +23401,8 @@ do
                 end
                 error("World "..target.." belum terverifikasi setelah 3 percobaan")
             end)
-            if name()~="" and name()~=session.current and not _CHLHelpers.worldPickerVisible() then
-                local body=_CHLHelpers.getState()
+            if name()~="" and name()~=session.current and not _NexoraHelpers.worldPickerVisible() then
+                local body=_NexoraHelpers.getState()
                 if body and not body.dead and body.active~=false then pcall(applyWorld) end
             end
             config.Paused=session.previousConfigPaused or false
@@ -23502,7 +23510,7 @@ do
             return moved
         end
         local function progressed(data)
-            local body=_CHLHelpers.getState()
+            local body=_NexoraHelpers.getState()
             local signature=table.concat({data.world,data.mode or "",data.phase or "",
                 data.ready,data.growing,data.plantable,data.carriedSeeds,data.blocks,data.loot,
                 body and math.floor(body.x) or -1,body and math.floor(body.y) or -1},":")
@@ -23523,7 +23531,7 @@ do
                     session.progressAt=os.clock()
                     task.wait(0.25);continue
                 end
-                if _CHLHelpers.worldPickerVisible() then
+                if _NexoraHelpers.worldPickerVisible() then
                     session.awaitingWorld=true
                     if farm.running() then farm.stop("World picker | discard old navigation") end
                     local control=env.NexoraHubReturnControl
@@ -23545,13 +23553,13 @@ do
                     if farm.running() then farm.stop("Kunjungan manual di luar daftar rotasi") end
                     task.wait(1);continue
                 end
-                local body=_CHLHelpers.getState()
+                local body=_NexoraHelpers.getState()
                 if not body or body.dead or body.active==false
                     or type(world.fg)~="table" or type(world.bg)~="table" then
                     session.progressAt=os.clock();task.wait(0.5);continue
                 end
                 if session.current~=name() or session.awaitingWorld
-                    or not _CHLHelpers.sameWorldSession(session.worldFG) then
+                    or not _NexoraHelpers.sameWorldSession(session.worldFG) then
                     report("WORLD SESSION REFRESH "..name().." | reset route before resume")
                     applyWorld()
                 end
@@ -23683,13 +23691,13 @@ do
             if current~="" and not table.find(cfg.multiWorlds,current) then cfg.multiWorlds[#cfg.multiWorlds+1]=current end
             config.save(true);report("Daftar: "..table.concat(cfg.multiWorlds,", "))
         end})
-        _CHLHelpers.rotationAdvanced:Button({Title="Periksa world",Callback=function()
+        _NexoraHelpers.rotationAdvanced:Button({Title="Periksa world",Callback=function()
             session.snapshots={};session.cooldowns={}
             cfg.worldSchedule=nil;config.save(true)
             report("Snapshot world direset; world akan diperiksa saat dikunjungi")
         end})
         local startBox=tab:Section({Title="Mulai Rotasi",Box=true,Opened=true})
-        controls.toggle=_CHLHelpers.activities.toggle("rotation",startBox,{Title="Nyalakan Rotasi",
+        controls.toggle=_NexoraHelpers.activities.toggle("rotation",startBox,{Title="Nyalakan Rotasi",
             Desc="ON menjalankan daftar world. OFF menghentikan perjalanan dan pekerjaan Rotasi.",
             Value=false,Callback=function(value)
             if session.updating then return end
@@ -23702,9 +23710,9 @@ do
         local owner=env.NexoraHubBootGuard
         local lastStatus,lastChecks
         local function renderSetup()
-            local view=_CHLHelpers.rotationPresentation(_CHLHelpers.rotationSetupState(session),config.Language)
+            local view=_NexoraHelpers.rotationPresentation(_NexoraHelpers.rotationSetupState(session),config.Language)
             if view.status~=lastStatus then controls.info:SetDesc(view.status);lastStatus=view.status end
-            if view.setupStatus~=lastChecks then _CHLHelpers.rotationReadinessUI:SetDesc(view.setupStatus);lastChecks=view.setupStatus end
+            if view.setupStatus~=lastChecks then _NexoraHelpers.rotationReadinessUI:SetDesc(view.setupStatus);lastChecks=view.setupStatus end
         end
         renderSetup()
         task.spawn(function()
@@ -23713,8 +23721,8 @@ do
                 if env.NexoraHubBootGuard==owner then renderSetup() end
             end
         end)
-        _CHLHelpers.statusAfter(controls.info,controls.toggle)
-        _CHLHelpers.rotationAdvanced:Paragraph({Title="Titik Per World",Desc="Drop Seed, Drop Block dan Posisi Break memakai config world masing-masing. World diproses sesuai pekerjaan yang tersedia: tanam, panen, koleksi, atau PNB. World tanpa pekerjaan siap dilewati. Bentuk world bebas. Seed sumber dicek dari dropList saat tiba. OFF menghentikan Farm/PNB/perjalanan."})
+        _NexoraHelpers.statusAfter(controls.info,controls.toggle)
+        _NexoraHelpers.rotationAdvanced:Paragraph({Title="Titik Per World",Desc="Drop Seed, Drop Block dan Posisi Break memakai config world masing-masing. World diproses sesuai pekerjaan yang tersedia: tanam, panen, koleksi, atau PNB. World tanpa pekerjaan siap dilewati. Bentuk world bebas. Seed sumber dicek dari dropList saat tiba. OFF menghentikan Farm/PNB/perjalanan."})
         session.snapshot=function() return session.snapshots end
     end
     initializePremiumWorldRotation()
@@ -24011,7 +24019,7 @@ local function initializePremiumSurgery(policy)
             or 'Belum disimpan. Hadap ke tile pasien, lalu simpan.'
         pcall(function() patient:SetDesc(text) end)
     end
-    local function count(id) return _CHLHelpers.countItem(id) end
+    local function count(id) return _NexoraHelpers.countItem(id) end
     local function stocks()
         local values={'Surg-E '..count(4296),'Train-E '..count(8558)}
         for _,key in ipairs({'sponge','anesthetic','stitches','scalpel','ultrasound','antiseptic',
@@ -24038,13 +24046,13 @@ local function initializePremiumSurgery(policy)
             and p.x>=0 and p.y>=0 and p.x<world.w and p.y<world.h
     end
     local function playerTarget(expected)
-        local body=_CHLHelpers.getState()
+        local body=_NexoraHelpers.getState()
         if not body or body.dead then return nil,'Karakter belum siap' end
         local p={world=refs.worldKey(),x=math.floor(body.x)+(body.facing==-1 and -1 or 1),y=math.floor(body.y-.475)}
         local row=world.fg[p.y]
         if not validPoint(p) or not row or row[p.x]~=1256 then return nil,'Hadap ke Hospital Bed satu tile di depan' end
-        if not _CHLHelpers.inRange(body,p.x,p.y) then return nil,'Berdiri dekat Hospital Bed pasien' end
-        local root=_CHLHelpers.getUpvaluesSafe(refs.state)[1]
+        if not _NexoraHelpers.inRange(body,p.x,p.y) then return nil,'Berdiri dekat Hospital Bed pasien' end
+        local root=_NexoraHelpers.getUpvaluesSafe(refs.state)[1]
         if not root or not root.others or type(root.others.where)~='function' then return nil,'Posisi pasien belum tersedia' end
         local players=game:GetService('Players')
         local target
@@ -24098,11 +24106,11 @@ local function initializePremiumSurgery(policy)
     end
     local function connect()
         if netCall then return end
-        local root=_CHLHelpers.getUpvaluesSafe(refs.state)[1]
+        local root=_NexoraHelpers.getUpvaluesSafe(refs.state)[1]
         assert(type(root)=='table' and root.Shared and root.Shared.Ui,'Referensi Surgery belum tersedia')
         local surgery=require(root.Shared.Ui.SurgeryUI)
         nativeRoot,nativeModule=root,surgery
-        for _,v in pairs(_CHLHelpers.getUpvaluesSafe(surgery.mount)) do
+        for _,v in pairs(_NexoraHelpers.getUpvaluesSafe(surgery.mount)) do
             if type(v)=='table' and typeof(v.Net)=='Instance' then
                 local net=require(v.Net)
                 if type(net)=='table' and type(net.call)=='function' then netCall=net.call;return end
@@ -24112,7 +24120,7 @@ local function initializePremiumSurgery(policy)
     end
     local function showNative(state)
         if saved.showUI==false then return end
-        nativeView=nativeView or makeNativeSurgeryView(nativeRoot,nativeModule,_CHLHelpers.getUpvaluesSafe,accept)
+        nativeView=nativeView or makeNativeSurgeryView(nativeRoot,nativeModule,_NexoraHelpers.getUpvaluesSafe,accept)
         nativeView.mode(runtime.active and 'auto' or 'paused')
         nativeView.show(state,runtime.patientId or saved.patientId,runtime.playerName)
     end
@@ -24133,7 +24141,7 @@ local function initializePremiumSurgery(policy)
         if type(response)~='table' then runtime.uncertain=verb~='peek';return nil,tostring(message or response or 'Server menolak Surgery') end
         if verb~='peek' then runtime.uncertain=true end
         if verb=='use' or verb=='fix' or verb=='quit' then
-            local bag=_CHLHelpers.getGameInventory()
+            local bag=_NexoraHelpers.getGameInventory()
             if response.removed~=nil then
                 if (verb=='use' and response.removed~=a) or (verb~='use' and verb~='quit')
                     or not db[response.removed] or (verb=='quit' and quitCounts[response.removed]==nil) or not bag or type(bag.remove)~='function' then
@@ -24154,7 +24162,7 @@ local function initializePremiumSurgery(policy)
                 end
                 for _,item in pairs(response.add) do bag:add(item[1],item[2]) end
             end
-            if bag then _CHLHelpers.refreshInventoryGui(bag) end
+            if bag then _NexoraHelpers.refreshInventoryGui(bag) end
         end
         if verb~='peek' then
             if type(response.state)~='table' then runtime.uncertain=true;return nil,'State operasi tidak terbaca' end
@@ -24169,8 +24177,8 @@ local function initializePremiumSurgery(policy)
         return type(row)=='table' and row[p.x] or nil
     end
     local function prepare(p,revision,worldKey)
-        local body=_CHLHelpers.getState()
-        if not body or body.dead or not _CHLHelpers.inRange(body,p.x,p.y) then
+        local body=_NexoraHelpers.getState()
+        if not body or body.dead or not _NexoraHelpers.inRange(body,p.x,p.y) then
             return false,'Berdiri dekat tile pasien yang disimpan'
         end
         local id=tile(p)
@@ -24184,9 +24192,9 @@ local function initializePremiumSurgery(policy)
         local untilAt=os.clock()+2
         while live(revision,worldKey) and tile(p)~=saved.patientId and os.clock()<untilAt do task.wait(0.05) end
         if tile(p)~=saved.patientId then return false,'Pemasangan pasien belum terkonfirmasi; tidak diulang' end
-        local bag=_CHLHelpers.getGameInventory()
+        local bag=_NexoraHelpers.getGameInventory()
         if count(saved.patientId)>=before and bag and type(bag.remove)=='function' then
-            bag:remove(saved.patientId,1);_CHLHelpers.refreshInventoryGui(bag)
+            bag:remove(saved.patientId,1);_NexoraHelpers.refreshInventoryGui(bag)
         end
         return true
     end
@@ -24384,7 +24392,7 @@ local function initializePremiumSurgery(policy)
         if runtime.sessionWorld and not sessionValid() then runtime.stop('world berubah') end
         if runtime.active or runtime.pending or runtime.command or (runtime.lastState and not runtime.lastState.done) then report('Selesaikan pasien sebelum mengganti tile');return end
         if saved.patientId==1256 then report('Mode Player: hadap ke player di Hospital Bed satu tile di depan');return end
-        local body=_CHLHelpers.getState()
+        local body=_NexoraHelpers.getState()
         if not body or body.dead then report('Karakter belum siap');return end
         local p={world=refs.worldKey(),x=math.floor(body.x)+(body.facing==-1 and -1 or 1),y=math.floor(body.y-0.475)}
         if not validPoint(p) then report('Tile di luar world');return end
@@ -24399,7 +24407,7 @@ local function initializePremiumSurgery(policy)
         if on then local ok,why=runtime.start();if not ok then runtime.stop(why) end
         else runtime.stop('manual') end
     end})
-    _CHLHelpers.statusAfter(status,toggle)
+    _NexoraHelpers.statusAfter(status,toggle)
     group:Button({Title='Stop Auto Surg',Callback=function() runtime.stop('manual') end})
     group:Paragraph({Title='Penggunaan',Desc='Player: hadap ke pasien di Hospital Bed satu tile di depan; terdeteksi otomatis tanpa mengisi nama. Operasi player berhenti setelah satu hasil. Surg-E/Train-E: berdiri dekat tile pasien, hadap ke tile itu, lalu simpan. Robot pengganti dipasang dari inventory. Stop menjeda tanpa Give up. Pilih Lanjut Manual untuk memakai alat sendiri, atau Auto Surg untuk melanjutkan pasien. Give up mengakhiri pasien dan dapat memberi Malpractice.'})
     describePoint();stocks()
@@ -24419,7 +24427,7 @@ return function(d)
  local owner=env.NexoraHubBootGuard
  local previous=env.NexoraHubCalendarRuntime
  if previous and previous.destroy then previous.destroy()end
- local path='ChliseHub/calendar_'..d.player.UserId..'.json'
+ local path='NexoraHub/calendar_'..d.player.UserId..'.json'
  local saved={}
  pcall(function()if d.files.isfile(path)then saved=d.http:JSONDecode(d.files.readfile(path))end end)
  if type(saved)~='table'then saved={}end
@@ -24433,7 +24441,7 @@ return function(d)
  local function tr(id,en)return config.Language=='en'and en or id end
  local function alive()return not disposed and env.NexoraHubCalendarRuntime==r and env.NexoraHubBootGuard==owner and owner.state~='stopped'end
  local function save()
-  if not d.files.isfolder('ChliseHub')then d.files.makefolder('ChliseHub')end
+  if not d.files.isfolder('NexoraHub')then d.files.makefolder('NexoraHub')end
   d.files.writefile(path,d.http:JSONEncode({schema=1,enabled=r.enabled,uncertain=r.uncertain,token=r.token,bought=r.bought}))
  end
  local function report(id,en)
@@ -24577,14 +24585,14 @@ end
  env.NexoraHubEventRuntime=nil
  config.Event.handoff=nil
  if config.Activities.states then config.Activities.states.event=false end
- local mounted,why=pcall(mount,{env=env,H=_CHLHelpers,config=config,player=player,Window=Window,job=game.JobId,
+ local mounted,why=pcall(mount,{env=env,H=_NexoraHelpers,config=config,player=player,Window=Window,job=game.JobId,
   http=game:GetService('HttpService'),task=task,now=os.clock,
   files={isfile=isfile,readfile=readfile,isfolder=isfolder,makefolder=makefolder,writefile=writefile},
   stock=function()return workspace:GetAttribute('StockLeft_growblox_calendar')end,
   stockChanged=workspace:GetAttributeChangedSignal('StockLeft_growblox_calendar'),
   ready=function()
-   local state=_CHLHelpers.getState()
-   return state and not state.dead and state.active~=false and not _CHLHelpers.worldPickerVisible()and tostring(world.name or '')~=''
+   local state=_NexoraHelpers.getState()
+   return state and not state.dead and state.active~=false and not _NexoraHelpers.worldPickerVisible()and tostring(world.name or '')~=''
   end,
   context=function()
    local v=env.NexoraHubVendingRuntime
@@ -25022,7 +25030,7 @@ end
 end
 
 end)()
-_CHLHelpers.deliveryDropTrip=(function()
+_NexoraHelpers.deliveryDropTrip=(function()
 return function(env,H,c,p,id,n,live,beforeDrop,options)
  local world=c.world
  local function ready() return live() and tostring(world.name or ''):upper()==p.world end
@@ -25385,7 +25393,7 @@ return function(d,P,W,createAdapter)
     if previous and previous.destroy then previous.destroy('reload') end
     local http=game:GetService('HttpService')
     local input=game:GetService('UserInputService')
-    local path='ChliseHub/vending_'..d.player.UserId..'.json'
+    local path='NexoraHub/vending_'..d.player.UserId..'.json'
     local stored={}
     pcall(function() if isfile(path) then stored=http:JSONDecode(readfile(path)) end end)
     if type(stored)~='table' then stored={} end
@@ -25410,7 +25418,7 @@ return function(d,P,W,createAdapter)
     end
     local function persist()
         return pcall(function()
-            if not isfolder('ChliseHub') then makefolder('ChliseHub') end
+            if not isfolder('NexoraHub') then makefolder('NexoraHub') end
             writefile(path,http:JSONEncode({schema=1,settings=P.clean(saved),transfer=r.transfer}))
         end)
     end
@@ -25812,9 +25820,9 @@ return function(d,P,W,createAdapter)
                 frame.AnchorPoint=Vector2.new(.5,1)
                 local corner=Instance.new('UICorner');corner.CornerRadius=UDim.new(0,6);corner.Parent=frame
                 local label=Instance.new('TextLabel');label.Name='Index';label.Size=UDim2.fromScale(1,1);label.BackgroundTransparency=1
-                label.TextColor3=Color3.fromRGB(255,255,255);label.Font=Enum.Font.GothamBold;label.TextSize=12;label.Parent=frame
+                label.TextColor3=Color3.fromRGB(255,255,255);label.FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold);label.TextSize=12;label.Parent=frame
                 local arrow=Instance.new('TextLabel');arrow.Name='Arrow';arrow.Size=UDim2.fromOffset(24,20);arrow.Position=UDim2.new(.5,-12,1,-1)
-                arrow.BackgroundTransparency=1;arrow.Text='▼';arrow.TextSize=19;arrow.TextColor3=Color3.fromRGB(255,122,0);arrow.TextStrokeTransparency=.5;arrow.Parent=frame
+                arrow.BackgroundTransparency=1;arrow.Text='▼';arrow.TextSize=19;arrow.TextColor3=Color3.fromRGB(255,255,255);arrow.TextStrokeTransparency=.5;arrow.Parent=frame
                 frame.Parent=marksGui;marks[visible]=frame
             end
             local scale=c.viewScale.Scale
@@ -25865,11 +25873,11 @@ return function(d,P,W,createAdapter)
 end
 
 end)()
-local ok,result=pcall(mountVending,{env=env,helpers=_CHLHelpers,Window=Window,config=config,refs=refs,
+local ok,result=pcall(mountVending,{env=env,helpers=_NexoraHelpers,Window=Window,config=config,refs=refs,
  player=player,playerGui=playerGui},VendingPolicy,createVendingWorker(VendingPolicy),createVendingAdapter)
 if not ok then warn("[NX VENDING] Startup:",result) end
-if _CHLHelpers.mountShop then
- local mounted,why=pcall(_CHLHelpers.mountShop)
+if _NexoraHelpers.mountShop then
+ local mounted,why=pcall(_NexoraHelpers.mountShop)
  if not mounted then warn("[NX SHOP] Startup:",why) end
 end
 end
@@ -25923,7 +25931,7 @@ end)()
 return function(d,P)
  local env,H,config,refs=d.env,d.helpers,d.config,d.refs
  local http=game:GetService('HttpService')
- local path='ChliseHub/seed_surplus_'..d.player.UserId..'.json'
+ local path='NexoraHub/seed_surplus_'..d.player.UserId..'.json'
  local stored={}
  pcall(function() if isfile(path) then stored=http:JSONDecode(readfile(path)) end end)
  if type(stored)~='table' then stored={} end
@@ -25944,7 +25952,7 @@ return function(d,P)
  end
  r.report=report
  local function persist()
-  if not isfolder('ChliseHub') then makefolder('ChliseHub') end
+  if not isfolder('NexoraHub') then makefolder('NexoraHub') end
   writefile(path,http:JSONEncode({schema=1,enabled=r.enabled,keep=r.keep,plan=r.plan,useShop=r.useShop,customPoint=r.customPoint}))
  end
  local function point(p)
@@ -26132,7 +26140,7 @@ return function(d,P)
  return r
 end
 end)()
- local ok,why=pcall(mount,{env=env,helpers=_CHLHelpers,config=config,refs=refs,Window=Window,player=player},policy)
+ local ok,why=pcall(mount,{env=env,helpers=_NexoraHelpers,config=config,refs=refs,Window=Window,player=player},policy)
  if not ok then warn('[NX SEED SURPLUS] Startup:',why) end
 end
 
@@ -26914,7 +26922,7 @@ end
 end
 
     end)()
-    mount({env=env,H=_CHLHelpers,world=world,db=db,config=config,Window=Window,minBreak=1,
+    mount({env=env,H=_NexoraHelpers,world=world,db=db,config=config,Window=Window,minBreak=1,
         delay=function() return breakSpeed/1000 end,
         paused=function() return running or breakRunning or dropPause or guardPaused
             or (refs.eventBusy and refs.eventBusy()) end},policy)
@@ -27091,10 +27099,10 @@ return function(d)
     }
 end
     end)()
-    local adapter=createAdapter({refs=refs,H=_CHLHelpers,config=config,player=player,
+    local adapter=createAdapter({refs=refs,H=_NexoraHelpers,config=config,player=player,
         chatService=game:GetService('TextChatService')})
     createChat({env=env,config=config,Window=Window,target=adapter.target,send=adapter.send,
-        statusAfter=_CHLHelpers.statusAfter})
+        statusAfter=_NexoraHelpers.statusAfter})
 end
 
 do
@@ -27109,7 +27117,7 @@ do
             if type(value)=="table" then value=value.Value or value[1] end
             if value~="Bahasa Indonesia" and value~="English" then return end
             config.Language=value=="English" and "en" or "id"
-            _CHLHelpers.locale:SetLanguage(config.Language)
+            _NexoraHelpers.locale:SetLanguage(config.Language)
             local saved=config.save(true)
             status:SetDesc(saved and "Bahasa tersimpan." or "Bahasa diterapkan; gagal menyimpan. Coba Save Config Now.")
         end})
@@ -27370,9 +27378,9 @@ return function(d,P)
 end
 
 end)()
-        mount({env=env,H=_CHLHelpers,world=world,refs=refs,config=config,Window=Window,
-            player=player,playerGui=playerGui,tab=tab,folder="ChliseHub"},
-            _CHLHelpers.portableConfig,display,policy,transfer)
+        mount({env=env,H=_NexoraHelpers,world=world,refs=refs,config=config,Window=Window,
+            player=player,playerGui=playerGui,tab=tab,folder="NexoraHub"},
+            _NexoraHelpers.portableConfig,display,policy,transfer)
     end
 
 end
@@ -27384,8 +27392,8 @@ statusLabel = PlaceBox:Paragraph({
     Title = "Status Auto Place",
     Desc = "OFF | Speed: 140ms"
 })
-_CHLHelpers.statusAfter(statusLabel,toggleControl)
-_CHLHelpers.applyStatusLayout()
+_NexoraHelpers.statusAfter(statusLabel,toggleControl)
+_NexoraHelpers.applyStatusLayout()
 
 print("")
 print("====================================")
@@ -27537,7 +27545,7 @@ return function(d,P)
  local isfile,readfile,isfolder,makefolder,writefile=files.isfile,files.readfile,files.isfolder,files.makefolder,files.writefile
  local env,H,config,refs,window=d.env,d.H,d.config,d.refs,d.window
  local http=game:GetService('HttpService')
- local path='ChliseHub/world_transport_'..d.player.UserId..'.json'
+ local path='NexoraHub/world_transport_'..d.player.UserId..'.json'
  local old=env.NexoraHubWorldTransport
  if old and old.destroy then old.destroy('reload')end
  local saved={};pcall(function()if isfile(path)then saved=http:JSONDecode(readfile(path))end end)
@@ -27580,7 +27588,7 @@ return function(d,P)
  local function alive()return not disposed and env.NexoraHubWorldTransport==r and env.NexoraHubBootGuard==owner and owner.state~='stopped'end
  local function tr(id,en)return config.Language=='en'and en or id end
  local function persist()
-  if not isfolder('ChliseHub')then makefolder('ChliseHub')end
+  if not isfolder('NexoraHub')then makefolder('NexoraHub')end
   writefile(path,http:JSONEncode({schema=1,source=r.source,target=r.target,mode=r.mode,amount=r.amount,enabled=r.wanted,plan=r.plan}))
  end
  local function report(text)
@@ -27745,9 +27753,9 @@ return function(d,P)
   a.drops=function()return refs.world.dropList()end
   local rawTake=refs.world.takeDrop
   pickupOriginal=rawTake;pickupBlock=function()return 0 end;refs.world.takeDrop=pickupBlock
-  local pickupGuard=_CHLHelpers.withPickupPaused
+  local pickupGuard=_NexoraHelpers.withPickupPaused
   local displayDelivery=(function()
-return _CHLHelpers.makeDisplayDelivery
+return _NexoraHelpers.makeDisplayDelivery
   end)()({a=a,r=r,world=refs.world,H={release=function()
    local nav=env.NexoraHubFarmRuntime
    if nav and nav.releaseTouch then nav.releaseTouch()end
@@ -28158,7 +28166,7 @@ end
 end
 
  end)()
- local ok,why=pcall(mount,{env=env,H=_CHLHelpers,refs=refs,config=config,window=Window,player=player},P)
+ local ok,why=pcall(mount,{env=env,H=_NexoraHelpers,refs=refs,config=config,window=Window,player=player},P)
  if not ok then warn('[NX WORLD TO WORLD]',why)end
 end
 
@@ -28307,7 +28315,7 @@ return function(d,P)
  local pulse=assert(d.pulse,"Dirt punch scheduler belum siap")
  local env,H,config,world=d.env,d.H,d.config,d.refs.world
  local http=game:GetService('HttpService')
- local path='ChliseHub/dirt_supply_'..d.player.UserId..'.json'
+ local path='NexoraHub/dirt_supply_'..d.player.UserId..'.json'
  local owner=env.NexoraHubBootGuard
  local old=env.NexoraHubDirtSupply;if old and old.destroy then old.destroy()end
  local stored={};pcall(function()if isfile(path)then stored=http:JSONDecode(readfile(path))end end)
@@ -28338,7 +28346,7 @@ return function(d,P)
  local disposed=false
  local function alive()return not disposed and env.NexoraHubDirtSupply==r and env.NexoraHubBootGuard==owner and owner.state~='stopped'end
  local function save()
-  if not isfolder('ChliseHub')then makefolder('ChliseHub')end
+  if not isfolder('NexoraHub')then makefolder('NexoraHub')end
   writefile(path,http:JSONEncode({schema=2,used=r.used,source=r.source,sourceSweep=r.sourceSweep,plan=r.plan,homeCycle=r.homeCycle}))
  end
  local displayedOn,displayedText
@@ -28546,7 +28554,7 @@ return function(d,P)
 end
 
  end)()
- local ok,why=pcall(mount,{env=env,H=_CHLHelpers,config=config,refs=refs,db=db,player=player,pulse=(function()
+ local ok,why=pcall(mount,{env=env,H=_NexoraHelpers,config=config,refs=refs,db=db,player=player,pulse=(function()
 return function()
  local focus,nextAt=nil,0
  local r={}
@@ -28638,7 +28646,7 @@ return P
 
  end)()
  local display=(function()
-return _CHLHelpers.makeDisplayDelivery
+return _NexoraHelpers.makeDisplayDelivery
 
  end)()
  local mount=(function()
@@ -28647,7 +28655,7 @@ return function(d,P,makeDisplay,makeCatalog)
  local game,task=d.game or game,d.task or task
  local files=d.files or {isfile=isfile,readfile=readfile,isfolder=isfolder,makefolder=makefolder,writefile=writefile}
  local http=game:GetService('HttpService')
- local path='ChliseHub/item_rules_'..d.player.UserId..'.json'
+ local path='NexoraHub/item_rules_'..d.player.UserId..'.json'
  local saved={}
  pcall(function()if files.isfile(path)then saved=http:JSONDecode(files.readfile(path))end end)
  local old=env.NexoraHubItemRules
@@ -28674,7 +28682,7 @@ return function(d,P,makeDisplay,makeCatalog)
  end
  r.report=report
  local function persist()
-  if not files.isfolder('ChliseHub')then files.makefolder('ChliseHub')end
+  if not files.isfolder('NexoraHub')then files.makefolder('NexoraHub')end
   files.writefile(path,http:JSONEncode({schema=1,enabled=r.enabled,rules=r.rules,point=r.point,plan=r.plan}))
  end
  local function sync(a,id,n)
@@ -28970,7 +28978,7 @@ return function(d,P,makeDisplay,makeCatalog)
 end
 
  end)()
- local ok,why=pcall(mount,{env=env,H=_CHLHelpers,config=config,refs=refs,db=db,Window=Window,
+ local ok,why=pcall(mount,{env=env,H=_NexoraHelpers,config=config,refs=refs,db=db,Window=Window,
   player=player,paused=function()return guardPaused end},P,display,(function()
 return function(db)
  local names={'Earth Essence','Fire Essence','Water Essence','Wind Essence','Fissure','Obsidian','Waterfall','Aurora','Wiggly Worm','Hidden Door','Anemone'}
@@ -29112,7 +29120,7 @@ return function(d,P)
  local task=d.task or task
  local files=d.files or {isfile=isfile,readfile=readfile,isfolder=isfolder,makefolder=makefolder,writefile=writefile}
  local http=(d.game or game):GetService('HttpService')
- local path='ChliseHub/massing_'..d.player.UserId..'.json'
+ local path='NexoraHub/massing_'..d.player.UserId..'.json'
  local defaults={a=nil,b=nil,result=nil,world=nil,area=nil,reserve=0,target=0,done=0}
  local saved={enabled=false,settings=table.clone(defaults),pending=nil}
  pcall(function()if files.isfile(path)then saved=http:JSONDecode(files.readfile(path))end end)
@@ -29131,7 +29139,7 @@ return function(d,P)
   if controls.status then controls.status:SetDesc(r.status)end
  end
  local function save()
-  if not files.isfolder('ChliseHub')then files.makefolder('ChliseHub')end
+  if not files.isfolder('NexoraHub')then files.makefolder('NexoraHub')end
   files.writefile(path,http:JSONEncode({schema=1,enabled=r.wanted,settings=r.settings,pending=r.pending}))
  end
  local function name()return tostring(world.name or ''):upper()end
@@ -29351,7 +29359,7 @@ return function(d,P)
 end
 
 end)()
- local d={env=env,H=_CHLHelpers,config=config,refs=refs,db=db,Window=Window,player=player,
+ local d={env=env,H=_NexoraHelpers,config=config,refs=refs,db=db,Window=Window,player=player,
   paused=function()return guardPaused or config.Paused end,now=os.clock}
  local ok,why=pcall(function()
   d.bind,d.recipe=native(d)
@@ -29371,7 +29379,7 @@ do
             local ok,err=pcall(fn,"hub closed")
             if not ok then failures[#failures+1]=name..": "..tostring(err) end
         end
-        _CHLHelpers.activities.clear()
+        _NexoraHelpers.activities.clear()
         if not config.Paused then cleanup("save config",function() config.save(true) end) end
         if env.NexoraHubAutoExecuteRuntime then cleanup("Auto Execute",env.NexoraHubAutoExecuteRuntime.stop) end
         if env.NexoraHubDisplayRuntime then cleanup("Display",env.NexoraHubDisplayRuntime.destroy)end
@@ -29387,9 +29395,9 @@ do
         end
         local nav=env.NexoraHubWorldBuilderNav
         if type(nav)=="table" then cleanup("movement",nav.cancel) end
-        cleanup("Auto Place",_CHLHelpers.stopAuto)
-        cleanup("Auto Collect",_CHLHelpers.stopCollect)
-        cleanup("Auto Break",_CHLHelpers.breakStop)
+        cleanup("Auto Place",_NexoraHelpers.stopAuto)
+        cleanup("Auto Collect",_NexoraHelpers.stopCollect)
+        cleanup("Auto Break",_NexoraHelpers.breakStop)
         env.NexoraHubGridStop=true
         for _,name in ipairs({"NexoraHubGridToken","NexoraHubCollectGeneration",
             "NexoraHubBreakGeneration","NexoraHubFarmGeneration","NexoraHubDropGeneration",
@@ -29423,7 +29431,7 @@ do
     local owner=env.NexoraHubBootGuard
     local http=game:GetService("HttpService")
     local UIS=game:GetService("UserInputService")
-    local path="ChliseHub/goto_"..player.UserId..".json"
+    local path="NexoraHub/goto_"..player.UserId..".json"
     local state={world="",minimized=false}
     pcall(function()
         if isfile(path) then
@@ -29440,14 +29448,14 @@ do
     end)
     local function save()
         pcall(function()
-            if not isfolder("ChliseHub") then makefolder("ChliseHub") end
+            if not isfolder("NexoraHub") then makefolder("NexoraHub") end
             writefile(path,http:JSONEncode(state))
         end)
     end
     local G={active=true,connections={}}
     env.NexoraHubGoTo=G
-    local C={bg=Color3.fromRGB(14,14,14),stroke=Color3.fromRGB(255,122,0),text=Color3.fromRGB(255,255,255),
-        dim=Color3.fromRGB(225,225,225),go=Color3.fromRGB(255,122,0),field=Color3.fromRGB(8,8,8)}
+    local C={bg=Color3.fromRGB(14,14,14),stroke=Color3.fromRGB(255,255,255),text=Color3.fromRGB(255,255,255),
+        dim=Color3.fromRGB(225,225,225),go=Color3.fromRGB(255,255,255),field=Color3.fromRGB(8,8,8)}
     local gui=Instance.new("ScreenGui")
     gui.Name="NexoraHubGoTo"
     gui.ResetOnSpawn=false
@@ -29471,7 +29479,7 @@ do
     header.Position=UDim2.fromOffset(10,3)
     header.BackgroundTransparency=1
     header.AutoButtonColor=false
-    header.Font=Enum.Font.GothamBold
+    header.FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold)
     header.TextSize=12
     header.TextColor3=C.text
     header.TextXAlignment=Enum.TextXAlignment.Left
@@ -29484,7 +29492,7 @@ do
     mini.Position=UDim2.new(1,-4,0,3)
     mini.Size=UDim2.fromOffset(28,24)
     mini.BackgroundTransparency=1
-    mini.Font=Enum.Font.GothamBold
+    mini.FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold)
     mini.TextSize=16
     mini.TextColor3=C.dim
     mini.Text="-"
@@ -29496,7 +29504,7 @@ do
     box.BackgroundColor3=C.field
     box.BorderSizePixel=0
     box.ClearTextOnFocus=false
-    box.Font=Enum.Font.GothamBold
+    box.FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold)
     box.TextSize=12
     box.TextColor3=C.text
     box.PlaceholderText="World name"
@@ -29514,7 +29522,7 @@ do
     go.Size=UDim2.fromOffset(50,26)
     go.BackgroundColor3=C.go
     go.BorderSizePixel=0
-    go.Font=Enum.Font.GothamBold
+    go.FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold)
     go.TextSize=12
     go.TextColor3=C.text
     go.Text="GO"
@@ -29527,7 +29535,7 @@ do
     reload.Size=UDim2.fromOffset(26,26)
     reload.BackgroundColor3=C.field
     reload.BorderSizePixel=0
-    reload.Font=Enum.Font.GothamBold
+    reload.FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold)
     reload.TextSize=12
     reload.TextColor3=C.text
     reload.Text=""
@@ -29558,7 +29566,7 @@ do
     pill.Size=UDim2.fromOffset(62,26)
     pill.BackgroundColor3=C.bg
     pill.BorderSizePixel=0
-    pill.Font=Enum.Font.GothamBold
+    pill.FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold)
     pill.TextSize=12
     pill.TextColor3=C.text
     pill.Text="Go To"
@@ -29596,7 +29604,7 @@ do
     local function currentWorld()
         local ok,n=pcall(rawget,world,"name")
         if not ok or type(n)~="string" or n=="" then return nil end
-        local body=_CHLHelpers.getState()
+        local body=_NexoraHelpers.getState()
         if not body or body.dead or body.active==false then return nil end
         return n
     end
@@ -29607,7 +29615,7 @@ do
         if name=="" or #name>24 or not name:match("^[A-Z0-9_%-]+$") then
             status("Nama world tidak valid",3);return
         end
-        local function atWorld(n) return currentWorld()==n and not _CHLHelpers.worldPickerVisible() end
+        local function atWorld(n) return currentWorld()==n and not _NexoraHelpers.worldPickerVisible() end
         if atWorld(name) then status("Sudah di "..name,3);return end
         busy=true
         box.Text=name
@@ -29630,10 +29638,10 @@ do
             if not ok and G.active then
                 status("Lewat menu world...",20)
                 local leave=env.NexoraHubLeaveCurrentWorld
-                if not _CHLHelpers.worldPickerVisible() and type(leave)=="function" then pcall(leave) end
+                if not _NexoraHelpers.worldPickerVisible() and type(leave)=="function" then pcall(leave) end
                 local deadline=os.clock()+8
-                while G.active and os.clock()<deadline and not _CHLHelpers.worldPickerVisible() do task.wait(0.2) end
-                if _CHLHelpers.worldPickerVisible() and type(enter)=="function" then pcall(enter,name) end
+                while G.active and os.clock()<deadline and not _NexoraHelpers.worldPickerVisible() do task.wait(0.2) end
+                if _NexoraHelpers.worldPickerVisible() and type(enter)=="function" then pcall(enter,name) end
                 ok=arrived(15)
             end
             busy=false
@@ -29722,8 +29730,8 @@ do
     print("[NX GO TO] ready | last world",state.world~="" and state.world or "-")
 end
 
-_CHLHelpers.notifyStep("Auto Place / Break / Collect UI", true, "kontrol siap, fitur belum diuji")
-_CHLHelpers.notifyStep("NexoraHub "..env.NexoraHubDisplayVersion.." startup", true)
+_NexoraHelpers.notifyStep("Auto Place / Break / Collect UI", true, "kontrol siap, fitur belum diuji")
+_NexoraHelpers.notifyStep("NexoraHub "..env.NexoraHubDisplayVersion.." startup", true)
 do
     local guard = env.NexoraHubBootGuard
     if type(guard)=="table" and guard.version==env.NexoraHubDisplayVersion then
@@ -29732,12 +29740,12 @@ do
         print("[NEXORAHUB]",env.NexoraHubDisplayVersion,"READY | single-instance | PHASE FARM + AUTO DROP")
     end
 end
-_CHLHelpers.hideStartupStatus()
+_NexoraHelpers.hideStartupStatus()
 print("World:", refs.world ~= nil)
 print("Inventory:", refs.inv ~= nil)
 print("Player:", refs.state ~= nil)
 print("Place:", refs.place ~= nil)
-print("ItemDB:", _CHLHelpers.validDB(db))
+print("ItemDB:", _NexoraHelpers.validDB(db))
 print("Animation Arm:", Anim.fn ~= nil)
 print("Particle FX:", Anim.particles ~= nil)
 print("Auto Place: 5x5 PLAYER-RELATIVE grid")
