@@ -267,8 +267,8 @@ function UI:CreateWindow(options)
     local main=new("Frame",{Name="Main",Size=UDim2.fromOffset(600,390),
         AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),
         BackgroundColor3=theme.Main,BorderSizePixel=0,ClipsDescendants=true},bounds)
-    corner(main,14)
-    local glow=outline(main);glow.Color=theme.Red;glow.Thickness=2
+    corner(main,16)
+    local glow=outline(main);glow.Color=Color3.fromRGB(70,70,70);glow.Thickness=1
     window.UIElements.Main=main
     local header=new("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,58)},main)
     local mark=logo(header,34); mark.Position=UDim2.fromOffset(18,12)
@@ -287,28 +287,64 @@ function UI:CreateWindow(options)
     connect(heading:GetPropertyChangedSignal("TextSize"),alignVersion)
     alignVersion()
     if options.Premium==true then
-        text(header,"PREMIUM",11,{
-            Position=UDim2.new(1,-210,0,18),Size=UDim2.fromOffset(78,23),
-            BackgroundTransparency=1,TextColor3=theme.Muted,
-            FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),TextXAlignment=Enum.TextXAlignment.Right})
+        local badge=new("Frame",{Name="PremiumBadge",BackgroundColor3=theme.Text,BorderSizePixel=0,
+            Position=UDim2.new(1,-300,0,17),Size=UDim2.fromOffset(72,24)},header)
+        corner(badge,12)
+        text(badge,"PREMIUM",10,{Size=UDim2.fromScale(1,1),TextColor3=Color3.new(0,0,0),
+            TextXAlignment=Enum.TextXAlignment.Center})
     end
-    local minimize=button(header,"−",{BackgroundTransparency=1,
-        Position=UDim2.new(1,-124,0,8),Size=UDim2.fromOffset(36,40),TextSize=23})
-    local maximize=button(header,"□",{BackgroundTransparency=1,
-        Position=UDim2.new(1,-84,0,8),Size=UDim2.fromOffset(36,40),TextSize=22})
-    local close=button(header,"×",{BackgroundTransparency=1,
-        Position=UDim2.new(1,-44,0,8),Size=UDim2.fromOffset(36,40),TextSize=25})
+    local function chromeButton(symbol,x,size)
+        local b=button(header,symbol,{BackgroundColor3=Color3.fromRGB(24,24,24),
+            Position=UDim2.new(1,x,0,14),Size=UDim2.fromOffset(30,30),TextSize=size})
+        corner(b,8)
+        return b
+    end
+    local minimize=chromeButton("−",-112,18)
+    local maximize=chromeButton("□",-76,15)
+    local close=chromeButton("×",-40,20)
+    -- Language switch (ID | EN). Loader sets window.LanguageHandler.
+    local langFrame=new("Frame",{Name="LanguageSwitch",BackgroundColor3=Color3.fromRGB(24,24,24),
+        BorderSizePixel=0,Position=UDim2.new(1,-196,0,14),Size=UDim2.fromOffset(72,30)},header)
+    corner(langFrame,8)
+    local langButtons={}
+    for i,code in ipairs({"id","en"}) do
+        local b=button(langFrame,string.upper(code),{Name="Lang_"..code,
+            Position=UDim2.fromOffset(3+(i-1)*33,3),Size=UDim2.fromOffset(33,24),
+            BackgroundColor3=theme.Text,BackgroundTransparency=1,AutoButtonColor=false,TextSize=12})
+        corner(b,6)
+        langButtons[code]=b
+    end
+    function window:SetLanguageIndicator(code)
+        code=code=="en" and "en" or "id"
+        self.Language=code
+        for key,b in pairs(langButtons) do
+            local on=key==code
+            b.BackgroundTransparency=on and 0 or 1
+            b.TextColor3=on and Color3.new(0,0,0) or theme.Muted
+        end
+    end
+    for code,b in pairs(langButtons) do
+        connect(b.Activated,function()
+            window:SetLanguageIndicator(code)
+            if window.LanguageHandler then
+                local ok,err=pcall(window.LanguageHandler,code)
+                if not ok then warn("[NexoraUI] Language:",err) end
+            end
+        end)
+    end
+    window:SetLanguageIndicator("id")
     new("Frame",{BorderSizePixel=0,BackgroundColor3=theme.Line,
         Position=UDim2.fromOffset(0,57),Size=UDim2.new(1,0,0,1)},main)
     local sidebar=new("ScrollingFrame",{Name="Sidebar",BackgroundTransparency=1,
         BorderSizePixel=0,Position=UDim2.fromOffset(0,58),Size=UDim2.new(0,204,1,-58),
         CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollBarThickness=3,
         ScrollBarImageColor3=theme.Red},main)
-    padding(sidebar,8);list(sidebar,3)
-    local divider=new("Frame",{BorderSizePixel=0,BackgroundColor3=theme.Line,
+    padding(sidebar,8);list(sidebar,4)
+    local divider=new("Frame",{BorderSizePixel=0,BackgroundColor3=theme.Line,BackgroundTransparency=1,
         Position=UDim2.fromOffset(204,58),Size=UDim2.new(0,1,1,-58)},main)
-    local content=new("Frame",{Name="Content",BackgroundTransparency=1,
-        Position=UDim2.fromOffset(205,58),Size=UDim2.new(1,-205,1,-58)},main)
+    local content=new("Frame",{Name="Content",BackgroundColor3=Color3.fromRGB(11,11,11),BackgroundTransparency=0,
+        BorderSizePixel=0,ClipsDescendants=true,Position=UDim2.fromOffset(205,64),Size=UDim2.new(1,-213,1,-72)},main)
+    corner(content,12)
     local restore=button(gui,"",{Name="OpenNexoraHub",BackgroundTransparency=1,
         Position=UDim2.fromOffset(18,110),Size=UDim2.fromOffset(56,56),Visible=false})
     restore.Parent=bounds
@@ -341,8 +377,8 @@ function UI:CreateWindow(options)
         local sidebarWidth=168
         sidebar.Size=UDim2.new(0,sidebarWidth,1,-58)
         divider.Position=UDim2.fromOffset(sidebarWidth,58)
-        content.Position=UDim2.fromOffset(sidebarWidth+1,58)
-        content.Size=UDim2.new(1,-sidebarWidth-1,1,-58)
+        content.Position=UDim2.fromOffset(sidebarWidth+2,64)
+        content.Size=UDim2.new(1,-sidebarWidth-10,1,-72)
         resizeHandle.Size=UDim2.fromOffset(32,32)
         for i,line in ipairs(gripLines) do
             line.Size=UDim2.fromOffset(4+i*3,1)
@@ -426,14 +462,14 @@ function UI:CreateWindow(options)
             Size=UDim2.new(1,-24,1,-24),BackgroundColor3=theme.Main,BorderSizePixel=0,ZIndex=31},overlay)
         new("UISizeConstraint",{MaxSize=Vector2.new(380,190)},dialog)
         corner(dialog,10);outline(dialog).Color=theme.Red
-        text(dialog,"Close NexoraHub?",16,{Position=UDim2.fromOffset(16,12),
+        text(dialog,"Tutup NexoraHub?",16,{Position=UDim2.fromOffset(16,12),
             Size=UDim2.new(1,-32,0,26),FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),ZIndex=32})
-        local message=text(dialog,"Stop all running NexoraHub features and close the UI?",13,{
+        local message=text(dialog,"Hentikan semua fitur NexoraHub yang berjalan dan tutup tampilan?",13,{
             Position=UDim2.fromOffset(16,45),Size=UDim2.new(1,-32,1,-111),
             TextWrapped=true,TextColor3=theme.Muted,ZIndex=32})
-        local cancel=button(dialog,"Cancel",{Position=UDim2.new(0,16,1,-54),
+        local cancel=button(dialog,"Batal",{Position=UDim2.new(0,16,1,-54),
             Size=UDim2.new(0.5,-22,0,38),ZIndex=32})
-        local confirm=button(dialog,"Stop & Close",{Position=UDim2.new(0.5,6,1,-54),
+        local confirm=button(dialog,"Hentikan & Tutup",{Position=UDim2.new(0.5,6,1,-54),
             Size=UDim2.new(0.5,-22,0,38),BackgroundColor3=theme.Red,TextColor3=Color3.new(0,0,0),ZIndex=32})
         corner(cancel,6);corner(confirm,6)
         cancel.Activated:Connect(function()
@@ -442,13 +478,13 @@ function UI:CreateWindow(options)
         end)
         confirm.Activated:Connect(function()
             if self.Closing then return end
-            if not self.CloseHandler then message.Text="NexoraHub is still loading. Try again shortly.";return end
+            if not self.CloseHandler then message.Text="NexoraHub masih memuat. Coba lagi sebentar lagi.";return end
             self.Closing=true
-            message.Text="Stopping NexoraHub..."
+            message.Text="Menghentikan NexoraHub..."
             local ok,err=pcall(self.CloseHandler)
             if not ok then
                 self.Closing=false
-                message.Text="Could not finish stopping. Try Stop & Close again."
+                message.Text="Gagal menghentikan sepenuhnya. Coba Hentikan & Tutup lagi."
                 warn("[NexoraUI] Shutdown:",err)
                 return
             end
@@ -471,9 +507,9 @@ function UI:CreateWindow(options)
         local title=config.Title
         if self.Tabs[title] then return self.Tabs[title] end
         local index=tabOrder[title]
-        local row=button(sidebar,"",{Size=UDim2.new(1,0,0,40),
-            LayoutOrder=index or 100,BackgroundTransparency=1})
-        corner(row,7)
+        local row=button(sidebar,"",{Size=UDim2.new(1,0,0,38),
+            LayoutOrder=index or 100,BackgroundTransparency=1,AutoButtonColor=false})
+        corner(row,10)
         local accent=new("Frame",{BorderSizePixel=0,BackgroundColor3=theme.Red,
             Size=UDim2.fromOffset(3,28),Position=UDim2.fromOffset(0,6),Visible=false},row)
         local premiumIndex=options.Premium==true and premiumIconMap[title]
@@ -483,28 +519,30 @@ function UI:CreateWindow(options)
             local cell=premiumIndex-1
             tabIcon=new("ImageLabel",{Name="PremiumTabIcon",BackgroundTransparency=1,Image=premiumImage,
                 ImageRectOffset=Vector2.new((cell%5)*48,math.floor(cell/5)*48),ImageRectSize=Vector2.new(48,48),
-                Position=UDim2.fromOffset(10,7),Size=UDim2.fromOffset(26,26),ImageColor3=theme.Muted},row)
+                Position=UDim2.fromOffset(10,6),Size=UDim2.fromOffset(26,26),ImageColor3=theme.Muted},row)
         elseif index and assets().Atlas then
-            new("ImageLabel",{BackgroundTransparency=1,Image=images.Atlas,
+            tabIcon=new("ImageLabel",{BackgroundTransparency=1,Image=images.Atlas,ImageColor3=theme.Muted,
                 ImageRectOffset=Vector2.new(((index-1)%5)*48,math.floor((index-1)/5)*48),
-                ImageRectSize=Vector2.new(48,48),Position=UDim2.fromOffset(10,7),
+                ImageRectSize=Vector2.new(48,48),Position=UDim2.fromOffset(10,6),
                 Size=UDim2.fromOffset(26,26)},row)
         else
             text(row,index and tostring(index) or "!",14,{Position=UDim2.fromOffset(10,0),Size=UDim2.fromOffset(26,40),TextColor3=theme.Red})
         end
-        text(row,title,14,{Position=UDim2.fromOffset(43,0),Size=UDim2.new(1,-46,1,0),FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),TextWrapped=true})
+        local label=text(row,title,14,{Position=UDim2.fromOffset(43,0),TextColor3=theme.Muted,Size=UDim2.new(1,-46,1,0),FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),TextWrapped=true})
         local page=new("ScrollingFrame",{BackgroundTransparency=1,BorderSizePixel=0,
             Size=UDim2.fromScale(1,1),CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,
             ScrollBarThickness=4,ScrollBarImageColor3=theme.Red,Visible=false},content)
-        padding(page,14);list(page,10)
-        local tab={Page=page,Row=row,PremiumIcon=tabIcon}
+        padding(page,12);list(page,14)
+        local tab={Page=page,Row=row,PremiumIcon=tabIcon,Label=label}
         function tab:Select()
             for _,other in pairs(window.Tabs) do
                 other.Page.Visible=false;other.Row.BackgroundTransparency=1;other.Accent.Visible=false
                 if other.PremiumIcon then other.PremiumIcon.ImageColor3=theme.Muted end
+                if other.Label then other.Label.TextColor3=theme.Muted end
             end
-            page.Visible=true;row.BackgroundTransparency=0;row.BackgroundColor3=theme.Selected;accent.Visible=true
-            if tabIcon then tabIcon.ImageColor3=theme.Red end
+            page.Visible=true;row.BackgroundTransparency=0;row.BackgroundColor3=theme.Text;accent.Visible=false
+            label.TextColor3=Color3.new(0,0,0)
+            if tabIcon then tabIcon.ImageColor3=Color3.new(0,0,0) end
         end
         if tabIcon then tabIcon.ImageColor3=theme.Muted end
         tab.Accent=accent
@@ -512,31 +550,25 @@ function UI:CreateWindow(options)
         function tab:Section(config)
             local frame=new("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,0),
                 AutomaticSize=Enum.AutomaticSize.Y},page)
-            list(frame,4)
-            local titleButton=button(frame,config.Title or "",{Name="SectionHeader",LayoutOrder=0,Size=UDim2.new(1,0,0,42),
-                BackgroundColor3=Color3.fromRGB(12,12,12),TextColor3=Color3.fromRGB(255,255,255),
-                TextSize=15,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Left,FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold)})
-            padding(titleButton,12);corner(titleButton,6)
+            list(frame,6)
+            local titleButton=button(frame,config.Title or "",{Name="SectionHeader",LayoutOrder=0,Size=UDim2.new(1,0,0,28),
+                BackgroundTransparency=1,AutoButtonColor=false,TextColor3=theme.Text,TextSize=14,
+                TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd})
+            padding(titleButton,0)
             local titlePadding=titleButton:FindFirstChildOfClass("UIPadding")
-            titlePadding.PaddingLeft=UDim.new(0,14);titlePadding.PaddingRight=UDim.new(0,42)
-            local titleBorder=outline(titleButton,Color3.fromRGB(255,255,255));titleBorder.Transparency=.15
-            new("Frame",{Name="SectionAccent",BorderSizePixel=0,BackgroundColor3=theme.Red,
-                Position=UDim2.new(0,-14,.5,-11),Size=UDim2.fromOffset(3,22)},titleButton)
-            local well=new("Frame",{Name="SectionArrowWell",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(1,20,.5,0),
-                Size=UDim2.fromOffset(24,24),BackgroundColor3=Color3.fromRGB(50,50,50),BorderSizePixel=0,ZIndex=2},titleButton)
-            corner(well,4)
+            titlePadding.PaddingLeft=UDim.new(0,6);titlePadding.PaddingRight=UDim.new(0,30)
             local caret=new("Frame",{Name="SectionCaret",AnchorPoint=Vector2.new(.5,.5),
-                Position=UDim2.new(1,20,.5,0),Size=UDim2.fromOffset(12,12),ZIndex=3,
+                Position=UDim2.new(1,-14,.5,0),Size=UDim2.fromOffset(12,12),ZIndex=3,
                 BackgroundTransparency=1,Rotation=config.Opened~=false and 90 or 0},titleButton)
             for _,side in ipairs({-1,1}) do
                 new("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(6,6+side*2.5),
                     Size=UDim2.fromOffset(7,2),Rotation=-side*45,BorderSizePixel=0,ZIndex=4,
-                    BackgroundColor3=Color3.fromRGB(255,255,255)},caret)
+                    BackgroundColor3=theme.Muted},caret)
             end
-            local body=new("Frame",{Name="SectionBody",LayoutOrder=1,BackgroundColor3=Color3.fromRGB(9,9,9),
+            local body=new("Frame",{Name="SectionBody",LayoutOrder=1,BackgroundColor3=Color3.fromRGB(18,18,18),
                 BorderSizePixel=0,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,Visible=config.Opened~=false},frame)
-            corner(body,6);list(body,3)
-            new("UIPadding",{PaddingLeft=UDim.new(0,12),PaddingRight=UDim.new(0,4),PaddingTop=UDim.new(0,4),PaddingBottom=UDim.new(0,4)},body)
+            corner(body,12);outline(body);list(body,2)
+            new("UIPadding",{PaddingLeft=UDim.new(0,6),PaddingRight=UDim.new(0,6),PaddingTop=UDim.new(0,4),PaddingBottom=UDim.new(0,4)},body)
             connect(titleButton.Activated,function() body.Visible=not body.Visible;caret.Rotation=body.Visible and 90 or 0 end)
             local section={}
             local function card(config,right)
@@ -555,7 +587,7 @@ function UI:CreateWindow(options)
                 window:RequestArrange()
                 local title=text(row,config.Title,14,{Position=UDim2.fromOffset(13,11),FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),TextColor3=Color3.fromRGB(255,255,255),
                     Size=UDim2.new(1,-26-(right or 0),0,18),TextWrapped=true,TextYAlignment=Enum.TextYAlignment.Top})
-                local desc=text(row,config.Desc,12,{Position=UDim2.fromOffset(13,32),TextColor3=Color3.fromRGB(215,215,215),
+                local desc=text(row,config.Desc,12,{Position=UDim2.fromOffset(13,32),TextColor3=Color3.fromRGB(160,160,160),
                     Size=UDim2.new(1,-26-(right or 0),0,18),TextWrapped=true,TextYAlignment=Enum.TextYAlignment.Top})
                 local area
                 if right and right>90 then
@@ -636,7 +668,7 @@ function UI:CreateWindow(options)
                 local control,row=card(config,190)
                 local field=new("TextBox",{Text=tostring(config.Value or ""),PlaceholderText=config.Placeholder or "",
                     ClearTextOnFocus=false,TextColor3=theme.Text,PlaceholderColor3=theme.Muted,TextSize=13,FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),
-                    BackgroundColor3=Color3.fromRGB(18,18,18),BorderSizePixel=0,AnchorPoint=Vector2.new(1,0.5),
+                    BackgroundColor3=Color3.fromRGB(28,28,28),BorderSizePixel=0,AnchorPoint=Vector2.new(1,0.5),
                     Position=UDim2.new(1,0,0.5,0),Size=UDim2.new(1,0,0,32)},control.Area)
                 corner(field,6);local border=outline(field,Color3.fromRGB(80,80,80));border.Transparency=.15;padding(field,7)
                 function control:Set(value) field.Text=tostring(value or "");callback(config,field.Text) end
@@ -649,7 +681,7 @@ function UI:CreateWindow(options)
                 local minimum,maximum=range.Min,range.Max
                 local step=config.Step or 1
                 local field=new("TextBox",{Text="",ClearTextOnFocus=false,TextColor3=theme.Text,TextSize=12,FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),
-                    BackgroundColor3=Color3.fromRGB(18,18,18),BorderSizePixel=0,Position=UDim2.new(1,-52,0.5,-13),Size=UDim2.fromOffset(52,26)},control.Area)
+                    BackgroundColor3=Color3.fromRGB(28,28,28),BorderSizePixel=0,Position=UDim2.new(1,-52,0.5,-13),Size=UDim2.fromOffset(52,26)},control.Area)
                 corner(field,5)
                 local track=button(control.Area,"",{Position=UDim2.new(0,0,0.5,-3),Size=UDim2.new(1,-68,0,6),BackgroundColor3=theme.Line})
                 corner(track,3)
@@ -691,7 +723,7 @@ function UI:CreateWindow(options)
                     end
                 end
                 local selectButton=button(control.Area,"",{AnchorPoint=Vector2.new(1,.5),Position=UDim2.new(1,0,.5,0),Size=UDim2.new(1,0,0,32),
-                    BackgroundColor3=Color3.fromRGB(18,18,18),TextColor3=Color3.fromRGB(255,255,255),TextSize=13,
+                    BackgroundColor3=Color3.fromRGB(28,28,28),TextColor3=Color3.fromRGB(255,255,255),TextSize=13,
                     TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd})
                 corner(selectButton,6);local border=outline(selectButton,Color3.fromRGB(80,80,80));border.Transparency=.15;padding(selectButton,7)
                 local fieldPadding=selectButton:FindFirstChildOfClass("UIPadding")
@@ -745,7 +777,7 @@ function UI:CreateWindow(options)
                     corner(dialog,10);outline(dialog).Color=theme.Red
                     text(dialog,config.Title,16,{Position=UDim2.fromOffset(14,10),Size=UDim2.new(1,-70,0,28),ZIndex=22,FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold)})
                     local done=button(dialog,"×",{Position=UDim2.new(1,-44,0,6),Size=UDim2.fromOffset(36,36),ZIndex=22,BackgroundTransparency=1,TextSize=24})
-                    local search=new("TextBox",{Text="",PlaceholderText="Search…",ClearTextOnFocus=false,
+                    local search=new("TextBox",{Text="",PlaceholderText="Cari…",ClearTextOnFocus=false,
                         TextColor3=theme.Text,PlaceholderColor3=theme.Muted,TextSize=14,FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),
                         BackgroundColor3=theme.Card,BorderSizePixel=0,Position=UDim2.fromOffset(14,48),Size=UDim2.new(1,-28,0,34),ZIndex=22},dialog)
                     corner(search,6);padding(search,8)

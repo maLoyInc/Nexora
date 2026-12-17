@@ -3825,6 +3825,14 @@ do
         ["Contoh: 10, 53"]="Example: 10, 53",
         ["Daftar World"]="World List",
         ["Dalam world"]="In world",
+        ["Tutup NexoraHub?"]="Close NexoraHub?",
+        ["Hentikan semua fitur NexoraHub yang berjalan dan tutup tampilan?"]="Stop all running NexoraHub features and close the UI?",
+        ["Batal"]="Cancel",
+        ["Hentikan & Tutup"]="Stop & Close",
+        ["NexoraHub masih memuat. Coba lagi sebentar lagi."]="NexoraHub is still loading. Try again shortly.",
+        ["Menghentikan NexoraHub..."]="Stopping NexoraHub...",
+        ["Gagal menghentikan sepenuhnya. Coba Hentikan & Tutup lagi."]="Could not finish stopping. Try Stop & Close again.",
+        ["Cari…"]="Search…",
         ["Delay Setelah Hancur (ms)"]="Delay After Breaking (ms)",
         ["Deteksi pemain per 0,5 detik"]="Check for players every 0.5 seconds",
         ["Drop Seed, Drop Block dan Posisi Break memakai config world masing-masing. World diproses sesuai pekerjaan yang tersedia: tanam, panen, koleksi, atau PNB. World tanpa pekerjaan siap dilewati. Bentuk world bebas. Seed sumber dicek dari dropList saat tiba. OFF menghentikan Farm/PNB/perjalanan."]="Seed Drop, Block Drop and Break Position use each world's own config. Process available Plant, Harvest, Collect or PNB work. Skip worlds with no ready work. Any world shape is supported. Check source seeds in dropList on arrival. OFF stops Farm, PNB and travel.",
@@ -4181,6 +4189,13 @@ do
 end
     _NexoraHelpers.locale=createLocale(Window.Gui,config.Language,catalog)
     env.NexoraHubLanguageRuntime=_NexoraHelpers.locale
+    -- Header ID | EN switch (ui.lua) shares the same language setting as Settings.
+    Window.LanguageHandler=function(code)
+        config.Language=code=="en" and "en" or "id"
+        _NexoraHelpers.locale:SetLanguage(config.Language)
+        pcall(config.save,true)
+    end
+    if Window.SetLanguageIndicator then Window:SetLanguageIndicator(config.Language) end
     local returnGui=playerGui:FindFirstChild("NexoraHubReturnControl")
     if returnGui then _NexoraHelpers.locale:Bind(returnGui) end
     local styleGridPopup=WindUI.StyleGridPopup
@@ -27118,6 +27133,7 @@ do
             if value~="Bahasa Indonesia" and value~="English" then return end
             config.Language=value=="English" and "en" or "id"
             _NexoraHelpers.locale:SetLanguage(config.Language)
+            if Window.SetLanguageIndicator then Window:SetLanguageIndicator(config.Language) end
             local saved=config.save(true)
             status:SetDesc(saved and "Bahasa tersimpan." or "Bahasa diterapkan; gagal menyimpan. Coba Save Config Now.")
         end})
