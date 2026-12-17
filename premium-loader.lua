@@ -1,9 +1,9 @@
-if game.GameId~=10773501077 then warn("[ChliseHub] Gunakan loader khusus game ini. Growblox saja.") return end
+if game.GameId~=10773501077 then warn("[NexoraHub] Gunakan loader khusus game ini. Growblox saja.") return end
 -- Register budget: shared local helper table; no global helper pollution.
 local _CHLHelpers = {build="20261215-growblox-premium-drop-box-points-241"}
 
 --==================================================
--- CHLISEHUB V68 INTEGRATED A* AUTO DROP + COLLECT 5x5 + NONBLOCKING PNB
+-- NEXORAHUB V68 INTEGRATED A* AUTO DROP + COLLECT 5x5 + NONBLOCKING PNB
 -- AUTO PLACE PLAYER-RELATIVE GRID + COLLECT NEAR PLAYER + INVENTORY AUDIT
 -- WindUI | Grid 5x5 | Speed | Visual Effects
 --==================================================
@@ -25,7 +25,7 @@ local extraKeys={calendar={'enabled'},dirt_settings={'confirmMs','breakMs'},shop
  massing={'settings'},item_rules={'rules','point'},world_transport={'source','target','mode','amount'},visual={'name','style'},goto_settings={'world','prev','x','y','minimized'}}
 P.extraKeys=extraKeys
 function P.clean(raw,gameId)
- assert(type(raw)=='table'and raw.format=='ChliseHubConfig'and raw.version==1 and raw.game==gameId,'Paket config berbeda game atau format tidak didukung')
+ assert(type(raw)=='table'and raw.format=='NexoraHubConfig'and raw.version==1 and raw.game==gameId,'Paket config berbeda game atau format tidak didukung')
  assert(type(raw.main)=='table','Config utama tidak tersedia')
  local count=0
  local function copy(value,depth)
@@ -66,7 +66,7 @@ function P.clean(raw,gameId)
    extras[id]=out
   end
  end
- return {format='ChliseHubConfig',version=1,game=gameId,main=main,extras=extras}
+ return {format='NexoraHubConfig',version=1,game=gameId,main=main,extras=extras}
 end
 function P.install(a,files)
  local originals,changed={},{}
@@ -104,12 +104,12 @@ return function(d,P)
   if text==''then return end
   assert(#text<=1000000,'Import config terlalu besar')
   local pack=P.clean(http:JSONDecode(text),game.GameId)
-  local oldConfig=d.env.ChliseHubConfig
+  local oldConfig=d.env.NexoraHubConfig
   if oldConfig then oldConfig.Paused=true end
-  local oldWindow=d.env.ChliseHubWindow
+  local oldWindow=d.env.NexoraHubWindow
   if oldWindow and oldWindow.CloseHandler then pcall(oldWindow.CloseHandler)end
-  if d.env.ChliseHubBootGuard then d.env.ChliseHubBootGuard.state='stopped'end
-  for _,id in ipairs({'ChliseHubShopRuntime','ChliseHubVendingRuntime','ChliseHubSeedSurplusRuntime','ChliseHubWorldTransport','ChliseHubNameSpoof','ChliseHubGoTo','ChliseHubDisplayRuntime'})do
+  if d.env.NexoraHubBootGuard then d.env.NexoraHubBootGuard.state='stopped'end
+  for _,id in ipairs({'NexoraHubShopRuntime','NexoraHubVendingRuntime','NexoraHubSeedSurplusRuntime','NexoraHubWorldTransport','NexoraHubNameSpoof','NexoraHubGoTo','NexoraHubDisplayRuntime'})do
    local runtime=d.env[id]
    if runtime then
     local fn=runtime.destroy or runtime.stop
@@ -129,11 +129,11 @@ return function(d,P)
   local installed,err=P.install({read=read,write=writefile,remove=function(path)if isfile(path)then delfile(path)end end},files)
   assert(installed,err)
   -- Remove old transient session targets; the imported file contains settings only.
-  d.env.ChliseHubReturnTarget=nil;d.env.ChliseHubWorkerWorldTravel=nil
+  d.env.NexoraHubReturnTarget=nil;d.env.NexoraHubWorkerWorldTravel=nil
   if type(delfile)=='function'then delfile(file)else writefile(file,'')end
-  print('[CH CONFIG IMPORT] Applied; imported automation starts OFF')
+  print('[NX CONFIG IMPORT] Applied; imported automation starts OFF')
  end)
- if not ok then warn('[CH CONFIG IMPORT]',why)end
+ if not ok then warn('[NX CONFIG IMPORT]',why)end
 end
 
 end)()
@@ -457,7 +457,7 @@ return Config
 end)()
 local startFirefly=(function()
 local function startFirefly(env,premium,Engine,createAdapter,Config)
-    local previous=env.ChliseHubFirefly
+    local previous=env.NexoraHubFirefly
     if previous and previous.destroy then previous.destroy() end
     local a=createAdapter()
     local player=game:GetService("Players").LocalPlayer
@@ -470,8 +470,8 @@ local function startFirefly(env,premium,Engine,createAdapter,Config)
     local disposed=false
     local connections={}
     local controller={engine=engine,adapter=a,config=config,build=_CHLHelpers.build}
-    env.ChliseHubFirefly=controller
-    env.ChliseHubDisplayVersion="v.1.2.1"
+    env.NexoraHubFirefly=controller
+    env.NexoraHubDisplayVersion="v.1.2.1"
     local function save()
         local ok,err=pcall(function()
             if not isfolder("ChliseHub") then makefolder("ChliseHub") end
@@ -503,12 +503,12 @@ local function startFirefly(env,premium,Engine,createAdapter,Config)
         return control
     end
     local function stop(reason) engine:stop(reason) end
-    local ui=assert(loadstring(game:HttpGet("https://raw.githubusercontent.com/maLoyInc/Chillse/main/ui.lua")))()
-    local window=ui:CreateWindow({Title="ChliseHub",Premium=premium})
+    local ui=assert(loadstring(game:HttpGet("https://raw.githubusercontent.com/maLoyInc/Nexora/main/ui.lua")))()
+    local window=ui:CreateWindow({Title="NexoraHub",Premium=premium})
     -- Native input/heartbeat callbacks run at game identity; keep their UI in PlayerGui.
     window.Gui.Parent=player:WaitForChild("PlayerGui")
     controller.window=window
-    env.ChliseHubWindow=window
+    env.NexoraHubWindow=window
     function controller.destroy()
         if disposed then return end
         disposed=true
@@ -516,8 +516,8 @@ local function startFirefly(env,premium,Engine,createAdapter,Config)
         a.dispose()
         for _,connection in connections do connection:Disconnect() end
         table.clear(connections)
-        if env.ChliseHubFirefly==controller then env.ChliseHubFirefly=nil end
-        if env.ChliseHubWindow==window then env.ChliseHubWindow=nil end
+        if env.NexoraHubFirefly==controller then env.NexoraHubFirefly=nil end
+        if env.NexoraHubWindow==window then env.NexoraHubWindow=nil end
         window:Destroy()
     end
     window:OnClose(controller.destroy)
@@ -627,7 +627,7 @@ return startFirefly
 end)()
 local ok,err=pcall(startFirefly,env,true,Engine,createAdapter,Config)
 if not ok then
- local runtime=env.ChliseHubFirefly
+ local runtime=env.NexoraHubFirefly
  if runtime and runtime.destroy then pcall(runtime.destroy) end
  warn('[Firefly] Startup:',err)
 end
@@ -635,7 +635,7 @@ return
 end
 
 do
- env.ChliseHubDirtSupplyPending=nil
+ env.NexoraHubDirtSupplyPending=nil
  pcall(function()
   local path='ChliseHub/dirt_supply_'..player.UserId..'.json'
   if not isfile(path)then return end
@@ -645,13 +645,13 @@ do
   local target=p.toWorld or (p.stage=='return'and p.origin.world or p.source)
   if type(target)=='string'then target=target:upper():gsub('^WORLD:','')end
   if type(target)=='string'and #target<=64 and target:match('^[A-Z0-9_%-]+$')then
-   env.ChliseHubDirtSupplyPending=true;env.ChliseHubReturnTarget=target
-  elseif p.stage=='seek'then env.ChliseHubDirtSupplyPending=true end
+   env.NexoraHubDirtSupplyPending=true;env.NexoraHubReturnTarget=target
+  elseif p.stage=='seek'then env.NexoraHubDirtSupplyPending=true end
  end)
 end
 
 do
- env.ChliseHubItemRulesPending=nil
+ env.NexoraHubItemRulesPending=nil
  pcall(function()
   local path="ChliseHub/item_rules_"..player.UserId..".json"
   if not isfile(path)then return end
@@ -661,13 +661,13 @@ do
    or type(p.origin)~='table'or not table.find({'action','return'},p.stage)then return end
   local target=p.toWorld or (p.stage=='action'and p.action=='drop'and p.destination and p.destination.world or p.origin.world)
   if type(target)=='string'and #target<=64 and target:match('^[A-Z0-9_%-]+$')then
-   env.ChliseHubItemRulesPending=true;env.ChliseHubReturnTarget=target
+   env.NexoraHubItemRulesPending=true;env.NexoraHubReturnTarget=target
   end
  end)
 end
 
 do
- env.ChliseHubWorldTransportPending=nil
+ env.NexoraHubWorldTransportPending=nil
  pcall(function()
   local path="ChliseHub/world_transport_"..player.UserId..".json"
   if not isfile(path)then return end
@@ -678,13 +678,13 @@ do
    or not table.find({'collect','deliver','return'},p.stage)then return end
   local target=p.toWorld or(p.stage=='deliver'and p.target.world or p.source.world)
   if type(target)=='string'and #target<=64 and target:match('^[A-Z0-9_%-]+$')then
-   env.ChliseHubWorldTransportPending=true;env.ChliseHubReturnTarget=target
+   env.NexoraHubWorldTransportPending=true;env.NexoraHubReturnTarget=target
   end
  end)
 end
 
 do
-    env.ChliseHubVendingTransferPending=nil
+    env.NexoraHubVendingTransferPending=nil
     pcall(function()
         local h=game:GetService("HttpService")
         local path="ChliseHub/vending_"..player.UserId..".json"
@@ -695,13 +695,13 @@ do
             and os.time()-t.issued>=0 and os.time()-t.issued<900 and type(t.sourceJob)=="string" and t.sourceJob~=game.JobId
             and type(t.toWorld)=="string" and #t.toWorld<=64 and t.toWorld:match("^[A-Z0-9_%-]+$")
             and type(t.settings)=="table" and type(t.cursor)=="table" then
-            env.ChliseHubVendingTransferPending=true
-            env.ChliseHubReturnTarget=t.toWorld
+            env.NexoraHubVendingTransferPending=true
+            env.NexoraHubReturnTarget=t.toWorld
         end
     end)
 end
 do
-    env.ChliseHubSeedSurplusTransferPending=nil
+    env.NexoraHubSeedSurplusTransferPending=nil
     pcall(function()
         local h=game:GetService("HttpService")
         local path="ChliseHub/seed_surplus_"..player.UserId..".json"
@@ -712,8 +712,8 @@ do
             and type(p.id)=="number" and table.find({"collect","drop","return"},p.stage) then
             local target=(p.stage=="collect" or p.stage=="return") and p.origin.world or p.destination.world
             if type(target)=="string" and #target<=64 and target:match("^[A-Z0-9_%-]+$") then
-                env.ChliseHubSeedSurplusTransferPending=true
-                env.ChliseHubReturnTarget=target
+                env.NexoraHubSeedSurplusTransferPending=true
+                env.NexoraHubReturnTarget=target
             end
         end
     end)
@@ -724,13 +724,13 @@ end
 -- (Farm touch hook / Auto Drop+Builder input). Every owner registers a
 -- name and a release function so a stuck owner can be freed on purpose
 -- (CH RETURN after a kick) instead of "movement busy" forever.
-env.ChliseHubMove = env.ChliseHubMove or {}
+env.NexoraHubMove = env.NexoraHubMove or {}
 do
-    local M = env.ChliseHubMove
+    local M = env.NexoraHubMove
     M.names = setmetatable({}, {__mode = "k"})
     M.releasers = setmetatable({}, {__mode = "k"})
     function M.claim(token, name, releaser)
-        env.ChliseHubMovementOwner = token
+        env.NexoraHubMovementOwner = token
         M.names[token] = name
         M.releasers[token] = releaser
         M.since = os.clock()
@@ -740,7 +740,7 @@ do
         end
     end
     function M.who()
-        local t = env.ChliseHubMovementOwner
+        local t = env.NexoraHubMovementOwner
         if not t then return nil end
         return M.names[t] or "unknown", os.clock() - (M.since or os.clock())
     end
@@ -750,35 +750,35 @@ do
         return string.format("movement busy (%s %.0fs)", name, held)
     end
     function M.forceRelease(reason)
-        local t = env.ChliseHubMovementOwner
+        local t = env.NexoraHubMovementOwner
         if not t then return false end
         local name = M.names[t] or "unknown"
         local fn = M.releasers[t]
         if type(fn) == "function" then pcall(fn) end
-        if env.ChliseHubMovementOwner == t then env.ChliseHubMovementOwner = nil end
+        if env.NexoraHubMovementOwner == t then env.NexoraHubMovementOwner = nil end
         M.lastLogged = nil
         print("[MOVE] force release", name, "| by", tostring(reason))
         return true
     end
 end
  function _CHLHelpers.hitchMark(name)
-    env.ChliseHubLastOp=name;env.ChliseHubLastOpAt=os.clock()
+    env.NexoraHubLastOp=name;env.NexoraHubLastOpAt=os.clock()
 end
 do
-    if env.ChliseHubHitchConn then pcall(function() env.ChliseHubHitchConn:Disconnect() end) end
+    if env.NexoraHubHitchConn then pcall(function() env.NexoraHubHitchConn:Disconnect() end) end
     local lastPrint=0
-    env.ChliseHubHitchConn=RunService.Heartbeat:Connect(function(dt)
-        if dt>0.35 and env.ChliseHubHitchLog~=false and os.clock()-lastPrint>1 then
+    env.NexoraHubHitchConn=RunService.Heartbeat:Connect(function(dt)
+        if dt>0.35 and env.NexoraHubHitchLog~=false and os.clock()-lastPrint>1 then
             lastPrint=os.clock()
             print(string.format("[HITCH] frame %.2fs | last op %s (%.2fs ago)",dt,
-                tostring(env.ChliseHubLastOp or "-"),os.clock()-(env.ChliseHubLastOpAt or os.clock())))
+                tostring(env.NexoraHubLastOp or "-"),os.clock()-(env.NexoraHubLastOpAt or os.clock())))
         end
     end)
 end
 -- Quiet console by default. Frequent Place/Break/Collect/Harvest logs
 -- can produce thousands of Output entries per second and hurt client FPS.
 -- Errors still use warn(); enable diagnostics with
--- getgenv().ChliseHubDebugLogs = true BEFORE loading this script.
+-- getgenv().NexoraHubDebugLogs = true BEFORE loading this script.
 local print = (function(nativePrint)
     local quietPrefixes={
         "[BREAK ", "[AUTO BREAK BROKE]", "[AUTO BREAK] out of range",
@@ -789,7 +789,7 @@ local print = (function(nativePrint)
         "[AUTO FARM CONTINUOUS]", "[AUTO FARM HARVEST FULL ROW]"
     }
     return function(first,...)
-        if env.ChliseHubDebugLogs==true then
+        if env.NexoraHubDebugLogs==true then
             return nativePrint(first,...)
         end
         if type(first)=="string" then
@@ -808,7 +808,7 @@ end)(print)
 do
     local version = "v.1.2.1"
     local build = _CHLHelpers.build
-    local previous = env.ChliseHubBootGuard
+    local previous = env.NexoraHubBootGuard
     local now = os.clock()
     local isDuplicate = false
     if type(previous) == "table" and previous.version == version and previous.build == build then
@@ -825,27 +825,27 @@ do
         end
     end
     if isDuplicate then
-        print("[CHLISEHUB]",version,"Already loaded/initializing; duplicate execution skipped")
+        print("[NEXORAHUB]",version,"Already loaded/initializing; duplicate execution skipped")
         return
     end
-    env.ChliseHubBootGuard = {version=version,build=build,state="loading",started=now}
-    env.ChliseHubDisplayVersion = version
-    print("[CHLISEHUB]",version,"Single-instance boot started",build)
-    local staleSpoof=env.ChliseHubNameSpoof
+    env.NexoraHubBootGuard = {version=version,build=build,state="loading",started=now}
+    env.NexoraHubDisplayVersion = version
+    print("[NEXORAHUB]",version,"Single-instance boot started",build)
+    local staleSpoof=env.NexoraHubNameSpoof
     if type(staleSpoof)=="table" and type(staleSpoof.stop)=="function" then
         local ok=pcall(staleSpoof.stop)
-        env.ChliseHubNameSpoof=nil
-        print("[CHLISEHUB] previous Visual Spoof session unhooked",ok)
+        env.NexoraHubNameSpoof=nil
+        print("[NEXORAHUB] previous Visual Spoof session unhooked",ok)
     end
 end
 
 -- Independent control: created before recovery waits for the world picker.
 do
-    local previous=env.ChliseHubReturnControl
+    local previous=env.NexoraHubReturnControl
     if previous and type(previous.stop)=="function" then pcall(previous.stop) end
     local control={enabled=true,autoExecute=true,revision=0,active=true,connections={}}
-    env.ChliseHubReturnControl=control
-    local owner=env.ChliseHubBootGuard
+    env.NexoraHubReturnControl=control
+    local owner=env.NexoraHubBootGuard
     local http=game:GetService("HttpService")
     local path="ChliseHub/config_"..player.UserId..".json"
     local prefs={}
@@ -859,7 +859,7 @@ do
     control.enabled=prefs.autoReturn~=false
     if prefs.returnControlVersion==1 then control.autoExecute=prefs.autoExecute~=false end
     local gui=Instance.new("ScreenGui")
-    gui.Name="ChliseHubReturnControl"
+    gui.Name="NexoraHubReturnControl"
     gui.ResetOnSpawn=false
     gui.IgnoreGuiInset=false
     gui.DisplayOrder=100003
@@ -955,8 +955,8 @@ do
             and picker and picker:IsA("GuiObject") and picker.Visible==true
     end
     function control.held()
-        local event=env.ChliseHubEventRuntime
-        local rotation=env.ChliseHubPremiumRotation
+        local event=env.NexoraHubEventRuntime
+        local rotation=env.NexoraHubPremiumRotation
         return (event and (event.enabled or event.resuming or event.pending))
             or (rotation and rotation.enabled) or false
     end
@@ -975,7 +975,7 @@ do
     function control.returnSent(target) control.armReturn(target) end
     function control.clearReturn() control.returnTarget=nil;control.returnAt=nil end
     function control.refresh()
-        env.ChliseHubAutoReturnEnabled=control.enabled and not control.held()
+        env.NexoraHubAutoReturnEnabled=control.enabled and not control.held()
     end
     function control.render()
         local pickerOpen=pickerVisible()
@@ -987,7 +987,7 @@ do
         button.Visible=control.visible
         switch:SetAttribute("Enabled",control.enabled)
         local config=control.config
-        local target=(config and config.LastWorld) or prefs.lastWorld or env.ChliseHubReturnTarget
+        local target=(config and config.LastWorld) or prefs.lastWorld or env.NexoraHubReturnTarget
         local context=pickerVisible() and "Menu world" or "Dalam world"
         if control.held() then context="Perjalanan Event / Rotasi" end
         detail.Text=context..(target and target~="" and (" | "..target) or "")
@@ -1033,20 +1033,20 @@ do
         if control.config then control.config.AutoReturn=control.enabled end
         control.refresh()
         if not control.enabled and _CHLHelpers.activities and _CHLHelpers.activities.restoring then
-            local nav=env.ChliseHubWorldBuilderNav
+            local nav=env.NexoraHubWorldBuilderNav
             if nav and type(nav.cancel)=="function" then pcall(nav.cancel) end
         end
         control.persist()
         control.syncing=true
         if control.toggle then pcall(function() control.toggle:Set(control.enabled) end) end
         control.syncing=false
-        print("[CH RETURN CONTROL]",control.enabled and "ON" or "OFF","| fitur aktif tidak dimatikan")
+        print("[NX RETURN CONTROL]",control.enabled and "ON" or "OFF","| fitur aktif tidak dimatikan")
     end
     function control.setAutoExecute(value)
         control.autoExecute=value==true
         if control.config then control.config.AutoExecute=control.autoExecute end
         control.persist()
-        local runtime=env.ChliseHubAutoExecuteRuntime
+        local runtime=env.NexoraHubAutoExecuteRuntime
         if control.autoExecute and runtime and runtime.arm then runtime.arm() end
     end
     function control.bind(config,toggle)
@@ -1107,12 +1107,12 @@ do
     control.persist()
     task.spawn(function()
         local nextEnter=0
-        while control.active and env.ChliseHubReturnControl==control and env.ChliseHubBootGuard==owner do
+        while control.active and env.NexoraHubReturnControl==control and env.NexoraHubBootGuard==owner do
             control.render()
             -- Closing the large UI does not remove the independent menu return.
             if owner.state=="stopped" and control.enabled and pickerVisible() and os.clock()>=nextEnter then
-                local target=prefs.lastWorld or env.ChliseHubReturnTarget
-                local enter=env.ChliseHubEnterPreviousWorld
+                local target=prefs.lastWorld or env.NexoraHubReturnTarget
+                local enter=env.NexoraHubEnterPreviousWorld
                 if type(target)=="string" and target~="" and type(enter)=="function" then
                     local ready=control.returnReady(target)
                     if ready then
@@ -1131,10 +1131,10 @@ end
 -- V67 STEP-BY-STEP NOTIFICATIONS
 -- This independent ScreenGui also works when WindUI fails.
 --==================================================
-local notifyGui = playerGui:FindFirstChild("ChliseHubV67Status")
+local notifyGui = playerGui:FindFirstChild("NexoraHubV67Status")
 if notifyGui then notifyGui:Destroy() end
 notifyGui = Instance.new("ScreenGui")
-notifyGui.Name = "ChliseHubV67Status"
+notifyGui.Name = "NexoraHubV67Status"
 notifyGui.ResetOnSpawn = false
 notifyGui.IgnoreGuiInset = true
 notifyGui.DisplayOrder = 100001
@@ -1157,7 +1157,7 @@ statusText.Font = Enum.Font.GothamBold
 statusText.TextSize = 12
 statusText.TextColor3 = Color3.new(1, 1, 1)
 statusText.TextWrapped = true
-statusText.Text = "ChliseHub "..env.ChliseHubDisplayVersion.." | Memulai..."
+statusText.Text = "NexoraHub "..env.NexoraHubDisplayVersion.." | Memulai..."
 statusText.Parent = statusPanel
 
 local StarterGui = game:GetService("StarterGui")
@@ -1170,12 +1170,12 @@ local notifyCounter = 0
     print("[V67 CHECK]", msg)
     if not ok then warn("[V67 CHECK]", msg) end
     statusText.Text = msg
-    if env.ChliseHubNotify then
-        env.ChliseHubNotify("Startup "..env.ChliseHubDisplayVersion,msg,ok and "ok" or "error",4)
+    if env.NexoraHubNotify then
+        env.NexoraHubNotify("Startup "..env.NexoraHubDisplayVersion,msg,ok and "ok" or "error",4)
     else
         pcall(function()
             StarterGui:SetCore("SendNotification", {
-                Title = "ChliseHub "..env.ChliseHubDisplayVersion.." | " .. prefix,
+                Title = "NexoraHub "..env.NexoraHubDisplayVersion.." | " .. prefix,
                 Text = msg,
                 Duration = 5,
             })
@@ -1217,31 +1217,31 @@ local pnbPhase = "PLACE"
 end
 
 -- Stop previous instance
-env.ChliseHubGridStop = true
-env.ChliseHubGridToken =
-    (env.ChliseHubGridToken or 0) + 1
-env.ChliseHubCollectGeneration =
-    (env.ChliseHubCollectGeneration or 0) + 1
-env.ChliseHubBreakGeneration =
-    (env.ChliseHubBreakGeneration or 0) + 1
+env.NexoraHubGridStop = true
+env.NexoraHubGridToken =
+    (env.NexoraHubGridToken or 0) + 1
+env.NexoraHubCollectGeneration =
+    (env.NexoraHubCollectGeneration or 0) + 1
+env.NexoraHubBreakGeneration =
+    (env.NexoraHubBreakGeneration or 0) + 1
 
-if env.ChliseHubWindow then
+if env.NexoraHubWindow then
     pcall(function()
-        env.ChliseHubWindow:Destroy()
+        env.NexoraHubWindow:Destroy()
     end)
 end
 
-if env.ChliseHubGridUI then
+if env.NexoraHubGridUI then
     pcall(function()
-        env.ChliseHubGridUI:Destroy()
+        env.NexoraHubGridUI:Destroy()
     end)
 end
-if env.ChliseHubBreakGridUI then
-    pcall(function() env.ChliseHubBreakGridUI:Destroy() end)
+if env.NexoraHubBreakGridUI then
+    pcall(function() env.NexoraHubBreakGridUI:Destroy() end)
 end
 
 print("====================================")
-print(" CHLISEHUB V68 RECOVERY")
+print(" NEXORAHUB V68 RECOVERY")
 print("====================================")
 
 --==================================================
@@ -1429,7 +1429,7 @@ end
 end
 
 if type(getgc) ~= "function" then
-    warn("[ChliseHub] getgc unavailable")
+    warn("[NexoraHub] getgc unavailable")
     return
 end
 
@@ -1439,7 +1439,7 @@ end
 -- Shared by startup/menu and the running Universal Auto Return.
 do
     local core={menu=nil,world=nil,nextScan=0,menuMatches=0,worldMatches=0}
-    env.ChliseHubReturnCore=core
+    env.NexoraHubReturnCore=core
     function core.setHints(worldHint,menuHint)
         if type(worldHint)=="table" and type(rawget(worldHint,"enter"))=="function" then core.world=worldHint end
         if type(menuHint)=="table" and type(rawget(menuHint,"enter"))=="function" then core.menu=menuHint end
@@ -1534,7 +1534,7 @@ do
         core.pickerMatches=count
         if count==1 then
             core.pickerEnter=candidate;core.pickerInput=input
-            print("[CH RETURN] WorldMenu.enter ditemukan dari callback native")
+            print("[NX RETURN] WorldMenu.enter ditemukan dari callback native")
             return candidate,input
         end
         return nil
@@ -1548,11 +1548,11 @@ do
             local ok,result=pcall(pickerEnter,target)
             if ok and result~=false then return true,"WorldMenu.enter" end
             core.pickerEnter=nil;core.pickerInput=nil
-            warn("[CH RETURN] WorldMenu.enter belum berhasil")
+            warn("[NX RETURN] WorldMenu.enter belum berhasil")
         end
         core.setHints(worldHint,menuHint)
         if not core.menu and not core.world then
-            local refs=env.ChliseHubRefs
+            local refs=env.NexoraHubRefs
             if type(refs)=="table" then core.setHints(refs.world,nil) end
             core.scan()
         end
@@ -1569,16 +1569,16 @@ do
         end
         return false,"Native belum siap (menu="..core.menuMatches..", world="..core.worldMatches..")"
     end
-    env.ChliseHubEnterPreviousWorld=function(target)
+    env.NexoraHubEnterPreviousWorld=function(target)
         return core.enter(target)
     end
 end
 
 function _CHLHelpers.waitForWorldMenu()
-    local owner=env.ChliseHubBootGuard
+    local owner=env.NexoraHubBootGuard
     local waited=false
     local nextEnter,nextConfig=0,0
-    local target=env.ChliseHubReturnTarget
+    local target=env.NexoraHubReturnTarget
     local enabled=true
     local function pickerVisible()
         local menu=playerGui:FindFirstChild("MenuGui")
@@ -1606,23 +1606,23 @@ function _CHLHelpers.waitForWorldMenu()
     end
 
     while pickerVisible() do
-        if env.ChliseHubBootGuard~=owner or (owner and owner.state=="stopped") then return false end
+        if env.NexoraHubBootGuard~=owner or (owner and owner.state=="stopped") then return false end
         if owner then owner.state="waiting";owner.waitAlive=os.clock() end
         refreshTarget()
-        if env.ChliseHubReturnControl then enabled=env.ChliseHubReturnControl.enabled end
-        if (env.ChliseHubDirtSupplyPending or env.ChliseHubItemRulesPending or env.ChliseHubVendingTransferPending or env.ChliseHubSeedSurplusTransferPending or env.ChliseHubWorldTransportPending) and type(env.ChliseHubReturnTarget)=="string" then
-            target=env.ChliseHubReturnTarget;enabled=true
+        if env.NexoraHubReturnControl then enabled=env.NexoraHubReturnControl.enabled end
+        if (env.NexoraHubDirtSupplyPending or env.NexoraHubItemRulesPending or env.NexoraHubVendingTransferPending or env.NexoraHubSeedSurplusTransferPending or env.NexoraHubWorldTransportPending) and type(env.NexoraHubReturnTarget)=="string" then
+            target=env.NexoraHubReturnTarget;enabled=true
         end
         if not waited then
             waited=true
-            print("[CH WORLD WAIT] Menu world terbuka; Universal Auto Return siap.")
+            print("[NX WORLD WAIT] Menu world terbuka; Universal Auto Return siap.")
         end
         if statusText and statusText.Parent then
             statusText.Text=enabled and type(target)=="string" and target~=""
-                and ("ChliseHub • Auto Return ke "..target)
-                or "ChliseHub • Pilih world untuk melanjutkan..."
+                and ("NexoraHub • Auto Return ke "..target)
+                or "NexoraHub • Pilih world untuk melanjutkan..."
         end
-        local returnControl=env.ChliseHubReturnControl
+        local returnControl=env.NexoraHubReturnControl
         local returnReady,remaining=false,20
         if enabled and type(target)=="string" and target~="" and returnControl then
             returnReady,remaining=returnControl.returnReady(target)
@@ -1631,20 +1631,20 @@ function _CHLHelpers.waitForWorldMenu()
         if returnReady and os.clock()>=nextEnter then
             nextEnter=os.clock()+20
             returnControl.returnSent(target)
-            local ok,result,method=pcall(env.ChliseHubEnterPreviousWorld,target)
+            local ok,result,method=pcall(env.NexoraHubEnterPreviousWorld,target)
             if ok and result==true then
-                print("[CH RETURN MENU] Masuk "..target.." melalui "..tostring(method))
+                print("[NX RETURN MENU] Masuk "..target.." melalui "..tostring(method))
             else
-                print("[CH RETURN MENU] "..tostring(ok and method or result).." | retry 20 detik")
+                print("[NX RETURN MENU] "..tostring(ok and method or result).." | retry 20 detik")
             end
         end
         task.wait(0.5)
     end
-    if env.ChliseHubBootGuard~=owner or (owner and owner.state=="stopped") then return false end
+    if env.NexoraHubBootGuard~=owner or (owner and owner.state=="stopped") then return false end
     if owner then owner.state="loading";owner.started=os.clock();owner.waitAlive=nil end
     if waited then
-        print("[CH WORLD WAIT] Menu ditutup; menunggu data world siap...")
-        if statusText and statusText.Parent then statusText.Text="ChliseHub • Memuat data world..." end
+        print("[NX WORLD WAIT] Menu ditutup; menunggu data world siap...")
+        if statusText and statusText.Parent then statusText.Text="NexoraHub • Memuat data world..." end
         task.wait(1.5)
     end
     return true
@@ -1653,7 +1653,7 @@ end
 local refs = {}
 -- Never trust a cached inventory from an older script instance.
 -- Keep it only as an auditable candidate, not as a preferred source.
-local previousRefs = env.ChliseHubRefs
+local previousRefs = env.NexoraHubRefs
 local previousInv = type(previousRefs) == "table" and previousRefs.inv or nil
 local candidates = {}
 local seen = {}
@@ -1715,7 +1715,7 @@ if #candidates == 1 then
     refs.place = candidates[1]
 end
 
-local db = env.ChliseHubItemDB
+local db = env.NexoraHubItemDB
 local dbSource = "cached"
 
 -- Delta may not implement decompile(). Try safe alternatives first.
@@ -1799,8 +1799,8 @@ if not _CHLHelpers.validDB(db) and type(getloadedmodules) == "function"
     end
 end
 
-env.ChliseHubRefs = refs
-env.ChliseHubItemDB = db
+env.NexoraHubRefs = refs
+env.NexoraHubItemDB = db
 
 local ready =
     refs.world ~= nil
@@ -1823,7 +1823,7 @@ _CHLHelpers.notifyStep("Place", refs.place ~= nil)
 _CHLHelpers.notifyStep("ItemDB", _CHLHelpers.validDB(db), dbSource)
 
 if not ready then
-    warn("[ChliseHub V68] Recovery incomplete; opening diagnostic UI")
+    warn("[NexoraHub V68] Recovery incomplete; opening diagnostic UI")
 
     -- Show a real UI instead of returning without anything on screen.
     -- Never enable farming controls with an invalid ItemDB.
@@ -1858,14 +1858,14 @@ if not ready then
         if p.firstConstants then report.details=report.details.."\nConstants: "..p.firstConstants end
         if p.firstMetadata then report.details=report.details.."\nMetadata: "..p.firstMetadata end
     end
-    report.details=report.details.."\nBuild: "..tostring(env.ChliseHubBootGuard and env.ChliseHubBootGuard.build or "unknown")
+    report.details=report.details.."\nBuild: "..tostring(env.NexoraHubBootGuard and env.NexoraHubBootGuard.build or "unknown")
     local diagnostic=report.explanation.."\n"..report.details
-    env.ChliseHubRecoveryReport=report
+    env.NexoraHubRecoveryReport=report
     print("[Recovery Detail]",diagnostic)
 
     local windOK, diagnosticWind = pcall(function()
         local code = game:HttpGet(
-            "https://raw.githubusercontent.com/maLoyInc/Chillse/main/ui.lua"
+            "https://raw.githubusercontent.com/maLoyInc/Nexora/main/ui.lua"
         )
         local f, err = loadstring(code)
         assert(f, err)
@@ -1876,8 +1876,8 @@ if not ready then
     if windOK and diagnosticWind then
         local opened, win = pcall(function()
             return diagnosticWind:CreateWindow({
-                Title = "ChliseHub | Diagnostics",
-                Author = "Chlise Store",
+                Title = "NexoraHub | Diagnostics",
+                Author = "Nexora Store",
                 Icon = "layout-grid",
                 Theme = "Dark",
                 Size = UDim2.fromOffset(350, 300),
@@ -1885,14 +1885,14 @@ if not ready then
         end)
         _CHLHelpers.notifyStep("WindUI diagnostic window", opened and win ~= nil)
         if opened and win then
-            env.ChliseHubWindow = win
+            env.NexoraHubWindow = win
             win:OnClose(function()
-                local guard=env.ChliseHubBootGuard
+                local guard=env.NexoraHubBootGuard
                 if guard then guard.state="stopped";guard.window=nil end
                 if notifyGui and notifyGui.Parent then notifyGui:Destroy() end
             end)
             pcall(function()
-                win:EditOpenButton({Title="CH", OnlyMobile=false,
+                win:EditOpenButton({Title="NX", OnlyMobile=false,
                     Enabled=true, Draggable=true})
             end)
             pcall(function()
@@ -1929,7 +1929,7 @@ end
 -- Never persist running toggles; only settings selected by the player.
 local config={}
 function refs.eventBusy()
-    local event=env.ChliseHubEventRuntime
+    local event=env.NexoraHubEventRuntime
     return event and (event.enabled or event.workerRunning or event.pending) or false
 end
 do
@@ -1962,9 +1962,9 @@ do
     config.AutoReturn=not (loaded and loaded.autoReturn==false)
     config.LastWorld=(loaded and type(loaded.lastWorld)=="string" and loaded.lastWorld~="" and loaded.lastWorld) or (name~="" and name or nil)
     config.AutoExecute=true
-    if env.ChliseHubReturnControl then
-        config.AutoReturn=env.ChliseHubReturnControl.enabled
-        config.AutoExecute=env.ChliseHubReturnControl.autoExecute
+    if env.NexoraHubReturnControl then
+        config.AutoReturn=env.NexoraHubReturnControl.enabled
+        config.AutoExecute=env.NexoraHubReturnControl.autoExecute
     end
     config.Farm=loaded and type(loaded.farm)=="table" and loaded.farm or {}
     config.Surgery=loaded and type(loaded.surgery)=="table" and loaded.surgery or {}
@@ -1997,11 +1997,11 @@ do
     end
     if type(entry)=="table" then
         local place=validOffsets(entry.place)
-        if place then env.ChliseHubSavedPlaceGrid={relative=true,offsets=place} end
+        if place then env.NexoraHubSavedPlaceGrid={relative=true,offsets=place} end
         local breaks=validOffsets(entry.breakGrid)
-        if breaks then env.ChliseHubSavedBreakGrid=breaks end
+        if breaks then env.NexoraHubSavedBreakGrid=breaks end
         local collect=validOffsets(entry.collect)
-        if collect then env.ChliseHubSavedCollectPriority=collect end
+        if collect then env.NexoraHubSavedCollectPriority=collect end
         if type(entry.drop)=="table" then
             local points={}
             for _,key in ipairs({"seed","block","block2","breakPoint"}) do
@@ -2015,7 +2015,7 @@ do
                     end
                 end
             end
-            env.ChliseHubSavedAutoDrop={world=worldKey,
+            env.NexoraHubSavedAutoDrop={world=worldKey,
                 points=points,ids=entry.drop.ids or {},
                 threshold=entry.drop.threshold or 200,enabled=false}
         end
@@ -2031,17 +2031,17 @@ do
         -- loaded when the hub started (the native world table is reused).
         local liveName=rawget(world,"name")
         liveName=type(liveName)=="string" and liveName or ""
-        local premium=env.ChliseHubPremiumRotation
+        local premium=env.NexoraHubPremiumRotation
         if liveName~="" and not _CHLHelpers.worldPickerVisible()
             and (not config.AppliedWorld or config.AppliedWorld==liveName)
             and not (premium and premium.enabled and premium.current
             and premium.current~=liveName:upper()) then
             local snapshot=config.Worlds[liveName] or {}
-            local place=env.ChliseHubSavedPlaceGrid
+            local place=env.NexoraHubSavedPlaceGrid
             snapshot.place=type(place)=="table" and place.offsets or {}
-            snapshot.breakGrid=env.ChliseHubSavedBreakGrid or {}
-            snapshot.collect=env.ChliseHubSavedCollectPriority or {}
-            local drop=env.ChliseHubSavedAutoDrop
+            snapshot.breakGrid=env.NexoraHubSavedBreakGrid or {}
+            snapshot.collect=env.NexoraHubSavedCollectPriority or {}
+            local drop=env.NexoraHubSavedAutoDrop
             if type(drop)=="table" and drop.world==refs.worldKey() then
                 local points={}
                 for _,key in ipairs({"seed","block","block2","breakPoint"}) do
@@ -2056,7 +2056,7 @@ do
             end
             config.Worlds[liveName]=snapshot
         end
-        local data={schema=1,startMinimized=config.StartMinimized,language=config.Language,returnControlVersion=1,returnPanelVisible=env.ChliseHubReturnControl.visible,autoSave=config.AutoSave,autoExecute=config.AutoExecute,autoReturn=config.AutoReturn,lastWorld=config.LastWorld,
+        local data={schema=1,startMinimized=config.StartMinimized,language=config.Language,returnControlVersion=1,returnPanelVisible=env.NexoraHubReturnControl.visible,autoSave=config.AutoSave,autoExecute=config.AutoExecute,autoReturn=config.AutoReturn,lastWorld=config.LastWorld,
             activities=config.Activities,farm=config.Farm,pnb=config.PNB,chat=config.Chat,surgery=config.Surgery,
             guard=config.Guard,rotation=config.Rotation,event=config.Event,worlds=config.Worlds,display=config.Display}
         local ok,json=pcall(http.JSONEncode,http,data)
@@ -2078,7 +2078,7 @@ do
             return true
         end
         config.Status="Save failed: "..tostring(err)
-        warn("[CH CONFIG]",config.Status)
+        warn("[NX CONFIG]",config.Status)
         return false
     end
     -- Event handoff updates only its settings in the existing JSON.
@@ -2118,13 +2118,13 @@ do
         config.AutoSave=false
         config.AutoExecute=false
         config.AutoReturn=false
-        if env.ChliseHubReturnControl then
-            env.ChliseHubReturnControl.enabled=false
-            env.ChliseHubReturnControl.autoExecute=false
-            env.ChliseHubReturnControl.render()
+        if env.NexoraHubReturnControl then
+            env.NexoraHubReturnControl.enabled=false
+            env.NexoraHubReturnControl.autoExecute=false
+            env.NexoraHubReturnControl.render()
         end
-        env.ChliseHubAutoReturnEnabled=false
-        if env.ChliseHubAutoExecuteRuntime then pcall(env.ChliseHubAutoExecuteRuntime.stop) end
+        env.NexoraHubAutoReturnEnabled=false
+        if env.NexoraHubAutoExecuteRuntime then pcall(env.NexoraHubAutoExecuteRuntime.stop) end
         config.Paused=true
         if canFile and type(delfile)=="function" then
             local ok,exists=pcall(isfile,path)
@@ -2132,15 +2132,15 @@ do
         end
         config.Status="Reset: re-execute for defaults"
     end
-    env.ChliseHubConfig=config
-    print("[CH CONFIG]",config.Status,path,"world",name)
+    env.NexoraHubConfig=config
+    print("[NX CONFIG]",config.Status,path,"world",name)
 end
 
 -- Activity intent is independent of transient workers and their UI cleanup.
 do
     local A={controls={},adapters={},restoring=false,replaying=false,ready=false}
     _CHLHelpers.activities=A
-    local owner=env.ChliseHubBootGuard
+    local owner=env.NexoraHubBootGuard
     local data=config.Activities
     data.states=type(data.states)=="table" and data.states or {}
     data.version=2
@@ -2167,16 +2167,16 @@ do
         end
         A.replaying=false
         A.restoring=restoring
-        local nav=env.ChliseHubWorldBuilderNav
+        local nav=env.NexoraHubWorldBuilderNav
         if nav and nav.cancel then pcall(nav.cancel) end
     end
-    local function live() return env.ChliseHubBootGuard==owner and owner.state~="stopped" end
+    local function live() return env.NexoraHubBootGuard==owner and owner.state~="stopped" end
     function A.any()
         for _,on in pairs(data.states) do if on==true then return true end end
         return false
     end
     function A.report(message)
-        print("[CH ACTIVITY RESUME]",message)
+        print("[NX ACTIVITY RESUME]",message)
         A.status=message
         if A.info then pcall(function() A.info:SetDesc(message) end) end
     end
@@ -2186,12 +2186,12 @@ do
             or (data.world and tostring(rawget(world,"name") or "")~=data.world)
     end
     function A.externalOwner()
-        local vending=env.ChliseHubVendingRuntime
-        local flight=env.ChliseHubVendingFlight
-        return (env.ChliseHubMassing and env.ChliseHubMassing.working) or env.ChliseHubDirtSupplyPending or env.ChliseHubItemRulesPending==true or (env.ChliseHubItemRules and env.ChliseHubItemRules.working) or env.ChliseHubWorkerWorldTravel~=nil or env.ChliseHubWorldTransportPending==true or (env.ChliseHubWorldTransport and env.ChliseHubWorldTransport.enabled==true) or (env.ChliseHubBFGRuntime and env.ChliseHubBFGRuntime.active==true) or env.ChliseHubBFGTravelActive~=nil or env.ChliseHubVendingTransferPending==true or env.ChliseHubShopTransferPending==true
-            or env.ChliseHubSeedSurplusTransferPending==true
-            or (env.ChliseHubSeedSurplusRuntime and env.ChliseHubSeedSurplusRuntime.working)
-            or (env.ChliseHubShopRuntime and (env.ChliseHubShopRuntime.working or env.ChliseHubShopRuntime.pending or env.ChliseHubShopRuntime.transferring))
+        local vending=env.NexoraHubVendingRuntime
+        local flight=env.NexoraHubVendingFlight
+        return (env.NexoraHubMassing and env.NexoraHubMassing.working) or env.NexoraHubDirtSupplyPending or env.NexoraHubItemRulesPending==true or (env.NexoraHubItemRules and env.NexoraHubItemRules.working) or env.NexoraHubWorkerWorldTravel~=nil or env.NexoraHubWorldTransportPending==true or (env.NexoraHubWorldTransport and env.NexoraHubWorldTransport.enabled==true) or (env.NexoraHubBFGRuntime and env.NexoraHubBFGRuntime.active==true) or env.NexoraHubBFGTravelActive~=nil or env.NexoraHubVendingTransferPending==true or env.NexoraHubShopTransferPending==true
+            or env.NexoraHubSeedSurplusTransferPending==true
+            or (env.NexoraHubSeedSurplusRuntime and env.NexoraHubSeedSurplusRuntime.working)
+            or (env.NexoraHubShopRuntime and (env.NexoraHubShopRuntime.working or env.NexoraHubShopRuntime.pending or env.NexoraHubShopRuntime.transferring))
             or (type(vending)=="table" and (vending.picking or vending.starting or vending.enabled or vending.pending or vending.transferring))
             or (type(flight)=="table" and flight.active and flight.job==game.JobId) or false
     end
@@ -2203,11 +2203,11 @@ do
         if not body or body.dead or body.active==false or not body.grounded or name=="" then return end
         local x,y=math.floor(body.x),math.floor(body.y-0.475)
         if x<0 or x>=world.w or y<0 or y>=world.h then return end
-        local multi=env.ChliseHubPremiumRotation
-        local event=env.ChliseHubEventRuntime
+        local multi=env.NexoraHubPremiumRotation
+        local event=env.NexoraHubEventRuntime
         if data.world and name~=data.world and not (multi and multi.enabled) and not (event and event.enabled) then return end
         data.world=name;data.x=x;data.y=y
-        config.LastWorld=name;env.ChliseHubReturnTarget=name
+        config.LastWorld=name;env.NexoraHubReturnTarget=name
         A.archive()
     end
     function A.isPNB()
@@ -2218,7 +2218,7 @@ do
     function A.pnbPoint(name)
         local entry=config.Worlds[name]
         local points=entry and entry.drop and entry.drop.points
-        local saved=env.ChliseHubSavedAutoDrop
+        local saved=env.NexoraHubSavedAutoDrop
         if saved and saved.world==refs.worldKey() then points=saved.points or points end
         local point=points and points.breakPoint
         if type(point)~="table" or type(point.x)~="number" or type(point.y)~="number"
@@ -2263,7 +2263,7 @@ do
         data.world=name
         data.x=math.floor(body.x);data.y=math.floor(body.y-0.475)
         data.rotationTransfer=nil
-        config.LastWorld=name;env.ChliseHubReturnTarget=name
+        config.LastWorld=name;env.NexoraHubReturnTarget=name
         A.visiting=false
         A.archive();A.save()
         A.report("Melanjutkan rotasi setelah pindah ke "..name)
@@ -2288,7 +2288,7 @@ do
                 data.world=name
             end
             A.visiting=false;A.revision+=1
-            config.LastWorld=name;env.ChliseHubReturnTarget=name
+            config.LastWorld=name;env.NexoraHubReturnTarget=name
         end
         A.capture();A.archive();A.save()
     end
@@ -2341,7 +2341,7 @@ do
         return true
     end
     function A.restore(requested)
-        local eventOwner=env.ChliseHubEventRuntime
+        local eventOwner=env.NexoraHubEventRuntime
         if eventOwner and (eventOwner.enabled or eventOwner.resuming or eventOwner.pending or eventOwner.transferring) then return end
         if A.externalOwner() then return end
         A.adoptRotationTransfer()
@@ -2385,14 +2385,14 @@ do
                             A.suspend("manual world visit");return
                         end
                         if data.world and os.clock()>=nextEnter then
-                            local control=env.ChliseHubReturnControl
+                            local control=env.NexoraHubReturnControl
                             local ready,remaining=false,20
                             if control then ready,remaining=control.returnReady(data.world) end
                             A.report("Menunggu world aktivitas "..data.world.." | "..remaining.." detik")
                             if ready then
                                 nextEnter=os.clock()+20
                                 control.returnSent(data.world)
-                                pcall(env.ChliseHubEnterPreviousWorld,data.world)
+                                pcall(env.NexoraHubEnterPreviousWorld,data.world)
                             end
                         end
                     end
@@ -2407,11 +2407,11 @@ do
                     local body=_CHLHelpers.getState()
                     if math.floor(body.x)~=point.x or math.floor(body.y-0.475)~=point.y then
                         A.report("PNB ke Posisi Break "..point.x..","..point.y)
-                        local nav=env.ChliseHubWorldBuilderNav
+                        local nav=env.NexoraHubWorldBuilderNav
                         if not nav or type(nav.walk)~="function" then error("Navigator belum tersedia") end
-                        env.ChliseHubReturnMoving=true
+                        env.NexoraHubReturnMoving=true
                         local ok,done,why=pcall(nav.walk,point.x,point.y)
-                        env.ChliseHubReturnMoving=false
+                        env.NexoraHubReturnMoving=false
                         if not ok or not done then error(tostring(why or done)) end
                     end
                 end
@@ -2438,7 +2438,7 @@ do
                 A.replaying=false
             end
             local ok,why=pcall(run)
-            A.restoring=false;A.replaying=false;env.ChliseHubReturnMoving=false
+            A.restoring=false;A.replaying=false;env.NexoraHubReturnMoving=false
             if not ok then A.report("Resume tertunda: "..tostring(why).." | akan dicoba kembali otomatis") end
         end)
     end
@@ -2457,8 +2457,8 @@ do
                     local adapter=A.adapters[id]
                     if on and adapter and adapter.running and not adapter.running() then missing=true end
                 end
-                local rotation=env.ChliseHubPremiumRotation
-                local event=env.ChliseHubEventRuntime
+                local rotation=env.NexoraHubPremiumRotation
+                local event=env.NexoraHubEventRuntime
                 local ownedTravel=(data.states.rotation and rotation and rotation.enabled)
                     or (data.states.event and event and (event.enabled or event.resuming or event.pending))
                 if ownedTravel then
@@ -2609,7 +2609,7 @@ local inventoryUiLast=0
     local now=os.clock()
     -- v1.0.146: each Fire rebuilds the native inventory UI (heavy on
     -- mobile/Delta); during Plant it fired ~2x/s -> FPS drop. 1.5 s.
-    if not force and now-inventoryUiLast<(env.ChliseHubInvUiInterval or 1.5) then return true end
+    if not force and now-inventoryUiLast<(env.NexoraHubInvUiInterval or 1.5) then return true end
     inventoryUiLast=now
     local signal = rawget(target, "changed")
     if typeof(signal) == "Instance" and signal:IsA("BindableEvent") then
@@ -2630,7 +2630,7 @@ local selectedOffsets = {}
 local gridAnchor = nil
 local gridAnchorWorld = nil
 
-local savedPlaceGrid = env.ChliseHubSavedPlaceGrid
+local savedPlaceGrid = env.NexoraHubSavedPlaceGrid
  function _CHLHelpers.restorePlacePreset()
     local p = savedPlaceGrid
     if type(p) ~= "table" or type(p.offsets) ~= "table" then
@@ -2807,7 +2807,7 @@ end
 
  function _CHLHelpers.stopAuto()
     running = false
-    env.ChliseHubGridStop = true
+    env.NexoraHubGridStop = true
 end
 
  function _CHLHelpers.resetToggle()
@@ -2824,8 +2824,8 @@ end
 
  function _CHLHelpers.activeToken(token)
     return running
-        and not env.ChliseHubGridStop
-        and env.ChliseHubGridToken == token
+        and not env.NexoraHubGridStop
+        and env.NexoraHubGridToken == token
 end
 
 --==================================================
@@ -3127,7 +3127,7 @@ end
     end
     if now-(Anim.lastDiagnostic or 0)>=20 then
         Anim.lastDiagnostic=now
-        print("[CH ANIMATION]",kind,"| arm bound",Anim.fn~=nil,
+        print("[NX ANIMATION]",kind,"| arm bound",Anim.fn~=nil,
             "| native FX fallback",Anim.particles~=nil,
             "| swings",Anim.swings,"fx",Anim.fallbackFX)
     end
@@ -3158,7 +3158,7 @@ do -- one-time animation probe; release temporary registers afterwards
     print("[Animation] Particles:", particleReady)
 end
 
-env.ChliseHubAnimation = Anim
+env.NexoraHubAnimation = Anim
 
 -- V65: Native world drop check, used by Place only. Collect runs on its
 -- independent loop. Any positive-amount drop on a tile blocks placement.
@@ -3167,7 +3167,7 @@ env.ChliseHubAnimation = Anim
 -- Place/Break cycling when a dropped item remains on that tile.
 -- Other priority tiles retain the original drop protection.
  function _CHLHelpers.isFinalCollectPriorityTile(x, y)
-    local last = env.ChliseHubCollectLastPriorityOffset
+    local last = env.NexoraHubCollectLastPriorityOffset
     if type(last) ~= "table" or type(last.dx) ~= "number"
         or type(last.dy) ~= "number" then return false end
     local s = _CHLHelpers.getState()
@@ -3178,18 +3178,18 @@ end
 
 -- Local presentation quarantine for repeatedly refused pickup UIDs.
 do
-    local previous=env.ChliseHubHiddenCollectDrops
+    local previous=env.NexoraHubHiddenCollectDrops
     if type(previous)=="table" and type(previous.restoreAll)=="function" then
         pcall(previous.restoreAll,previous.worldName==tostring(rawget(world,"name") or ""))
     end
     local hidden={worldName=tostring(rawget(world,"name") or ""),entries={}}
-    env.ChliseHubHiddenCollectDrops=hidden
+    env.NexoraHubHiddenCollectDrops=hidden
     local function restore(record,show)
         local drop=record.drop
-        if drop.chliseHiddenRejected==record then
-            drop.chliseHiddenRejected=nil
+        if drop.nexoraHiddenRejected==record then
+            drop.nexoraHiddenRejected=nil
             drop.display=record.display
-            drop.chliseZeroRefusals=0
+            drop.nexoraZeroRefusals=0
             drop.failN=0
             if type(_CHLHelpers.collectGhostRestored)=="function" then
                 _CHLHelpers.collectGhostRestored(drop)
@@ -3240,16 +3240,16 @@ do
             pcall(function() record.parent=drop.frame.Parent end)
         end
         hidden.entries[drop.uid]=record
-        drop.chliseHiddenRejected=record
+        drop.nexoraHiddenRejected=record
         drop.display=true -- prevent the native client pickup worker retrying this ghost
         _CHLHelpers.isHiddenCollectDrop(drop)
         print("[COLLECT LOCAL HIDDEN] UID",drop.uid,"ID",drop.id,
             "| 3 zero responses; not awarded; restore on fresh drop data")
         return true
     end
-    local owner=env.ChliseHubBootGuard
+    local owner=env.NexoraHubBootGuard
     task.spawn(function()
-        while env.ChliseHubBootGuard==owner and owner and owner.state~="stopped" do
+        while env.NexoraHubBootGuard==owner and owner and owner.state~="stopped" do
             task.wait(0.5)
             syncWorld()
             for _,record in pairs(hidden.entries) do
@@ -3345,12 +3345,12 @@ end
 end
 
  function _CHLHelpers.placeStock(id)
-    local bfg=env.ChliseHubBFGRuntime
+    local bfg=env.NexoraHubBFGRuntime
     if bfg and bfg.active then return bfg.valid(id) and 1 or 0 end
     return _CHLHelpers.countItem(id)
 end
  function _CHLHelpers.placeAllowed(x,y)
-    local bfg=env.ChliseHubBFGRuntime
+    local bfg=env.NexoraHubBFGRuntime
     if bfg and bfg.active then return bfg.valid(bfg.id) end
     return _CHLHelpers.canBuild(x,y)
 end
@@ -3467,7 +3467,7 @@ end
         _CHLHelpers.logPlaceDropSkip(x,y,drop)
         return false, "Drop still present"
     end
-    local bfg=env.ChliseHubBFGRuntime
+    local bfg=env.NexoraHubBFGRuntime
     if bfg and bfg.active then return bfg.place(x,y,id,token) end
     local ok, result = pcall(
         refs.place,
@@ -3498,7 +3498,7 @@ if _CHLHelpers.tileAt(layer, x, y) == id then
     -- premium.6: native place updates the tile but does not consume the
     -- bag client-side, so PNB never showed the block count going down
     -- (Dirt Farm slow place already debits this way). Debit once.
-    if stockAfter == stockBefore and env.ChliseHubPlaceDebit ~= false then
+    if stockAfter == stockBefore and env.NexoraHubPlaceDebit ~= false then
         local bag = _CHLHelpers.getGameInventory()
         if bag and type(bag.remove) == "function"
             and pcall(function() bag:remove(id, 1) end) then
@@ -3532,11 +3532,11 @@ end
 -- Do NOT move WindUI into PlayerGui with SetParent(): the
 -- standalone window was visible when WindUI chose its own parent.
 
-print("[ChliseHub V68] Loading WindUI (Delta visibility fix)...")
+print("[NexoraHub V68] Loading WindUI (Delta visibility fix)...")
 
 local okWind, WindUI = pcall(function()
     local source = game:HttpGet(
-        "https://raw.githubusercontent.com/maLoyInc/Chillse/main/ui.lua"
+        "https://raw.githubusercontent.com/maLoyInc/Nexora/main/ui.lua"
     )
     local fn, compileErr = loadstring(source)
     assert(fn, compileErr)
@@ -3544,7 +3544,7 @@ local okWind, WindUI = pcall(function()
 end)
 
 if not okWind or not WindUI then
-    warn("[ChliseHub V68] WindUI failed:", WindUI)
+    warn("[NexoraHub V68] WindUI failed:", WindUI)
     _CHLHelpers.notifyStep("WindUI", false, tostring(WindUI))
     return
 end
@@ -3556,9 +3556,9 @@ _CHLHelpers.notifyStep("WindUI dimuat", true)
 -- during the standalone Delta test, with a smaller mobile size.
 local okWindow, Window = pcall(function()
     return WindUI:CreateWindow({
-        Title = "ChliseHub",
+        Title = "NexoraHub",
         Premium = true,
-        Author = "Chlise Store",
+        Author = "Nexora Store",
         Icon = "layout-grid",
         Theme = "Dark",
         Size = UDim2.fromOffset(800, 520)
@@ -3566,13 +3566,13 @@ local okWindow, Window = pcall(function()
 end)
 
 if not okWindow or not Window then
-    warn("[ChliseHub V68] Window failed:", Window)
-    _CHLHelpers.notifyStep("Window ChliseHub", false, tostring(Window))
+    warn("[NexoraHub V68] Window failed:", Window)
+    _CHLHelpers.notifyStep("Window NexoraHub", false, tostring(Window))
     return
 end
 
 if Window.Gui then Window.Gui.Parent=playerGui end
-env.ChliseHubWindow = Window
+env.NexoraHubWindow = Window
 do
 local install=(function()
 return function(H)
@@ -3619,7 +3619,7 @@ end
 if config.StartMinimized then Window:Close() end
 
 do
-    if env.ChliseHubLanguageRuntime then pcall(env.ChliseHubLanguageRuntime.stop) end
+    if env.NexoraHubLanguageRuntime then pcall(env.NexoraHubLanguageRuntime.stop) end
     local catalog={
         ["1. Pilih item, lalu simpan posisi dan grid.\n2. Tambahkan world yang ingin dikerjakan.\n3. Nyalakan Rotasi."]="1. Choose items, then save positions and grids.\n2. Add the worlds to work in.\n3. Turn Rotation on.",
         ["Item Rotasi"]="Rotation items",
@@ -3790,7 +3790,7 @@ do
         ["Bahasa"]="Language",
         ["Bahasa Indonesia"]="Indonesian",
         ["Bahasa aktif"]="Active language",
-        ["Bahasa antarmuka ChliseHub. Perubahan langsung berlaku dan disimpan."]="ChliseHub interface language. Changes apply immediately and are saved.",
+        ["Bahasa antarmuka NexoraHub. Perubahan langsung berlaku dan disimpan."]="NexoraHub interface language. Changes apply immediately and are saved.",
         ["Bahasa diterapkan; gagal menyimpan. Coba Save Config Now."]="Language applied; saving failed. Try Save Config Now.",
         ["Bahasa tersimpan."]="Language saved.",
         ["Dirt habis: gunakan sisa seed/tanaman, lalu cari bahan di world baru. Pulang saat 50 seed atau 200 Dirt. OFF menyimpan progres."]="When Dirt runs out, use remaining seeds/trees, then gather in a fresh world. Return at 50 seeds or 200 Dirt. OFF saves progress.",
@@ -3819,8 +3819,8 @@ do
         ["Cek Sambungan Event"]="Check Event Connection",
         ["Cek Stok"]="Check Supplies",
         ["Cek Ulang Semua World"]="Recheck All Worlds",
-        ["ChliseHub Free • Pilih world untuk melanjutkan..."]="ChliseHub Free • Choose a world to continue...",
-        ["ChliseHub • Memuat data world..."]="ChliseHub • Loading world data...",
+        ["NexoraHub Free • Pilih world untuk melanjutkan..."]="NexoraHub Free • Choose a world to continue...",
+        ["NexoraHub • Memuat data world..."]="NexoraHub • Loading world data...",
         ["Contoh: 10, 53"]="Example: 10, 53",
         ["Daftar World"]="World List",
         ["Dalam world"]="In world",
@@ -4179,8 +4179,8 @@ do
     return controller
 end
     _CHLHelpers.locale=createLocale(Window.Gui,config.Language,catalog)
-    env.ChliseHubLanguageRuntime=_CHLHelpers.locale
-    local returnGui=playerGui:FindFirstChild("ChliseHubReturnControl")
+    env.NexoraHubLanguageRuntime=_CHLHelpers.locale
+    local returnGui=playerGui:FindFirstChild("NexoraHubReturnControl")
     if returnGui then _CHLHelpers.locale:Bind(returnGui) end
     local styleGridPopup=WindUI.StyleGridPopup
     function WindUI:StyleGridPopup(frame)
@@ -4274,7 +4274,7 @@ do
             make("UIStroke", {Color=red, Thickness=1.5, ApplyStrokeMode=Enum.ApplyStrokeMode.Border}, button)
             button.Activated:Connect(info.Callback)
         end
-        local access = env.ChliseePremiumAccess or {}
+        local access = env.NexoraPremiumAccess or {}
         local days = access.durationDays
         local package = days == 7 and "Weekly" or days == 30 and "Monthly"
             or days == 0 and "Lifetime" or days and ("Custom · " .. tostring(days) .. " hari")
@@ -4291,7 +4291,7 @@ do
             and os.date("!%d/%m/%Y %H:%M", math.floor(expiry / 1000) + 7 * 3600) .. " WIB"
             or days == 0 and "Tanpa batas waktu" or "Lihat detail di dashboard Discord"})
         section:Paragraph({Title="Akun Roblox", Desc=access.shared and "Premium Bersama" or tostring(access.accountCount or 1) .. "/" .. tostring(access.accountLimit or 3) .. " slot terisi"})
-        local sessionKey = env.ChliseHubSessionKey
+        local sessionKey = env.NexoraHubSessionKey
         if type(sessionKey) == "string" and #sessionKey > 0 then
             section:Paragraph({Title="Key", Desc="•••• " .. sessionKey:sub(-4)})
         end
@@ -4299,23 +4299,23 @@ do
             local copy = setclipboard or toclipboard
             if type(copy) == "function" then pcall(copy, "https://discord.gg/2ZRdXUKf8") end
         end})
-        env.ChliseeProfileTab = tab
+        env.NexoraProfileTab = tab
     end)
-    if not profileOK then warn("[Chlisee Hub] Profile:", profileError) end
+    if not profileOK then warn("[Nexora Hub] Profile:", profileError) end
 end
 
 
-_CHLHelpers.notifyStep("Window ChliseHub", true)
+_CHLHelpers.notifyStep("Window NexoraHub", true)
 
--- v1.0.170: ONE notification style for the whole hub (ChliseUI toast).
+-- v1.0.170: ONE notification style for the whole hub (NexoraUI toast).
 -- Kind: "info" | "step" | "ok" | "warn" | "error". Same text within 1.5 s
 -- is shown once. Every toast is also printed as [NOTIF].
-env.ChliseHubNotifyLast={}
-env.ChliseHubNotify=function(title,content,kind,duration)
+env.NexoraHubNotifyLast={}
+env.NexoraHubNotify=function(title,content,kind,duration)
     local key=tostring(title).."|"..tostring(content)
     local now=os.clock()
-    if (env.ChliseHubNotifyLast[key] or 0)>now then return end
-    env.ChliseHubNotifyLast[key]=now+1.5
+    if (env.NexoraHubNotifyLast[key] or 0)>now then return end
+    env.NexoraHubNotifyLast[key]=now+1.5
     print("[NOTIF]",kind or "info","|",tostring(title),"|",tostring(content))
     pcall(function()
         WindUI:Notify({Title=tostring(title),Content=tostring(content or ""),
@@ -4323,44 +4323,44 @@ env.ChliseHubNotify=function(title,content,kind,duration)
     end)
 end
 -- Activity: one toast when the work of a feature CHANGES (not per tick).
-env.ChliseHubActivityNow={}
-env.ChliseHubActivityAt={}
-env.ChliseHubActivity=function(feature,key,text,kind)
-    if env.ChliseHubActivityNotify==false then return end
-    if env.ChliseHubActivityNow[feature]==key then return end
-    env.ChliseHubActivityNow[feature]=key
+env.NexoraHubActivityNow={}
+env.NexoraHubActivityAt={}
+env.NexoraHubActivity=function(feature,key,text,kind)
+    if env.NexoraHubActivityNotify==false then return end
+    if env.NexoraHubActivityNow[feature]==key then return end
+    env.NexoraHubActivityNow[feature]=key
     if key==nil then return end
     local now=os.clock()
-    local waitLeft=1.2-(now-(env.ChliseHubActivityAt[feature] or -10))
+    local waitLeft=1.2-(now-(env.NexoraHubActivityAt[feature] or -10))
     if waitLeft>0 then
         task.delay(waitLeft,function()
-            if env.ChliseHubActivityNow[feature]==key then
-                env.ChliseHubActivityAt[feature]=os.clock()
-                env.ChliseHubNotify(feature,text or key,kind or "step",3)
+            if env.NexoraHubActivityNow[feature]==key then
+                env.NexoraHubActivityAt[feature]=os.clock()
+                env.NexoraHubNotify(feature,text or key,kind or "step",3)
             end
         end)
         return
     end
-    env.ChliseHubActivityAt[feature]=now
-    env.ChliseHubNotify(feature,text or key,kind or "step",3)
+    env.NexoraHubActivityAt[feature]=now
+    env.NexoraHubNotify(feature,text or key,kind or "step",3)
 end
 -- Status-text features: activity = text before the first "|" (numbers
 -- removed), so "Placed 12" -> "Placed 13" is the same activity.
-env.ChliseHubActivityText=function(feature,text)
+env.NexoraHubActivityText=function(feature,text)
     text=tostring(text or "")
     local head=(text:match("^([^|]*)") or text):gsub("[%d%.,%-]+",""):gsub("%s+"," ")
     head=head:match("^%s*(.-)%s*$")
     if head=="" then return end
     local kind=(head:find("OFF",1,true) or head:find("STOP",1,true)) and "warn"
         or ((head:find("ERROR",1,true) or head:lower():find("gagal",1,true)) and "error") or "step"
-    env.ChliseHubActivity(feature,head,text,kind)
+    env.NexoraHubActivity(feature,head,text,kind)
 end
 
 -- Keep the original floating CH button, but don't let a
 -- button-configuration failure prevent the window from opening.
 local okButton, buttonError = pcall(function()
     Window:EditOpenButton({
-        Title = "CH",
+        Title = "NX",
         Icon = "layout-grid",
         CornerRadius = UDim.new(1, 0),
         StrokeThickness = 2,
@@ -4382,20 +4382,20 @@ do -- Keep mobile Luau register pressure low.
         _CHLHelpers.notifyStep("Tab PNB", false, tostring(pnbTabOrError))
         return
     end
-    env.ChliseHubPNBTab = pnbTabOrError
+    env.NexoraHubPNBTab = pnbTabOrError
     local positionsTabOK, positionsTabOrError = pcall(function()
         return Window:Tab({Title="Posisi", Icon="navigation"})
     end)
     if positionsTabOK and positionsTabOrError then
-        env.ChliseHubPositionsTab = positionsTabOrError
+        env.NexoraHubPositionsTab = positionsTabOrError
         _CHLHelpers.notifyStep("Tab Posisi", true)
     else
-        env.ChliseHubPositionsTab = nil
+        env.NexoraHubPositionsTab = nil
         _CHLHelpers.notifyStep("Tab Posisi", false, tostring(positionsTabOrError))
     end
 end
 
-print("[ChliseHub V68] WindUI configured without SetParent")
+print("[NexoraHub V68] WindUI configured without SetParent")
 
 -- GrowBlox keeps world.name, fg and the player state CACHED after LeaveWorld.
 -- The 2026-11-18 standalone test verified the actual exit signal:
@@ -4409,15 +4409,15 @@ print("[ChliseHub V68] WindUI configured without SetParent")
     local picker=menuGui:FindFirstChild("WorldPicker")
     return picker~=nil and picker:IsA("GuiObject") and picker.Visible==true
 end
-env.ChliseHubWorldPickerVisible=_CHLHelpers.worldPickerVisible
+env.NexoraHubWorldPickerVisible=_CHLHelpers.worldPickerVisible
 
 --==================================================
 -- V68 PENJAGA: world-only detection, native pause & guarded return.
 -- All existing PNB toggles and grids stay selected when suspended.
 --==================================================
 do
-    env.ChliseHubGuardGeneration = (env.ChliseHubGuardGeneration or 0) + 1
-    local gen = env.ChliseHubGuardGeneration
+    env.NexoraHubGuardGeneration = (env.NexoraHubGuardGeneration or 0) + 1
+    local gen = env.NexoraHubGuardGeneration
     local usernamePolicy=(function()
 local P={}
 function P.name(value)
@@ -4534,19 +4534,19 @@ end
 
         end)()
         return request({state=_CHLHelpers.getState,picker=_CHLHelpers.worldPickerVisible,world=world,stateFn=refs.state,
-            binding=env.ChliseHubGrowlockNative,
+            binding=env.NexoraHubGrowlockNative,
             read=(debug and debug.getupvalues) or getupvalues,
             source=function(fn)return debug.info(fn,'s')end,
             params=function(fn)return debug.info(fn,'a')end,
             constants=function(fn)return debug.getconstants(fn)end})
     end
-    local function live() return env.ChliseHubGuardGeneration==gen end
+    local function live() return env.NexoraHubGuardGeneration==gen end
     local function status(text)
-        env.ChliseHubActivityText("Penjaga",text)
+        env.NexoraHubActivityText("Penjaga",text)
         if statusLabel then pcall(function() statusLabel:SetDesc(text) end) end
     end
     local function report(text)
-        print("[CHLISE GUARD]",text)
+        print("[NEXORA GUARD]",text)
         status(text)
     end
     local function scan()
@@ -4645,7 +4645,7 @@ end
     end
     local function hold(reason)
         guardPaused=true
-        local runtime=env.ChliseHubDropRuntime
+        local runtime=env.NexoraHubDropRuntime
         if runtime and type(runtime.hold)=="function" then pcall(runtime.hold) end
         report(reason)
     end
@@ -4666,10 +4666,10 @@ end
         return false
     end
     local function enter(target)
-        return env.ChliseHubReturnCore.enter(target,world,menu)
+        return env.NexoraHubReturnCore.enter(target,world,menu)
     end
-    env.ChliseHubLeaveCurrentWorld=function() scan();return leave() end
-    env.ChliseHubReturnCore.setHints(world,menu)
+    env.NexoraHubLeaveCurrentWorld=function() scan();return leave() end
+    env.NexoraHubReturnCore.setHints(world,menu)
     local function startMonitor(value)
         on=value
         table.clear(allowed);table.clear(alerted);table.clear(respawnState)
@@ -4696,7 +4696,7 @@ end
         end
     end
 
-    env.ChliseHubGuardRuntime={stop=function() startMonitor(false) end,
+    env.NexoraHubGuardRuntime={stop=function() startMonitor(false) end,
         running=function() return on end,
         setEnabled=function(value)
             startMonitor(value==true)
@@ -4706,10 +4706,10 @@ end
         return Window:Tab({Title="Penjaga",Icon="shield-check"})
     end)
     if not okTab or not tab then
-        warn("[CHLISE GUARD] Gagal buat tab Penjaga:",tostring(tab))
+        warn("[NEXORA GUARD] Gagal buat tab Penjaga:",tostring(tab))
         tab=Window:Tab({Title="Penjaga"})
     end
-    print("[CHLISE GUARD] Tab registered early")
+    print("[NEXORA GUARD] Tab registered early")
     local controls=tab:Section({Title="Kontrol",Box=true,Opened=true})
     statusLabel=controls:Paragraph({Title="Status Penjaga",Desc="OFF"})
     local guardToggle=controls:Toggle({Title="Aktifkan Penjaga",Desc="Deteksi pemain per 0,5 detik",
@@ -4918,13 +4918,13 @@ end
             if not ok then
                 guardPaused=true
                 status("Penjaga error | aktivitas dijeda")
-                warn("[CHLISE GUARD]",err)
+                warn("[NEXORA GUARD]",err)
             end
         end
     end)
     preferencesReady=true
     if savedGuard.enabled then startMonitor(true) end
-    print("[CHLISE GUARD] Tab Penjaga siap | Pause / Leave / Resume")
+    print("[NEXORA GUARD] Tab Penjaga siap | Pause / Leave / Resume")
 end
 
 
@@ -4949,7 +4949,7 @@ end
 -- aligned on portrait/landscape phones without changing tile order.
  function _CHLHelpers.responsiveGridPopup(gui,window,baseW,baseH)
     local scale=Instance.new("UIScale")
-    scale.Name="ChliseResponsiveGridScale"
+    scale.Name="NexoraResponsiveGridScale"
     scale.Scale=1
     scale.Parent=window
     local input=game:GetService("UserInputService")
@@ -5006,7 +5006,7 @@ if type(gethui) == "function" then
 end
 
 local popup = _CHLHelpers.make("ScreenGui", {
-    Name = "ChliseHubGridV8",
+    Name = "NexoraHubGridV8",
     ResetOnSpawn = false,
     IgnoreGuiInset = true,
     DisplayOrder = 100000,
@@ -5014,7 +5014,7 @@ local popup = _CHLHelpers.make("ScreenGui", {
     Enabled = false
 }, uiParent)
 
-env.ChliseHubGridUI = popup
+env.NexoraHubGridUI = popup
 
 local frame = _CHLHelpers.make("Frame", {
     AnchorPoint = Vector2.new(0.5, 0.5),
@@ -5041,7 +5041,7 @@ _CHLHelpers.make("TextLabel", {
     Position = UDim2.fromOffset(16, 10),
     Size = UDim2.fromOffset(288, 30),
     BackgroundTransparency = 1,
-    Text = "CHLISEHUB | AUTO PLACE GRID",
+    Text = "NEXORAHUB | AUTO PLACE GRID",
     TextColor3 = Color3.new(1, 1, 1),
     Font = Enum.Font.GothamBold,
     TextSize = 16,
@@ -5127,20 +5127,20 @@ end
         offsets = offsets,
         relative = true
     }
-    env.ChliseHubSavedPlaceGrid = savedPlaceGrid
-    env.ChliseHubPlaceOffsets = offsets
+    env.NexoraHubSavedPlaceGrid = savedPlaceGrid
+    env.NexoraHubPlaceOffsets = offsets
     print("[PLACE GRID PRESET] Saved relative offsets", #offsets,
         "current player tile", gridAnchor.x, gridAnchor.y)
 end
 
  function _CHLHelpers.publishSelectedTiles()
     local tiles = _CHLHelpers.selectedTileSnapshot()
-    env.ChliseHubGridTiles = tiles or {}
-    print("[GRID] Selected", #env.ChliseHubGridTiles,
+    env.NexoraHubGridTiles = tiles or {}
+    print("[GRID] Selected", #env.NexoraHubGridTiles,
         "relative targets from player tile",
         gridAnchor and gridAnchor.x or "nil",
         gridAnchor and gridAnchor.y or "nil")
-    for _, tile in ipairs(env.ChliseHubGridTiles) do
+    for _, tile in ipairs(env.NexoraHubGridTiles) do
         print("[GRID TILE]", tile.x, tile.y)
     end
 end
@@ -5260,7 +5260,7 @@ end
 -- 7. WINDUI CONTROLS
 --==================================================
 
-local PlaceTab = env.ChliseHubPNBTab
+local PlaceTab = env.NexoraHubPNBTab
 
 local PlaceBox = PlaceTab:Section({
     Title = "Auto Place",
@@ -5307,7 +5307,7 @@ do
         selectedId = tonumber(tostring(list[1]):match("%[(%d+)%]$"))
         local defaultItemLabel = list[1]
         do
-            local __c = (getgenv and getgenv() or _G).ChliseHubConfig
+            local __c = (getgenv and getgenv() or _G).NexoraHubConfig
             local __s = __c and __c.PNB and __c.PNB.placeItemId
             if __s and db and db[__s] then
                 for _, __l in ipairs(list) do
@@ -5327,7 +5327,7 @@ do
             SearchBarEnabled = true,
             Callback = function(value)
                 local id = tonumber(tostring(value):match("%[(%d+)%]$"))
-                if id and db[id] then selectedId = id; local __c = (getgenv and getgenv() or _G).ChliseHubConfig; if __c and __c.PNB then __c.PNB.placeItemId = id; if __c.AutoSave and __c.save then pcall(__c.save) end end end
+                if id and db[id] then selectedId = id; local __c = (getgenv and getgenv() or _G).NexoraHubConfig; if __c and __c.PNB then __c.PNB.placeItemId = id; if __c.AutoSave and __c.save then pcall(__c.save) end end end
             end
         })
         PlaceBox:Button({
@@ -5402,8 +5402,8 @@ local function setStatus(message)
     if message==placeStatusText and now-placeStatusLast<5 then return end
     placeStatusLast=now
     placeStatusText=message
-    print("[ChliseHub]", message)
-    env.ChliseHubActivityText("Auto Place",message)
+    print("[NexoraHub]", message)
+    env.NexoraHubActivityText("Auto Place",message)
     if statusLabel then
         pcall(function() statusLabel:SetDesc(message) end)
     end
@@ -5487,10 +5487,10 @@ end
 
     running = true
     if breakRunning then _CHLHelpers.setPNBPhase("PLACE", "Auto Place enabled") end
-    env.ChliseHubGridStop = false
-    env.ChliseHubGridToken += 1
+    env.NexoraHubGridStop = false
+    env.NexoraHubGridToken += 1
 
-    local token = env.ChliseHubGridToken
+    local token = env.NexoraHubGridToken
 
     popup.Enabled = false
 
@@ -5527,7 +5527,7 @@ end
                 end
                 -- When Break is enabled, place only in PLACE phase.
                 -- Once all selected Place tiles are filled, release Break.
-                if breakRunning and pnbPhase ~= "PLACE" and env.ChliseHubPNBSimultaneous ~= true then
+                if breakRunning and pnbPhase ~= "PLACE" and env.NexoraHubPNBSimultaneous ~= true then
                     task.wait(CHECK_DELAY)
                 else
                     local allPlaced = true
@@ -5558,7 +5558,7 @@ end
                             if breakRunning then
                                 if not placeOutAt then placeOutAt = os.clock() end
                                 _CHLHelpers.setPNBPhase("BREAK", "stok habis -> break untuk isi ulang")
-                                local wait = tonumber(env.ChliseHubPlaceRefillWait) or 15
+                                local wait = tonumber(env.NexoraHubPlaceRefillWait) or 15
                                 if os.clock() - placeOutAt < wait then
                                     setStatus("Stok habis | tunggu Break isi ulang ("
                                         .. math.ceil(wait-(os.clock()-placeOutAt)) .. "s)")
@@ -5685,13 +5685,13 @@ end
 
         running = false
 
-        if env.ChliseHubGridToken == token then
-            env.ChliseHubGridStop = true
+        if env.NexoraHubGridToken == token then
+            env.NexoraHubGridStop = true
         end
 
         if not okLoop then
             reason = "Loop error"
-            warn("[ChliseHub]", err)
+            warn("[NexoraHub]", err)
         end
 
         setStatus("OFF | " .. reason)
@@ -5747,7 +5747,7 @@ PlaceBox:Slider({
             config.PNB.placeMs=placeMs
 
             print(
-                "[ChliseHub] Speed:",
+                "[NexoraHub] Speed:",
                 placeMs .. "ms"
             )
         end
@@ -5756,7 +5756,7 @@ PlaceBox:Slider({
 
 
 --==================================================
--- CHLISEHUB V57 - PLAYER-RELATIVE AUTO COLLECT
+-- NEXORAHUB V57 - PLAYER-RELATIVE AUTO COLLECT
 -- Auto Collect: 5x5 player-relative priority grid, slider radius 1..6, native cap 2.
 -- Native takeDrop request; no direct ByteNet, no spoofing.
 --==================================================
@@ -5789,22 +5789,22 @@ local collectIntervalMs = math.clamp(math.floor(tonumber(config.PNB.collectInter
     end
     return result
 end
-local collectOrder = _CHLHelpers.normalizeCollectGrid(env.ChliseHubSavedCollectPriority)
+local collectOrder = _CHLHelpers.normalizeCollectGrid(env.NexoraHubSavedCollectPriority)
 -- No explicit priority means no final-tile exemption (safe default).
-env.ChliseHubCollectLastPriorityOffset = nil
+env.NexoraHubCollectLastPriorityOffset = nil
  function _CHLHelpers.publishFinalCollectPriority()
     local saved = {}
     for _, tile in ipairs(collectOrder) do
         saved[#saved+1] = {dx=tile.dx, dy=tile.dy}
     end
-    env.ChliseHubSavedCollectPriority = saved
+    env.NexoraHubSavedCollectPriority = saved
     local last = collectOrder[#collectOrder]
     if last then
-        env.ChliseHubCollectLastPriorityOffset = {dx=last.dx, dy=last.dy}
+        env.NexoraHubCollectLastPriorityOffset = {dx=last.dx, dy=last.dy}
         print("[COLLECT LAST PRIORITY]", last.dx, last.dy,
             "| Place allowed with remaining drop only on this tile")
     else
-        env.ChliseHubCollectLastPriorityOffset = nil
+        env.NexoraHubCollectLastPriorityOffset = nil
         print("[COLLECT LAST PRIORITY] None; all tiles keep drop guard")
     end
 end
@@ -5836,7 +5836,7 @@ end
 end
 
 local collectFilter = {Gems=true, Seed=true, Block=true}
-env.ChliseHubSkipCollectGems = false
+env.NexoraHubSkipCollectGems = false
 local collectCooldowns = {}
 local collectPending = {}
 -- Concurrent requests only for distinct Gems UIDs in the active priority tile.
@@ -5958,7 +5958,7 @@ end
 
  function _CHLHelpers.liveCollect(token, generation)
     return collectEnabled and collectToken == token
-        and env.ChliseHubCollectGeneration == generation
+        and env.NexoraHubCollectGeneration == generation
 end
 
  function _CHLHelpers.getTakeDropRemote()
@@ -6172,7 +6172,7 @@ end
 
  function _CHLHelpers.collectOne(drop, token, generation)
     if dropPause or guardPaused or not _CHLHelpers.liveCollect(token, generation) then return end
-    if os.clock() < (env.ChliseHubNoCollectUntil or 0) then return end
+    if os.clock() < (env.NexoraHubNoCollectUntil or 0) then return end
     if type(drop) ~= "table" or type(drop.uid) ~= "number"
         or type(drop.id) ~= "number" or type(drop.n) ~= "number"
         or drop.n <= 0 then return end
@@ -6253,17 +6253,17 @@ end
         consecutiveFailures += 1
         current.refused = os.clock()
         current.failN = (current.failN or 0) + 1
-        current.chliseZeroRefusals = (ok and response == 0)
-            and ((current.chliseZeroRefusals or 0) + 1) or 0
+        current.nexoraZeroRefusals = (ok and response == 0)
+            and ((current.nexoraZeroRefusals or 0) + 1) or 0
         collectCooldowns[uid] = os.clock() + math.min(8, current.failN)
         if current.failN >= 3 then
             collectDead[uid] = os.clock() + 30
-            if (current.chliseZeroRefusals or 0) < 3 then
+            if (current.nexoraZeroRefusals or 0) < 3 then
                 print("[COLLECT SKIP] UID", uid, _CHLHelpers.itemName(id), "unconfirmed", current.failN, "x -> skip 30s")
             end
         end
         current.flown = nil
-        if (current.chliseZeroRefusals or 0) >= 3 then
+        if (current.nexoraZeroRefusals or 0) >= 3 then
             _CHLHelpers.hideRejectedCollectDrop(current)
         elseif typeof(current.frame) == "Instance" then
             pcall(function() current.frame.Visible = not current.culled end)
@@ -6282,7 +6282,7 @@ end
         if not dropApplied then collectStats.localFailed += 1 end
         consecutiveFailures = 0
         current.failN = 0
-        current.chliseZeroRefusals = 0
+        current.nexoraZeroRefusals = 0
         current.refused = nil
         collectDead[uid] = nil
         collectCooldowns[uid] = os.clock() + 0.3
@@ -6338,8 +6338,8 @@ return function(d)
    local bag=inventory(c,f.id)
    -- Place may spend material while the acknowledged withdrawal is arriving.
    if bag and stored==f.box-f.amount then
-    env.ChliseHubPNBDisplayFlight=nil
-    if bag>=200 or stored==0 then env.ChliseHubPNBRestockTarget=nil end
+    env.NexoraHubPNBDisplayFlight=nil
+    if bag>=200 or stored==0 then env.NexoraHubPNBRestockTarget=nil end
     if bag>=200 then return true,'STOCK 200/200 | PNB tetap berjalan'end
     if stored==0 then return true,'Display Box STOCK habis | Tas '..bag..'/200'end
     return true,'Restock '..bag..'/200 | PNB tetap berjalan'
@@ -6357,7 +6357,7 @@ return function(d)
   local function active()return live()and d.worldKey()==origin and world.fg==fg end
   if not d.allowed(id)then return false,'Material Place tidak termasuk filter Collect'end
   if not world.fg[y]or world.fg[y][x]~=1422 then return false,'Tile STOCK bukan Display Box'end
-  local f=env.ChliseHubPNBDisplayFlight
+  local f=env.NexoraHubPNBDisplayFlight
   if f then
    if f.world~=origin or f.fg~=fg or f.x~=x or f.y~=y or f.id~=id then return false,'Periksa transaksi STOCK sebelumnya sebelum mengganti world/tile/item'end
    if not f.accepted then return false,'Transaksi STOCK belum pasti; tidak mengirim ulang'end
@@ -6366,27 +6366,27 @@ return function(d)
   if math.abs(c.px-(x+.5))>1.8 or math.abs(c.py-.475-(y+.5))>1.8 then return false,'Display Box STOCK di luar jangkauan'end
   local before=inventory(c,id)
   if not before then return false,'Stok server belum terbaca'end
-  local target=env.ChliseHubPNBRestockTarget
+  local target=env.NexoraHubPNBRestockTarget
   local started=target and target.world==origin and target.fg==fg and target.x==x and target.y==y and target.id==id
   if not started and before>50 then return false,'STOCK menunggu material Place 50 atau kurang'end
-  env.ChliseHubPNBRestockTarget={world=origin,fg=fg,x=x,y=y,id=id}
-  if before>=200 then env.ChliseHubPNBRestockTarget=nil;return true,'STOCK 200/200 | PNB tetap berjalan'end
+  env.NexoraHubPNBRestockTarget={world=origin,fg=fg,x=x,y=y,id=id}
+  if before>=200 then env.NexoraHubPNBRestockTarget=nil;return true,'STOCK 200/200 | PNB tetap berjalan'end
   local box,why=contents(x,y,id)
   if box==nil then return false,why end
-  if box==0 then env.ChliseHubPNBRestockTarget=nil;return true,'Display Box STOCK habis'end
+  if box==0 then env.NexoraHubPNBRestockTarget=nil;return true,'Display Box STOCK habis'end
   if not active()then return false,'Collect dihentikan'end
   f={x=x,y=y,id=id,world=origin,fg=fg,before=before,box=box}
-  env.ChliseHubPNBDisplayFlight=f
+  env.NexoraHubPNBDisplayFlight=f
   local called,accepted,reply=pcall(world.call,'DisplayItem',x,y,nil,world.backpackNow(),c.worn)
   if not called then return false,'Koneksi STOCK terputus; tidak mengirim ulang'end
-  if accepted~=true then env.ChliseHubPNBDisplayFlight=nil;return false,tostring(reply or 'Server menolak pengambilan STOCK')end
+  if accepted~=true then env.NexoraHubPNBDisplayFlight=nil;return false,tostring(reply or 'Server menolak pengambilan STOCK')end
   if type(reply)~='table'or type(reply.taken)~='table'then return false,'Receipt STOCK tidak lengkap; tidak mengirim ulang'end
   local amount=0
   for _,slot in pairs(reply.taken)do
    if type(slot)~='table'or slot[1]~=id or type(slot[2])~='number'or slot[2]<0 or slot[2]%1~=0 then return false,'Isi STOCK berubah; periksa item terambil'end
    amount+=slot[2]
   end
-  if amount<=0 then env.ChliseHubPNBDisplayFlight=nil;return false,'Belum ada material STOCK terambil'end
+  if amount<=0 then env.NexoraHubPNBDisplayFlight=nil;return false,'Belum ada material STOCK terambil'end
   -- Concurrent Place can create more room after the pre-request inventory read.
   if amount>math.min(200,box)then return false,'Jumlah receipt STOCK tidak sesuai'end
   f.accepted=true;f.amount=amount
@@ -6396,7 +6396,7 @@ end
 
  end)()
  _CHLHelpers.pnbDisplayStock=make({env=env,world=world,worldKey=refs.worldKey,
-  context=function()return env.ChliseHubDirectPhysics end,
+  context=function()return env.NexoraHubDirectPhysics end,
   allowed=function(id)return id==selectedId and collectFilter[_CHLHelpers.categoryOf({id=id})]==true end,
   serverCount=function(c,id)
    local data=require(c.Shared.Net).call('GetInventory')
@@ -6431,7 +6431,7 @@ end
     consecutiveFailures = 0
     collectToken += 1
     local token = collectToken
-    local generation = env.ChliseHubCollectGeneration
+    local generation = env.NexoraHubCollectGeneration
     print("[COLLECT] ON | ANCH-style remote | area:", (2 * collectTiles + 1) .. "x" .. (2 * collectTiles + 1), "| tiles:", collectTiles, "| physical radius:", collectRadius)
 
     task.spawn(function()
@@ -6474,7 +6474,7 @@ end
                             end
                             -- Unknown stock must NEVER trigger last-priority collect.
                             -- Only explicit, readable stock <= 50 permits collection.
-                            local restock=env.ChliseHubPNBDisplayFlight or env.ChliseHubPNBRestockTarget
+                            local restock=env.NexoraHubPNBDisplayFlight or env.NexoraHubPNBRestockTarget
                             local last=slots[idx]
                             local resuming=restock and restock.world==refs.worldKey() and restock.fg==world.fg
                                 and restock.id==selectedId and restock.x==math.floor(state.x)+last.dx
@@ -6498,7 +6498,7 @@ end
                         local ty = math.floor(state.y - 0.475) + tile.dy
                         if #collectOrder>0 and idx==#slots and type(selectedId)=='number'
                             and _CHLHelpers.tileAt('fg',tx,ty)==1422 then
-                            local reserved=env.ChliseHubReservedDropTiles
+                            local reserved=env.NexoraHubReservedDropTiles
                             if not (type(reserved)=='table'and reserved[tx..','..ty])then
                                 -- Each stock visit yields back to normal Collect/Place/Break.
                                 local called,done,why=pcall(_CHLHelpers.pnbDisplayStock,tx,ty,selectedId,function()
@@ -6527,8 +6527,8 @@ end
                                 and type(drop.uid) == "number"
                                 and math.floor(drop.x) == tx
                                 and math.floor(drop.y) == ty
-                                and not (type(env.ChliseHubReservedDropTiles) == "table"
-                                    and env.ChliseHubReservedDropTiles[tx .. "," .. ty])
+                                and not (type(env.NexoraHubReservedDropTiles) == "table"
+                                    and env.NexoraHubReservedDropTiles[tx .. "," .. ty])
                                 and collectFilter[_CHLHelpers.categoryOf(drop)] == true
                                 and type(drop.n) == "number" and drop.n > 0
                                 and (drop.armed ~= false or drop.id == 112)
@@ -6655,12 +6655,12 @@ local CollectBox = PlaceTab:Section({
 
 -- V55 priority popup: select tiles in order 1..9, relative to current player.
 local priorityPopup = _CHLHelpers.make("ScreenGui", {
-    Name = "ChliseHubCollectPriorityV68_5x5",
+    Name = "NexoraHubCollectPriorityV68_5x5",
     ResetOnSpawn = false, IgnoreGuiInset = true,
     DisplayOrder = 100002, ZIndexBehavior = Enum.ZIndexBehavior.Global,
     Enabled = false
 }, uiParent)
-env.ChliseHubCollectPriorityUI = priorityPopup
+env.NexoraHubCollectPriorityUI = priorityPopup
 
 local priorityFrame = _CHLHelpers.make("Frame", {
     AnchorPoint = Vector2.new(0.5, 0.5),
@@ -6804,7 +6804,7 @@ do
     if type(__cf) == "table" then
         collectFilter = {Gems = __cf.Gems ~= false, Seed = __cf.Seed ~= false, Block = __cf.Block ~= false}
     end
-    env.ChliseHubSkipCollectGems = (collectFilter.Gems == false)
+    env.NexoraHubSkipCollectGems = (collectFilter.Gems == false)
 end
 local collectFilterDefault = {}
 for _, __k in ipairs({"Gems","Seed","Block"}) do if collectFilter[__k] then collectFilterDefault[#collectFilterDefault+1] = __k end end
@@ -6828,7 +6828,7 @@ CollectBox:Dropdown({
             end
         end
         collectFilter = filter
-        env.ChliseHubSkipCollectGems = (filter.Gems == false)
+        env.NexoraHubSkipCollectGems = (filter.Gems == false)
         config.PNB.collectFilter = {Gems=filter.Gems, Seed=filter.Seed, Block=filter.Block}
         if config.AutoSave and config.save then pcall(config.save) end
     end
@@ -6864,7 +6864,7 @@ CollectBox:Slider({
 -- V68: diagnostic buttons hidden; underlying inventory functions retained.
 
 -- Export Collect through its isolated local scope for Rotation.
-env.ChliseHubCollectBridge={
+env.NexoraHubCollectBridge={
  accepts=function(drop)return collectFilter[_CHLHelpers.categoryOf(drop)]==true and not _CHLHelpers.isHiddenCollectDrop(drop)end,
  snapshotGrid=function()local out={};for _,v in ipairs(collectOrder)do out[#out+1]=table.clone(v)end;return out end,
  applyWorldGrid=function(offsets)
@@ -6897,8 +6897,8 @@ env.ChliseHubCollectBridge={
     and type(d.x)=="number" and type(d.y)=="number"
     and (tonumber(d.n) or 0)>0 and not d.display
     and (d.id==blockId or d.id==blockId+1 or d.id==112)
-    and not (type(env.ChliseHubReservedDropTiles)=="table"
-     and env.ChliseHubReservedDropTiles[math.floor(d.x)..","..math.floor(d.y)])
+    and not (type(env.NexoraHubReservedDropTiles)=="table"
+     and env.NexoraHubReservedDropTiles[math.floor(d.x)..","..math.floor(d.y)])
     and math.abs(d.x-state.x)<=2.6
     and math.abs(d.y-(state.y-0.475))<=2.6 then
     nearby+=1
@@ -6934,7 +6934,7 @@ end -- V67 DELTA FIX: end Auto Collect local scope
 --==================================================
 
 local breakSelected = {}
-local savedBreak = env.ChliseHubSavedBreakGrid
+local savedBreak = env.NexoraHubSavedBreakGrid
 if type(savedBreak) == "table" then
     for _, o in ipairs(savedBreak) do
         if type(o) == "table" and type(o.dx) == "number" and type(o.dy) == "number"
@@ -6952,7 +6952,7 @@ local breakMode = config.PNB.breakMode=="Bergantian" and "Bergantian"
     or "Selesaikan per tile"
 local breakSwitching = false
 local pnbSimultaneous = (config.PNB and config.PNB.simultaneous) == true
-env.ChliseHubPNBSimultaneous = pnbSimultaneous
+env.NexoraHubPNBSimultaneous = pnbSimultaneous
 local breakToggle
 local breakStatus
 local breakPunch = nil
@@ -6961,7 +6961,7 @@ local breakLastDiagnostics = {}
 local breakPunchCalls = 0
 local breakGridUI
 local breakButtons = {}
-local breakGeneration = env.ChliseHubBreakGeneration
+local breakGeneration = env.NexoraHubBreakGeneration
 
 local breakStatusLast=0
 local breakStatusCached=nil
@@ -6971,7 +6971,7 @@ local breakStatusCached=nil
     breakStatusCached=value
     breakStatusLast=now
     print("[AUTO BREAK V60]", value)
-    env.ChliseHubActivityText("Auto Break",value)
+    env.NexoraHubActivityText("Auto Break",value)
     if breakStatus then
         pcall(function() breakStatus:SetDesc(value) end)
     end
@@ -7037,7 +7037,7 @@ end
 
  function _CHLHelpers.breakLayerAt(x, y)
     local fg, bg = _CHLHelpers.breakTileAt(x, y)
-    local bfg=env.ChliseHubBFGRuntime
+    local bfg=env.NexoraHubBFGRuntime
     if bfg and bfg.active then
         if bfg.valid(bfg.id) and fg==bfg.id then return 'fg',fg end
         return nil,nil
@@ -7090,11 +7090,11 @@ end
 end
 
 local breakGui = _CHLHelpers.make("ScreenGui", {
-    Name = "ChliseHubBreakGridV59", ResetOnSpawn = false,
+    Name = "NexoraHubBreakGridV59", ResetOnSpawn = false,
     IgnoreGuiInset = true, DisplayOrder = 100001,
     ZIndexBehavior = Enum.ZIndexBehavior.Global, Enabled = false
 }, uiParent)
-env.ChliseHubBreakGridUI = breakGui
+env.NexoraHubBreakGridUI = breakGui
 breakGridUI = breakGui
 
 local breakFrame = _CHLHelpers.make("Frame", {
@@ -7109,7 +7109,7 @@ _CHLHelpers.make("UIStroke", {Color = Color3.fromRGB(255,122,0), Thickness=1.5},
 _CHLHelpers.responsiveGridPopup(breakGui,breakFrame,320,400)
 _CHLHelpers.make("TextLabel", {
     Position = UDim2.fromOffset(15, 12), Size = UDim2.fromOffset(290, 26),
-    Text = "CHLISEHUB | AUTO BREAK GRID", BackgroundTransparency = 1,
+    Text = "NEXORAHUB | AUTO BREAK GRID", BackgroundTransparency = 1,
     TextColor3 = Color3.new(1,1,1), Font = Enum.Font.GothamBold,
     TextSize = 15, ZIndex = 111
 }, breakFrame)
@@ -7195,7 +7195,7 @@ _CHLHelpers.breakModalButton("SELESAI", 167, function()
     for _, offset in pairs(breakSelected) do
         saved[#saved+1] = {dx=offset.dx,dy=offset.dy}
     end
-    env.ChliseHubSavedBreakGrid = saved
+    env.NexoraHubSavedBreakGrid = saved
     breakGui.Enabled = false
 end)
 WindUI:StyleGridPopup(breakFrame)
@@ -7230,7 +7230,7 @@ BreakBox:Button({
             warn("[AUTO BREAK GRID] Matikan Place dan Break dahulu")
             return
         end
-        local p = env.ChliseHubSavedPlaceGrid
+        local p = env.NexoraHubSavedPlaceGrid
         if type(p) ~= "table" or type(p.anchor) ~= "table"
             or type(p.offsets) ~= "table" then
             warn("[AUTO BREAK GRID] Simpan Grid Place terlebih dahulu")
@@ -7290,12 +7290,12 @@ BreakBox:Slider({
 })
 
  function _CHLHelpers.breakAlive(gen)
-    return breakRunning and env.ChliseHubBreakGeneration == gen
+    return breakRunning and env.NexoraHubBreakGeneration == gen
 end
 
  function _CHLHelpers.breakStop()
     breakRunning = false
-    env.ChliseHubBreakGeneration += 1
+    env.NexoraHubBreakGeneration += 1
 end
 
  function _CHLHelpers.breakResetToggle()
@@ -7323,7 +7323,7 @@ end
 -- Potassium runs our thread at an identity that may not require them
 -- ("Cannot require a non-RobloxScript module from a RobloxScript").
 -- On that error, retry once at game-script identity (2) and remember.
-local punchAsGame = env.ChliseHubPunchAsGame == true
+local punchAsGame = env.NexoraHubPunchAsGame == true
  function _CHLHelpers.callAsGame(fn, ...)
     local setId = setthreadidentity or set_thread_identity or setidentity
         or (syn and syn.set_thread_identity)
@@ -7357,7 +7357,7 @@ end
     if not breakPunch then return "no_punch" end
 
     -- k.lua waits 0.32 seconds after placement: early punches may be ignored.
-    local placed = env.ChliseHubPlaceAt
+    local placed = env.NexoraHubPlaceAt
     if type(placed) == "table" then
         local at = placed[tostring(tile.x)..","..tostring(tile.y)]
         if type(at) == "number" then
@@ -7399,7 +7399,7 @@ end
             ok, result = _CHLHelpers.callAsGame(breakPunch, tile.x, tile.y, false, nil)
             if ok then
                 punchAsGame = true
-                env.ChliseHubPunchAsGame = true
+                env.NexoraHubPunchAsGame = true
                 print("[AUTO BREAK] punch needs game identity (Potassium) -> enabled")
             end
         end
@@ -7450,14 +7450,14 @@ end
     do
         local s=_CHLHelpers.getState()
         local name=type(rawget(world,"name"))=="string" and rawget(world,"name") or ""
-        if s and name~="" and not env.ChliseHubDirtProduction then
-            env.ChliseHubPNBHome={x=math.floor(s.x),y=math.floor(s.y-0.475),world=name}
-            print("[CH RETURN] PNB home saved",name,env.ChliseHubPNBHome.x,env.ChliseHubPNBHome.y)
+        if s and name~="" and not env.NexoraHubDirtProduction then
+            env.NexoraHubPNBHome={x=math.floor(s.x),y=math.floor(s.y-0.475),world=name}
+            print("[NX RETURN] PNB home saved",name,env.NexoraHubPNBHome.x,env.NexoraHubPNBHome.y)
         end
     end
     if running then _CHLHelpers.setPNBPhase("PLACE", "Auto Break enabled alongside Place") end
-    env.ChliseHubBreakGeneration += 1
-    local gen = env.ChliseHubBreakGeneration
+    env.NexoraHubBreakGeneration += 1
+    local gen = env.NexoraHubBreakGeneration
     breakGui.Enabled = false
     _CHLHelpers.breakStatusText("ON | "..#tiles.." tile | "..breakMode.." | "..breakSpeed.."ms")
 
@@ -7488,7 +7488,7 @@ end
                 end
                 if #tiles == 0 then
                     task.wait(0.1)
-                elseif running and pnbPhase == "PLACE" and env.ChliseHubPNBSimultaneous ~= true then
+                elseif running and pnbPhase == "PLACE" and env.NexoraHubPNBSimultaneous ~= true then
                     -- Place is working. Do not punch newly placed tiles early.
                     task.wait(0.08)
                 else
@@ -7552,7 +7552,7 @@ end
             end
         end)
         if not ok then reason = "Error: "..tostring(err); warn(reason) end
-        if env.ChliseHubBreakGeneration == gen then breakRunning = false end
+        if env.NexoraHubBreakGeneration == gen then breakRunning = false end
         _CHLHelpers.breakStatusText("OFF | "..reason)
         _CHLHelpers.breakResetToggle()
     end)
@@ -7565,7 +7565,7 @@ breakToggle = _CHLHelpers.activities.toggle("breaker",BreakBox,{
     Callback = function(on)
         if breakSwitching then return end
         if on then _CHLHelpers.startBreak() else
-            env.ChliseHubPNBHome=nil
+            env.NexoraHubPNBHome=nil
             _CHLHelpers.breakStop(); _CHLHelpers.breakStatusText("OFF")
         end
     end
@@ -7578,7 +7578,7 @@ BreakBox:Toggle({
     Value = punchAsGame,
     Callback = function(on)
         punchAsGame = on == true
-        env.ChliseHubPunchAsGame = punchAsGame
+        env.NexoraHubPunchAsGame = punchAsGame
         local getId = getthreadidentity or get_thread_identity or getidentity
         local setId = setthreadidentity or set_thread_identity or setidentity
         local idNow = type(getId) == "function" and select(2, pcall(getId)) or "?"
@@ -7594,7 +7594,7 @@ BreakBox:Toggle({
     Value = pnbSimultaneous,
     Callback = function(on)
         pnbSimultaneous = on == true
-        env.ChliseHubPNBSimultaneous = pnbSimultaneous
+        env.NexoraHubPNBSimultaneous = pnbSimultaneous
         if config.PNB then config.PNB.simultaneous = pnbSimultaneous end
         if config.AutoSave and config.save then pcall(config.save) end
         print("[PNB] Simultan", pnbSimultaneous and "ON" or "OFF")
@@ -7627,13 +7627,13 @@ return function(d)
 end
 
 end)()
-env.ChliseHubRotationPNB={
+env.NexoraHubRotationPNB={
  startCollect=function()
-  local b=env.ChliseHubCollectBridge
+  local b=env.NexoraHubCollectBridge
   return type(b)=="table" and type(b.start)=="function" and b.start()
  end,
  stopCollect=function()
-  local b=env.ChliseHubCollectBridge
+  local b=env.NexoraHubCollectBridge
   if b and type(b.stop)=="function" then b.stop() end
  end,
  startBreak=function() _CHLHelpers.startBreak();return breakRunning end,
@@ -7646,12 +7646,12 @@ env.ChliseHubRotationPNB={
  placeRunning=function() return running end,
  breakRunning=function() return breakRunning end,
  collectRunning=function()
-  local b=env.ChliseHubCollectBridge
+  local b=env.NexoraHubCollectBridge
   return type(b)=="table" and type(b.running)=="function"
    and b.running() or false
  end,
  actionableLoot=function(blockId)
-  local b=env.ChliseHubCollectBridge
+  local b=env.NexoraHubCollectBridge
   if not b or type(b.actionableLoot)~="function" then return nil,nil end
   return b.actionableLoot(blockId)
  end,
@@ -7698,19 +7698,19 @@ return function(a,target,home,live)
 end
 
 end)()
- env.ChliseHubBFGRuntime=r
- local owner=env.ChliseHubBootGuard
+ env.NexoraHubBFGRuntime=r
+ local owner=env.NexoraHubBootGuard
  local toggle,status,cleanup,worldKey,modeControl
  local function tr(id,en)return d.config.Language=='en' and en or id end
  local function report(text)r.status=text;if status then status:SetDesc(text)end end
  function r.valid(id)
-  return r.active and r.id==id and env.ChliseHubBFGRuntime==r and env.ChliseHubBootGuard==owner
+  return r.active and r.id==id and env.NexoraHubBFGRuntime==r and env.NexoraHubBootGuard==owner
    and owner.state~='stopped' and refs.worldKey()==worldKey and player:GetAttribute('MagRemoteItem')==id
    and H.countItem(5640)>0
  end
  function r.stop(reason)
   local was=r.active;r.active=false
-  if env.ChliseHubBFGTravelActive==r then env.ChliseHubBFGTravelActive=nil end
+  if env.NexoraHubBFGTravelActive==r then env.NexoraHubBFGTravelActive=nil end
   if was then d.pnb.stopPlace();d.pnb.stopBreak();d.pnb.stopCollect() end
   if cleanup then cleanup();cleanup=nil end
   if toggle then toggle:Set(false,false) end
@@ -7729,8 +7729,8 @@ end)()
   repeat
    if not r.valid(id) or not H.activeToken(token) then return false,'Stopped' end
    if H.tileAt('fg',x,y)==id then
-    env.ChliseHubPlaceAt=env.ChliseHubPlaceAt or {}
-    env.ChliseHubPlaceAt[tostring(x)..','..tostring(y)]=os.clock()
+    env.NexoraHubPlaceAt=env.NexoraHubPlaceAt or {}
+    env.NexoraHubPlaceAt[tostring(x)..','..tostring(y)]=os.clock()
     return true,'Magplant build confirmed'
    end
    task.wait(.05)
@@ -7757,7 +7757,7 @@ end)()
   end
   if mode=='walk' then
    if not d.collectOffsets or #d.collectOffsets()==0 then report(tr('Pilih Grid Collect dahulu untuk mode Jalan','Choose the Collect Grid before using Walk mode'));return false end
-   if not env.ChliseHubFarmRuntime or not env.ChliseHubFarmRuntime.navigate then report(tr('Navigator belum siap','Navigator is unavailable'));return false end
+   if not env.NexoraHubFarmRuntime or not env.NexoraHubFarmRuntime.navigate then report(tr('Navigator belum siap','Navigator is unavailable'));return false end
   end
   local root=H.getUpvaluesSafe(refs.state)[1]
   if not root or not root.Shared or not root.Shared.Net then report(tr('Referensi Magplant belum siap','Magplant references are unavailable'));return false end
@@ -7804,14 +7804,14 @@ end)()
  end
  local function collectTrip(target)
   if r.walking or r.pending or not r.valid(r.id) then return end
-  r.walking=true;env.ChliseHubBFGTravelActive=r
+  r.walking=true;env.NexoraHubBFGTravelActive=r
   d.pnb.stopPlace();d.pnb.stopBreak();d.pnb.stopCollect()
   report(tr('Collect: berjalan ke drop','Collect: walking to the drop'))
   task.spawn(function()
    local function live()return r.valid(r.id) and not d.busy(true) end
    task.wait(.4)
    local called,picked,why,returned=pcall(walkTrip,{
-    navigate=function(x,y,valid)return env.ChliseHubFarmRuntime.navigate(x,y,valid,false)end,
+    navigate=function(x,y,valid)return env.NexoraHubFarmRuntime.navigate(x,y,valid,false)end,
     clock=os.clock,wait=task.wait,find=function()
      for _,drop in pairs(d.drops() or {})do
       if type(drop.x)=='number' and type(drop.y)=='number' and math.floor(drop.x)==target.x and math.floor(drop.y)==target.y
@@ -7820,7 +7820,7 @@ end)()
     end,atHome=atHome
    },target,r.home,live)
    r.walking=false
-   if env.ChliseHubBFGTravelActive==r then env.ChliseHubBFGTravelActive=nil end
+   if env.NexoraHubBFGTravelActive==r then env.NexoraHubBFGTravelActive=nil end
    if not r.active then return end
    if not called or not returned or not live() or not atHome(r.home) then
     r.stop(tr('Collect gagal kembali; BFG tidak dilanjutkan: ','Collect could not return; BFG remains stopped: ')..tostring(called and why or picked));return
@@ -7880,30 +7880,30 @@ end)()
  return r
 end
 end)()
- mount({env=env,H=_CHLHelpers,refs=refs,db=db,player=player,config=config,window=Window,tab=PlaceTab,pnb=env.ChliseHubRotationPNB,
+ mount({env=env,H=_CHLHelpers,refs=refs,db=db,player=player,config=config,window=Window,tab=PlaceTab,pnb=env.NexoraHubRotationPNB,
  selected=function()return selectedId end,
  busy=function(travelling)
-  if config.Paused or refs.eventBusy() or (not travelling and env.ChliseHubMovementOwner) or env.ChliseHubReturnMoving
-   or env.ChliseHubDirtSupplyPending or env.ChliseHubItemRulesPending or env.ChliseHubShopTransferPending or env.ChliseHubSeedSurplusTransferPending or env.ChliseHubVendingTransferPending or env.ChliseHubWorldTransportPending then return true end
-  for _,name in ipairs({'ChliseHubFarmRuntime','ChliseHubWorkerRuntime','ChliseHubWorldBuilder','ChliseHubWorldAction',
-   'ChliseHubPremiumRotation','ChliseHubSurgeryRuntime','ChliseHubShopRuntime','ChliseHubVendingRuntime'})do
+  if config.Paused or refs.eventBusy() or (not travelling and env.NexoraHubMovementOwner) or env.NexoraHubReturnMoving
+   or env.NexoraHubDirtSupplyPending or env.NexoraHubItemRulesPending or env.NexoraHubShopTransferPending or env.NexoraHubSeedSurplusTransferPending or env.NexoraHubVendingTransferPending or env.NexoraHubWorldTransportPending then return true end
+  for _,name in ipairs({'NexoraHubFarmRuntime','NexoraHubWorkerRuntime','NexoraHubWorldBuilder','NexoraHubWorldAction',
+   'NexoraHubPremiumRotation','NexoraHubSurgeryRuntime','NexoraHubShopRuntime','NexoraHubVendingRuntime'})do
    local other=env[name]
-   local running=other and (name=='ChliseHubFarmRuntime' and other.workRunning or other.running)
+   local running=other and (name=='NexoraHubFarmRuntime' and other.workRunning or other.running)
    if other and (other.active or other.working or other.pending or other.enabled
     or (type(running)=='function' and running())) then return true end
   end
   return false
  end,
- collectOffsets=function()return env.ChliseHubCollectBridge.snapshotGrid()end,
+ collectOffsets=function()return env.NexoraHubCollectBridge.snapshotGrid()end,
  drops=function()return _CHLHelpers.getDrops()end,
- accepts=function(drop)return env.ChliseHubCollectBridge.accepts(drop)end,
+ accepts=function(drop)return env.NexoraHubCollectBridge.accepts(drop)end,
  prepare=function(id,mode)
-  local bridge=assert(env.ChliseHubCollectBridge)
+  local bridge=assert(env.NexoraHubCollectBridge)
   local priorCollect=bridge.snapshotGrid()
   local priorBreak={};for k,v in pairs(breakSelected)do priorBreak[k]=table.clone(v)end
   local priorId=selectedId
-  local priorReturn=env.ChliseHubAutoReturnEnabled
-  env.ChliseHubAutoReturnEnabled=false
+  local priorReturn=env.NexoraHubAutoReturnEnabled
+  env.NexoraHubAutoReturnEnabled=false
   local offsets={};for _,v in pairs(selectedOffsets)do offsets[#offsets+1]=table.clone(v)end
   selectedId=id
   table.clear(breakSelected)
@@ -7911,7 +7911,7 @@ end)()
   if mode~='walk' then bridge.applyWorldGrid(offsets)end
   _CHLHelpers.breakRefreshGrid()
   return function()
-   env.ChliseHubAutoReturnEnabled=priorReturn
+   env.NexoraHubAutoReturnEnabled=priorReturn
    selectedId=priorId
    table.clear(breakSelected);for k,v in pairs(priorBreak)do breakSelected[k]=v end
    bridge.applyWorldGrid(priorCollect)
@@ -7935,8 +7935,8 @@ local rotation={enabled=false,mode="farm",blockId=nil,threshold=200,
     -- point once it reaches seedDropMinExcess (also checked before PNB).
     lowSoilSpots=20,seedDropMinExcess=50}
     rotation.dropConfig=function()
-        local production=env.ChliseHubDirtProduction
-        return production and production.dropConfig or env.ChliseHubSavedAutoDrop
+        local production=env.NexoraHubDirtProduction
+        return production and production.dropConfig or env.NexoraHubSavedAutoDrop
     end
 --==================================================
 -- V68 AUTO FARM | Native Plant / Mature Harvest / Collect
@@ -7968,7 +7968,7 @@ do
                 and type(root.invUI.bubble)=="function" and type(root.inv)=="table" then
                 local ui=root.invUI
                 -- Restore our older wrapper before installing a new generation.
-                local old=env.ChliseHubMaxedMonitor
+                local old=env.NexoraHubMaxedMonitor
                 if old and old.ui==ui and ui.bubble==old.wrapper then ui.bubble=old.original end
                 local original=ui.bubble
                 local wrapper
@@ -7993,7 +7993,7 @@ do
                     return original(...)
                 end
                 ui.bubble=wrapper
-                env.ChliseHubMaxedMonitor={ui=ui,original=original,wrapper=wrapper}
+                env.NexoraHubMaxedMonitor={ui=ui,original=original,wrapper=wrapper}
                 found=true
                 break
             end
@@ -8013,11 +8013,11 @@ end
 -- consume registers from the outer chunk.
 do
     local function initializeAutoFarmV68()
-    env.ChliseHubFarmGeneration=(env.ChliseHubFarmGeneration or 0)+1
-    local gen=env.ChliseHubFarmGeneration
-    env.ChliseHubBuilderTravel=nil
-    if env.ChliseHubDirtProduction and env.ChliseHubDirtProduction.generation~=gen then
-        env.ChliseHubDirtProduction=nil
+    env.NexoraHubFarmGeneration=(env.NexoraHubFarmGeneration or 0)+1
+    local gen=env.NexoraHubFarmGeneration
+    env.NexoraHubBuilderTravel=nil
+    if env.NexoraHubDirtProduction and env.NexoraHubDirtProduction.generation~=gen then
+        env.NexoraHubDirtProduction=nil
     end
     local active=false
     local plantOn=config.Farm.plantOn~=false
@@ -8095,7 +8095,7 @@ do
     local moveFarmAction=nil -- callback runs IN the movement loop, without braking
     function rotation.harvestOnly()
         return active and not rotation.enabled and harvestOn and not plantOn and not collectOn
-            and not env.ChliseHubDirtProduction
+            and not env.NexoraHubDirtProduction
     end
     function rotation.harvestFull()
         if rotation.harvestOnly()then return false end
@@ -8243,10 +8243,10 @@ do
         inflight={},pending={}}
     -- Temporary world-scoped route failure cache survives Farm toggle OFF/ON.
     -- It expires automatically, allowing retry after world terrain changes.
-    local unreachable=env.ChliseHubFarmUnreachable
+    local unreachable=env.NexoraHubFarmUnreachable
     if type(unreachable)~="table" or unreachable.world~=world then
         unreachable={world=world,tiles={},rows={}}
-        env.ChliseHubFarmUnreachable=unreachable
+        env.NexoraHubFarmUnreachable=unreachable
     end
     local function routeSkipped(x,y)
         if plantSweep.deferredLoot and plantSweep.deferredLoot[y*world.w+x] then return true end
@@ -8258,8 +8258,8 @@ do
     local touchHome=nil
     local touchWorld=nil
     local function touchRelease()
-        if (phase=="plant" or phase=="harvest" or phase=="collect" or env.ChliseHubVelocityTouch~=false) and type(env.ChliseHubDirectPhysics)=="table" then
-            env.ChliseHubDirectPhysics.vx=0
+        if (phase=="plant" or phase=="harvest" or phase=="collect" or env.NexoraHubVelocityTouch~=false) and type(env.NexoraHubDirectPhysics)=="table" then
+            env.NexoraHubDirectPhysics.vx=0
         end
         touchInput.left=false;touchInput.right=false
         touchInput.jump=false;touchInput.down=false
@@ -8279,35 +8279,35 @@ do
                 end
             end)
         end
-        if env.ChliseHubMovementOwner==touchOwner then
-            env.ChliseHubMovementOwner=nil
+        if env.NexoraHubMovementOwner==touchOwner then
+            env.NexoraHubMovementOwner=nil
         end
         touchMenu,touchOriginal,touchWrapper=nil,nil,nil
     end
     local function touchLive(run)
         -- Direct session check: independent of forward-declared callbacks.
-        -- env.ChliseHubDirectTestRun: standalone Direct Nav test session
+        -- env.NexoraHubDirectTestRun: standalone Direct Nav test session
         -- (FarmRuntime.directTest) while Auto Farm itself is OFF.
-        return (active or env.ChliseHubDirectTestRun==run
-            or (env.ChliseHubDirtProduction and env.ChliseHubDirtProduction.run==run
-                and env.ChliseHubDirtProduction.live())
-            or (env.ChliseHubBuilderTravel and env.ChliseHubBuilderTravel.run==run
-                and env.ChliseHubBuilderTravel.live()))
-            and env.ChliseHubFarmGeneration==gen and ownRun==run
+        return (active or env.NexoraHubDirectTestRun==run
+            or (env.NexoraHubDirtProduction and env.NexoraHubDirtProduction.run==run
+                and env.NexoraHubDirtProduction.live())
+            or (env.NexoraHubBuilderTravel and env.NexoraHubBuilderTravel.run==run
+                and env.NexoraHubBuilderTravel.live()))
+            and env.NexoraHubFarmGeneration==gen and ownRun==run
             and (not active or _CHLHelpers.sameWorldSession(farmWorldFG))
             and not dropPause and not guardPaused
             and not running and not breakRunning
             and (not collectEnabled
-                or (env.ChliseHubBuilderTravel and env.ChliseHubBuilderTravel.run==run)
-                or (env.ChliseHubDirtProduction and env.ChliseHubDirtProduction.run==run))
-            and env.ChliseHubMovementOwner==touchOwner
-            and not (env.ChliseHubDropRuntime and env.ChliseHubDropRuntime.moving
-                and env.ChliseHubDropRuntime.moving())
+                or (env.NexoraHubBuilderTravel and env.NexoraHubBuilderTravel.run==run)
+                or (env.NexoraHubDirtProduction and env.NexoraHubDirtProduction.run==run))
+            and env.NexoraHubMovementOwner==touchOwner
+            and not (env.NexoraHubDropRuntime and env.NexoraHubDropRuntime.moving
+                and env.NexoraHubDropRuntime.moving())
     end
     local function touchHook()
         _CHLHelpers.hitchMark("touchHook")
-        if env.ChliseHubMovementOwner and env.ChliseHubMovementOwner~=touchOwner then
-            return false,env.ChliseHubMove.busyText()
+        if env.NexoraHubMovementOwner and env.NexoraHubMovementOwner~=touchOwner then
+            return false,env.NexoraHubMove.busyText()
         end
         if touchMenu and touchWrapper and rawget(touchMenu,"isDown")==touchWrapper then
             touchActive=true
@@ -8317,7 +8317,7 @@ do
         -- visible freeze). It ran on EVERY re-hook, i.e. after every Direct
         -- trip / settle. The controller is now cached across unhooks.
         local controller=nil
-        local cached=env.ChliseHubTouchController
+        local cached=env.NexoraHubTouchController
         if type(cached)=="table" and type(rawget(cached,"isDown"))=="function"
             and type(rawget(cached,"KEYS"))=="table" then
             controller=cached
@@ -8335,12 +8335,12 @@ do
             end
             if #matches~=1 then return false,"Ambiguous movement controllers: "..#matches end
             controller=matches[1]
-            env.ChliseHubTouchController=controller
+            env.NexoraHubTouchController=controller
             print("[AUTO FARM] touch controller cached (one-time GC scan)")
         end
         local original=rawget(controller,"isDown")
         local function intercept(saved,key,...)
-            if touchActive and env.ChliseHubMovementOwner==touchOwner then
+            if touchActive and env.NexoraHubMovementOwner==touchOwner then
                 if key=="keyLeft" then return touchInput.left end
                 if key=="keyRight" then return touchInput.right end
                 if key=="keyJump" then return touchInput.jump end
@@ -8352,7 +8352,7 @@ do
             return false,"Could not install native movement hook"
         end
         touchMenu,touchOriginal,touchWrapper=controller,original,intercept
-        env.ChliseHubMove.claim(touchOwner,"Farm/Rotasi/DF",function() pcall(touchUnhook) end)
+        env.NexoraHubMove.claim(touchOwner,"Farm/Rotasi/DF",function() pcall(touchUnhook) end)
         touchActive=true
         return true
     end
@@ -8522,7 +8522,7 @@ do
     local function touchGap(x,y)
         if x<=0 or x>=world.w-1 or y<0 or y+1>=world.h then return false end
         if touchGround(x,y) then return false end
-        if env.ChliseHubGapHop==true
+        if env.NexoraHubGapHop==true
             and (tonumber(hopFails[y*world.w+x]) or 0)>=2 then return false end
         if (_CHLHelpers.tileAt("fg",x,y+1) or 0)~=0 then return false end
         if not farmBodyClear(x+0.5,y+0.999,0.025) then return false end
@@ -8572,7 +8572,7 @@ do
         end
     end
     local directPhysics,directBox=_CHLHelpers.nativeStatePhysics(refs.state,_CHLHelpers.getState(),world)
-    if directPhysics then env.ChliseHubDirectPhysics=directPhysics end
+    if directPhysics then env.NexoraHubDirectPhysics=directPhysics end
     _CHLHelpers.rotationDisplaySeed=(function()
 return function(d)
  local D={}
@@ -8619,7 +8619,7 @@ return function(d)
    if n==nil then return false,why end
    local current=d.serverCount(c,f.id)
    if current==f.after and ((f.mode=='put'and n>=f.boxAfter)or (f.mode=='take'and n==f.boxAfter))then
-    sync(c,f.id,current);env.ChliseHubRotationDisplayFlight=nil
+    sync(c,f.id,current);env.NexoraHubRotationDisplayFlight=nil
     return true,f.amount
    end
    d.wait(.15)
@@ -8632,7 +8632,7 @@ return function(d)
   if not c or c.world~=world or not c.inv or type(world.call)~='function' or type(world.backpackNow)~='function' then
    return false,'Native Display Box belum siap'
   end
-  local previous=env.ChliseHubRotationDisplayFlight
+  local previous=env.NexoraHubRotationDisplayFlight
   if previous then
    if not previous.accepted then return false,'Transaksi Display Box belum pasti; periksa inventory dan isi box' end
    local done,why=confirm(previous,live,c)
@@ -8657,7 +8657,7 @@ return function(d)
   else return false,'Mode Display Box tidak valid' end
   local f={mode=mode,world=d.worldKey(),fg=world.fg,point={world=d.worldKey(),dropX=x,dropY=y},
    id=id,before=before,boxBefore=box,amount=mode=='put' and amount or 0}
-  env.ChliseHubRotationDisplayFlight=f
+  env.NexoraHubRotationDisplayFlight=f
   local called,accepted,reply
   if mode=='put' then
    called,accepted,reply=pcall(world.call,'DisplayItem',x,y,id,world.backpackNow(),c.worn,amount,x+.5)
@@ -8666,7 +8666,7 @@ return function(d)
   end
   if not called then return false,'Koneksi Display Box terputus; transaksi tidak diulang' end
   if not accepted then
-   env.ChliseHubRotationDisplayFlight=nil
+   env.NexoraHubRotationDisplayFlight=nil
    return false,tostring(reply or 'Server menolak transaksi Display Box')
   end
   f.accepted=true
@@ -8681,7 +8681,7 @@ return function(d)
     end
     got+=slot[2]
    end
-   if got<=0 then env.ChliseHubRotationDisplayFlight=nil;return false,'Tidak ada seed terambil dari Display Box' end
+   if got<=0 then env.NexoraHubRotationDisplayFlight=nil;return false,'Tidak ada seed terambil dari Display Box' end
    if got>math.min(200-before,box) then f.accepted=false;return false,'Jumlah seed Display Box tidak sesuai receipt' end
    f.amount=got;f.after=before+got;f.boxAfter=box-got
   else f.after=before-amount;f.boxAfter=box+amount end
@@ -8691,7 +8691,7 @@ return function(d)
 end
 
     end)()({env=env,world=world,db=db,worldKey=refs.worldKey,
-        context=function()return env.ChliseHubDirectPhysics end,
+        context=function()return env.NexoraHubDirectPhysics end,
         serverCount=function(c,id)
             local data=require(c.Shared.Net).call('GetInventory')
             assert(type(data)=='table'and type(data.slots)=='table','Inventory server belum siap')
@@ -8728,8 +8728,8 @@ end
         -- v1.0.162: never fly THROUGH a saved/observed drop pile tile: the
         -- body touching it picks the whole stack back up (01:36 log: 200
         -- dropped, then 200 again on arrival home -> second trip).
-        local reserved=env.ChliseHubReservedDropTiles
-        if avoid and type(reserved)=="table" and next(reserved)~=nil and env.ChliseHubAvoidPiles~=false
+        local reserved=env.NexoraHubReservedDropTiles
+        if avoid and type(reserved)=="table" and next(reserved)~=nil and env.NexoraHubAvoidPiles~=false
             -- v1.0.163: going TO the drop stand may cross the pile (the only
             -- floor beside it can be behind it); only the way back avoids it.
             and not (rotation.enabled and (rotation.mode=="goBlock" or rotation.mode=="goSeed")) then
@@ -8887,7 +8887,7 @@ end
         local started=os.clock()
         local last=started
         local waypoint=1
-        local speed=tonumber(env.ChliseHubDirectSpeed) or directSpeed
+        local speed=tonumber(env.NexoraHubDirectSpeed) or directSpeed
         speed=math.clamp(speed,2,directSpeed)
         local routeLength=0
         local lastX,lastY=p.px,p.py
@@ -8910,10 +8910,10 @@ end
             -- v1.0.109: NO plant/harvest while Direct Nav is flying
             -- (gravity 0): those placements came back UNCONFIRMED. Work
             -- starts only after Direct is off and the avatar has landed.
-            if env.ChliseHubDirectWork==true
+            if env.NexoraHubDirectWork==true
                 and moveFarmAction and (phase=="plant" or phase=="harvest")
                 and not (rotation.enabled and rotation.mode~="farm")
-                and env.ChliseHubDirectTestRun==nil
+                and env.NexoraHubDirectTestRun==nil
                 and actionNow-lastAction>=0.08 then
                 lastAction=actionNow
                 local ok,err=pcall(moveFarmAction,run,true)
@@ -8939,7 +8939,7 @@ end
             local dt=math.min(0.05,now-last)
             last=now
             p.GRAV=0;p.SHORT_JUMP_GRAV=0
-            if axis or env.ChliseHubVelocityNav~=false then
+            if axis or env.NexoraHubVelocityNav~=false then
                 -- premium.9 VELOCITY NAV (VelTest 00:01-00:04: vx never reset
                 -- by the game, 0.00 overshoot). Drive vx/vy along the route;
                 -- the game's own physics moves + collides. Constant speed;
@@ -8987,8 +8987,8 @@ end
                 p.vx=axis=="y" and 0 or dx/remain*v
                 p.vy=axis=="x" and 0 or dy/remain*v
                 rotation.faceTravel(p.vx)
-                if now-(env.ChliseHubTravelLogAt or 0)>=3 then
-                    env.ChliseHubTravelLogAt=now
+                if now-(env.NexoraHubTravelLogAt or 0)>=3 then
+                    env.NexoraHubTravelLogAt=now
                     print(string.format("[LOCAL VEL TRAVEL] %s | X%.2f Y%.2f -> %.2f %.2f | vx %.2f vy %.2f | waypoint %d/%d",
                         tostring(phase),p.px,p.py,tx,ty,p.vx,p.vy,waypoint,#path))
                 end
@@ -9065,10 +9065,10 @@ end
         return arrived
     end
     if directPhysics then
-        print("[AUTO FARM DIRECT NAV] Enabled | Air Robinsons speed",directSpeed,"| Collision-aware | mode",env.ChliseHubVelocityNav~=false and "VELOCITY" or "POSITION")
-        print("[MOVE MODE] travel",env.ChliseHubVelocityNav~=false and "VELOCITY" or "POSITION",
-            "| row walk",env.ChliseHubVelocityTouch~=false and "VELOCITY" or "INPUT",
-            "| builder walk+jump",env.ChliseHubVelocityBuilder~=false and "VELOCITY" or "INPUT")
+        print("[AUTO FARM DIRECT NAV] Enabled | Air Robinsons speed",directSpeed,"| Collision-aware | mode",env.NexoraHubVelocityNav~=false and "VELOCITY" or "POSITION")
+        print("[MOVE MODE] travel",env.NexoraHubVelocityNav~=false and "VELOCITY" or "POSITION",
+            "| row walk",env.NexoraHubVelocityTouch~=false and "VELOCITY" or "INPUT",
+            "| builder walk+jump",env.NexoraHubVelocityBuilder~=false and "VELOCITY" or "INPUT")
     else
         warn("[AUTO FARM DIRECT NAV] Native state unavailable; legacy movement retained")
     end
@@ -9106,7 +9106,7 @@ end
                 -- 1-tile holes are crossed by WALKING at full speed (the
                 -- body spans 0.6 tile; the fall during the crossing is tiny).
                 -- The hop hit the ceiling at X98 Y34; opt-in only.
-                if env.ChliseHubGapHop==true
+                if env.NexoraHubGapHop==true
                     and math.abs(targetX-state.x)>0.6 and ahead~=math.floor(state.x)
                     and touchGap(ahead,row) and not hopping then
                     touchInput.jump=true
@@ -9142,7 +9142,7 @@ end
                     warn("[AUTO FARM CONTINUOUS] Action hook:",err)
                 end
             end
-            local production=env.ChliseHubDirtProduction
+            local production=env.NexoraHubDirtProduction
             if production and phase=="harvest" and _CHLHelpers.countItem(production.material)>=(production.cycle and production.cycle.mode=="seed" and 200 or production.goal) then
                 touchRelease();return false
             end
@@ -9173,7 +9173,7 @@ end
                 local direction=plantSweep.dir
                 if type(pendingX)=="number" and
                     (targetX-state.x)*direction>0 then
-                    local cap=pendingX+0.5+direction*(tonumber(env.ChliseHubPlantLead) or 100)
+                    local cap=pendingX+0.5+direction*(tonumber(env.NexoraHubPlantLead) or 100)
                     steerX=direction>0 and math.min(steerX,cap)
                         or math.max(steerX,cap)
                     waitingForPlant=steerX~=targetX
@@ -9215,12 +9215,12 @@ end
             end
             -- Native SPEED is reduced continuously for Harvest only.
             -- No duty-cycle stop/go, so punching remains a smooth row sweep.
-            if (phase=="plant" or phase=="harvest" or phase=="collect" or env.ChliseHubVelocityTouch~=false) and directPhysics then
+            if (phase=="plant" or phase=="harvest" or phase=="collect" or env.NexoraHubVelocityTouch~=false) and directPhysics then
                 -- premium.10 VELOCITY TOUCH (opt-in): no key input; set vx
                 -- toward steerX at native walk speed, gravity ON (stays on
                 -- the floor), last step = remaining/dt so it stops on center.
                 touchInput.left=false;touchInput.right=false
-                local walk=tonumber(env.ChliseHubVelocityTouchSpeed) or directSpeed
+                local walk=tonumber(env.NexoraHubVelocityTouchSpeed) or directSpeed
                 local frameDt=math.max(1/120,velTouchDt or 1/60)
                 local want=steerX-state.x
                 local v=0
@@ -9237,7 +9237,7 @@ end
                         local ahead=((x+0.5)-state.x)*mdir
                         if x>=0 and x<world.w and ahead>=-0.05 and ahead<=2.2
                             and _CHLHelpers.tileAt("fg",x,row)==seedId and readyTree(x,row) then
-                            walk=math.min(walk,tonumber(env.ChliseHubVelHarvestSlow) or 2.5)
+                            walk=math.min(walk,tonumber(env.NexoraHubVelHarvestSlow) or 2.5)
                             break
                         end
                     end
@@ -9248,25 +9248,25 @@ end
                     -- not every empty tile passed on the way to the sweep start.
                     local nt=rotation.nearestPlant
                     local near=type(nt)=="table" and nt.y==row
-                        and math.abs((nt.x+0.5)-state.x)<=(tonumber(env.ChliseHubPlantSlowRange) or 1.5)
+                        and math.abs((nt.x+0.5)-state.x)<=(tonumber(env.NexoraHubPlantSlowRange) or 1.5)
                     if near then
-                        walk=math.min(walk,tonumber(env.ChliseHubVelPlantSpeed) or 4.5)
+                        walk=math.min(walk,tonumber(env.NexoraHubVelPlantSpeed) or 4.5)
                     else
-                        walk=math.min(walk,tonumber(env.ChliseHubVelPlantFast) or walk)
+                        walk=math.min(walk,tonumber(env.NexoraHubVelPlantFast) or walk)
                     end
                 end
                 if not atCenter and not (waitingForPlant and plantSweep.dir*want<0)
                     and math.abs(want)>0.03 then
                     local approach=math.abs(want)/frameDt
                     if phase=="plant" and waitingForPlant then
-                        approach=math.abs(want)*(tonumber(env.ChliseHubPlantEase) or 3)
+                        approach=math.abs(want)*(tonumber(env.NexoraHubPlantEase) or 3)
                     end
                     v=math.sign(want)*math.min(walk,approach)
                 end
                 directPhysics.vx=v
                 rotation.faceTravel(v)
-                if os.clock()-(env.ChliseHubVelLogAt or 0)>3 then
-                    env.ChliseHubVelLogAt=os.clock()
+                if os.clock()-(env.NexoraHubVelLogAt or 0)>3 then
+                    env.NexoraHubVelLogAt=os.clock()
                     print(string.format("[VEL] touch %s | row Y%d | X%.1f -> %.1f | vx %.1f",
                         tostring(phase),row,state.x,steerX,v))
                 end
@@ -9329,7 +9329,7 @@ end
         -- tile, plus landing tiles Rotation observed after a drop. The old
         -- 2.5-tile radius also hid normal harvest loot next to the point.
         local tx,ty=math.floor(d.x),math.floor(d.y)
-        local reserved=env.ChliseHubReservedDropTiles
+        local reserved=env.NexoraHubReservedDropTiles
         if type(reserved)=="table" and reserved[tx..","..ty] then return true end
         for _,name in ipairs({"seed","block","block2"}) do
             local point=cfg.points[name]
@@ -9344,7 +9344,7 @@ end
         return false
     end
     local function touchFind()
-        if os.clock()<(env.ChliseHubNoCollectUntil or 0) then return nil end
+        if os.clock()<(env.NexoraHubNoCollectUntil or 0) then return nil end
         local state,x,y=touchPosition()
         if not state or not state.grounded then return nil end
         local target=rotation.nearestTarget("drop")
@@ -9471,17 +9471,17 @@ end
 
     local switching=false
     alive=function()
-        local production=env.ChliseHubDirtProduction
-        return env.ChliseHubFarmGeneration==gen
+        local production=env.NexoraHubDirtProduction
+        return env.NexoraHubFarmGeneration==gen
             and (active or (production and production.generation==gen and production.live())
-                or (env.ChliseHubBuilderTravel and env.ChliseHubBuilderTravel.generation==gen
-                    and env.ChliseHubBuilderTravel.live()))
+                or (env.NexoraHubBuilderTravel and env.NexoraHubBuilderTravel.generation==gen
+                    and env.NexoraHubBuilderTravel.live()))
     end
     local function status(t)
         local now=os.clock()
         -- Routine per-tile updates were rebuilding WindUI continuously.
         -- Keep transition/warning messages immediately visible.
-        local routine=(rotation.enabled or env.ChliseHubDirtProduction~=nil) and
+        local routine=(rotation.enabled or env.NexoraHubDirtProduction~=nil) and
             (t:find("Plant moving",1,true)==1
              or t:find("Harvest moving",1,true)==1
              or t:find("Phase plant |",1,true)==1)
@@ -9759,7 +9759,7 @@ end
         return remaining<=0 and "ready" or "growing",math.max(0,remaining)
     end
     readyTree=function(x,y)
-        local production=env.ChliseHubDirtProduction
+        local production=env.NexoraHubDirtProduction
         if production and production.row and not production.externalSupply and (x<2 or x>world.w-3) then return false end
         return treeStatus(x,y)=="ready"
     end
@@ -9878,7 +9878,7 @@ end
         if _CHLHelpers.roamLootExcluded(d) then return false end
         -- Rotation travel pursues selected crop stock only. The independent
         -- PNB collector still takes nearby gems through its own filter.
-        local multi=env.ChliseHubPremiumRotation
+        local multi=env.NexoraHubPremiumRotation
         if rotation.enabled or (multi and multi.enabled) then
             local selectedSeed,selectedBlock
             if rotation.enabled then
@@ -10011,7 +10011,7 @@ end
                 end
             end
         end
-        local reserved=env.ChliseHubReservedDropTiles
+        local reserved=env.NexoraHubReservedDropTiles
         if type(reserved)=="table" then
             for dx=-1,1 do for dy=-1,1 do
                 if reserved[(x+dx)..","..(y+dy)] then return true end
@@ -10057,10 +10057,10 @@ end
         if type(item)~="table" or below==0 or item.kind=="seed"
             or not (item.solid==true or item.platform==true)
             or item.deadly or item.hurts or item.laser then return false end
-        local production=env.ChliseHubDirtProduction
+        local production=env.NexoraHubDirtProduction
         if production and production.row and not production.externalSupply and (y~=production.row or x<2 or x>world.w-3) then return false end
         if _CHLHelpers.inPNBPlantArea(x,y) then return false end
-        if env.ChliseHubPileGuard~=false and nearDropPile(x,y) then return false end
+        if env.NexoraHubPileGuard~=false and nearDropPile(x,y) then return false end
         if not _CHLHelpers.canBuild(x,y) then return false end
         if type(world.builderOk)=="function" then
             local ok,allowed=pcall(world.builderOk,x,y,true)
@@ -10139,7 +10139,7 @@ end
     rotation.plantSpotFn=plantSpot
     local function hasPlantWork(fullWorld)
         if not plantOn or not seedId then return false end
-        local production=env.ChliseHubDirtProduction
+        local production=env.NexoraHubDirtProduction
         for y=world.h-2,0,-1 do
             if not production or production.externalSupply or y==production.row then
                 for x=0,world.w-1 do
@@ -10355,7 +10355,7 @@ end
         _CHLHelpers.refreshInventoryGui(bag)
         -- v1.0.146: one print per planted tile spammed the Delta console.
         seedDebitLogN+=1
-        if env.ChliseHubVerbose or seedDebitLogN%10==1 then
+        if env.NexoraHubVerbose or seedDebitLogN%10==1 then
             print("[AUTO FARM SEED CONFIRMED DEBIT]",id,
                 before,"->",_CHLHelpers.countItem(id),"|",x,y,"| #",seedDebitLogN)
         end
@@ -10372,7 +10372,7 @@ end
         if phase=="harvest" and rotation.harvestBlocked() then return false end
         local state,px,py=touchPosition()
         if not state or not state.grounded then return false end
-        local production=env.ChliseHubDirtProduction
+        local production=env.NexoraHubDirtProduction
         if production and phase=="harvest" and _CHLHelpers.countItem(production.material)>=(production.cycle and production.cycle.mode=="seed" and 200 or production.goal) then return false end
         local now=os.clock()
         if phase=="plant" and plantOn and seedId then
@@ -10452,7 +10452,7 @@ end
             -- Movement steering caps at the NEWEST in-flight tile (+0.7), so
             -- the avatar keeps walking while older placements confirm.
             plantPending=pend[#pend]
-            if #pend>=(tonumber(env.ChliseHubPlantInflight) or 12) then return resolved end
+            if #pend>=(tonumber(env.NexoraHubPlantInflight) or 12) then return resolved end
             if production and production.cycle and
                 (production.cycle.remaining<=#pend
                     or _CHLHelpers.countItem(seedId)-#pend<=(production.reserveSeed or 0)) then return resolved end
@@ -10539,7 +10539,7 @@ end
             if not pick or not readyTree(pick.x,pick.y)
                 or not _CHLHelpers.canBuild(pick.x,pick.y)
                 or not _CHLHelpers.inRange(state,pick.x,pick.y) then return false end
-            if not env.ChliseHubDirtProduction then
+            if not env.NexoraHubDirtProduction then
                 _CHLHelpers.markPNBBreak(pick.x,pick.y,"fg")
             end
             local ok,ret=pcall(punch,pick.x,pick.y,true,nil)
@@ -10634,7 +10634,7 @@ return J
         local canPlant=phase=="plant" and plantOn and seedId and _CHLHelpers.countItem(seedId)>0
         local function current()
             return alive() and ownRun==run and (roamOn or nearest)
-                and env.ChliseHubFarmGeneration==gen
+                and env.NexoraHubFarmGeneration==gen
                 and not dropPause and not guardPaused
                 and not running and not breakRunning
         end
@@ -10735,7 +10735,7 @@ return J
         -- Refill/return tasks take priority over ordinary farm work.
         if nearest and specialGoal.work~="drop" then
             local kind=specialGoal.work
-            local production=env.ChliseHubDirtProduction
+            local production=env.NexoraHubDirtProduction
             for y=H-2,0,-1 do
                 if (not production or production.externalSupply or y==production.row or kind=="harvest")
                     and (not specialGoal.row or y==specialGoal.row) then
@@ -11139,7 +11139,7 @@ return J
             local plans=rotation.rowPlans
             local plan=plans[kind]
             if plan and (plan.fg~=world.fg or plan.seed~=seedId
-                or plan.productionRow~=(env.ChliseHubDirtProduction and env.ChliseHubDirtProduction.row)) then
+                or plan.productionRow~=(env.NexoraHubDirtProduction and env.NexoraHubDirtProduction.row)) then
                 plans[kind]=nil;plan=nil
             end
             local _,goal=roamPath(ownRun,nil,{kind="nearest",work=kind,edges=true,
@@ -11151,7 +11151,7 @@ return J
                 -- Ordinary continuation and row changes share one world search.
                 if type(goal)~="table" or goal.ty<plan.row then
                     local remaining=false
-                    local production=env.ChliseHubDirtProduction
+                    local production=env.NexoraHubDirtProduction
                     for x=0,world.w-1 do
                         local key=plan.row*world.w+x
                         if (not production or production.externalSupply or (plan.row==production.row and x>=2 and x<=world.w-3))
@@ -11194,7 +11194,7 @@ return J
                 end
                 if waiting then
                     rotation.rowLootHold=rotation.rowLootHold or os.clock()
-                    local untilAt=rotation.rowLootHold+(tonumber(env.ChliseHubRowLootHold) or 2)
+                    local untilAt=rotation.rowLootHold+(tonumber(env.NexoraHubRowLootHold) or 2)
                     if os.clock()<untilAt then
                         rotation.harvestSelectionPendingUntil=untilAt
                         return nil
@@ -11205,7 +11205,7 @@ return J
             end
             if not plan then
                 plan={fg=world.fg,seed=seedId,row=goal.ty,
-                    productionRow=env.ChliseHubDirtProduction and env.ChliseHubDirtProduction.row,
+                    productionRow=env.NexoraHubDirtProduction and env.NexoraHubDirtProduction.row,
                     dir=goal.tx==goal.rowLo and 1 or -1}
                 plans[kind]=plan
                 print("[AUTO FARM ROW START]",kind,"| Y",plan.row,
@@ -11987,7 +11987,7 @@ end
         for xx=x+dir,target.x,dir do
             if not touchGround(xx,y) then return false end
         end
-        if phase=="plant" and env.ChliseHubPlantLane~=false then
+        if phase=="plant" and env.NexoraHubPlantLane~=false then
             local last=target.x
             local xx=target.x+dir
             while xx>=0 and xx<world.w and touchGround(xx,y) do
@@ -12130,8 +12130,8 @@ end
                     or (rotation.enabled and (rotation.mode=="goBreak"
                         or rotation.mode=="goHome" or rotation.mode=="goSeed"
                         or rotation.mode=="goBlock"))
-                    or env.ChliseHubDirectTestRun~=nil
-                    or (env.ChliseHubBuilderTravel and env.ChliseHubBuilderTravel.live())
+                    or env.NexoraHubDirectTestRun~=nil
+                    or (env.NexoraHubBuilderTravel and env.NexoraHubBuilderTravel.live())
             elseif target.kind=="refill" then
                 local uid=tonumber(target.key:match(":(%d+)$"))
                 return refill~=nil and uid and touchDropPresent({uid=uid})
@@ -12433,7 +12433,7 @@ end
             goBlock="Bawa block ke titik Drop Block"})[mode] or tostring(mode)
     end
     rotation.pileX=function(kind)
-        local rt=env.ChliseHubDropRuntime
+        local rt=env.NexoraHubDropRuntime
         local used=kind=="block" and rt and rt.lastBlockPoint
         if used and used.world==refs.worldKey() then return used.dropX end
         local saved=rotation.dropConfig()
@@ -12443,13 +12443,13 @@ end
     end
     -- Leave the pile with a native jump and confirm its landing before returning.
     rotation.dropEscape=function(run,pileX,homeX)
-        if env.ChliseHubDropEscape==false then return false end
+        if env.NexoraHubDropEscape==false then return false end
         local hooked=touchHook()
         if not hooked then return false end
         if not groundedCheckpoint(run) then touchUnhook();return false end
         local state,x,y=touchPosition()
         if not state then touchUnhook();return false end
-        local n=math.clamp(math.floor(tonumber(env.ChliseHubDropEscapeTiles) or 3),2,5)
+        local n=math.clamp(math.floor(tonumber(env.NexoraHubDropEscapeTiles) or 3),2,5)
         local dir=homeX and homeX>x and 1 or -1
         if pileX and x~=pileX then dir=x>pileX and 1 or -1 end
         local moved=false
@@ -12489,7 +12489,7 @@ end
         -- that is NEAR. Far leftover loot (e.g. across the whole farm) is
         -- picked up for free by the next Plant/Harvest zigzag sweep, so a
         -- separate trip there just means a long detour ("muter-muter").
-        local maxTiles=tonumber(env.ChliseHubLeftoverNearTiles) or 18
+        local maxTiles=tonumber(env.NexoraHubLeftoverNearTiles) or 18
         for _,d in pairs(drops) do
         if _CHLHelpers.isHiddenCollectDrop(d) then continue end
             if type(d)=="table" and type(d.x)=="number" and type(d.y)=="number"
@@ -12518,14 +12518,14 @@ end
             or (plantOn and "plant" or "collect")
         -- v1.0.170: after Break, pick up leftover loot FIRST unless
         -- it lies ahead on the row Plant sweeps anyway.
-        if not canPlant and collectOn and env.ChliseHubLeftoverCollect~=false
+        if not canPlant and collectOn and env.NexoraHubLeftoverCollect~=false
             and rotation.leftoverBehind() then
             phase="collect"
             rotation.drainLoot=true
             print("[AUTO FARM LEFTOVER] loot left after Break -> collect until clear")
         end
         if phase~="collect" then rotation.drainLoot=nil end
-        rotation.collectAfterPlant=canPlant and collectOn and env.ChliseHubLeftoverCollect~=false or nil
+        rotation.collectAfterPlant=canPlant and collectOn and env.NexoraHubLeftoverCollect~=false or nil
         harvestScanAt=0
         harvestUnreachableUntil=0
         orderedHarvestGoal=nil
@@ -12593,7 +12593,7 @@ function P.run(a)
         until a.now()>=deadline
         if not body or body.dead then return false,'Respawn timeout' end
         a.report('VERIFIKASI | tunggu posisi checkpoint stabil')
-        local stable=a.now()+(tonumber(env.ChliseHubCheckpointStable) or 1)
+        local stable=a.now()+(tonumber(env.NexoraHubCheckpointStable) or 1)
         while a.now()<stable do
             if not a.live() or not P.expected(token,a.world.name,a.world.fg,a.now()) then return false,'Sesi berubah saat verifikasi' end
             body=a.state()
@@ -12639,7 +12639,7 @@ end)()
         end
         rotation.checkpointArmWait=nil
         rotation.checkpointTried=true
-        local physics=env.ChliseHubAnimation and env.ChliseHubAnimation.state
+        local physics=env.NexoraHubAnimation and env.NexoraHubAnimation.state
         if not physics or type(physics.die)~="function" then
             rotation.checkpointReport("JALAN | Respawn native belum tersedia")
             return false
@@ -12653,9 +12653,9 @@ end)()
             end,
             prepare=function() touchUnhook();directRestore();physics.vx=0;physics.vy=0 end,
             respawn=function() physics.die() end,
-            enter=function(token) env.ChliseHubCheckpointRespawning=token end,
+            enter=function(token) env.NexoraHubCheckpointRespawning=token end,
             leave=function(token)
-                if env.ChliseHubCheckpointRespawning==token then env.ChliseHubCheckpointRespawning=nil end
+                if env.NexoraHubCheckpointRespawning==token then env.NexoraHubCheckpointRespawning=nil end
             end,
             report=rotation.checkpointReport})
         rotation.checkpointReport((done and "SIAP | " or "JALAN | ")..tostring(why))
@@ -12670,7 +12670,7 @@ end)()
             and rotation.world~=refs.worldKey() then
             warn("[ROTATION] World changed during",rotation.mode)
             if rotation.mode=="breaking" then
-                local pnb=env.ChliseHubRotationPNB
+                local pnb=env.NexoraHubRotationPNB
                 if pnb then pnb.stopPlace();pnb.stopBreak();pnb.stopCollect() end
             end
             rotationRequestStop("World changed during Rotation")
@@ -12680,10 +12680,10 @@ end)()
         -- Saved Seed/Block drop tiles (+ observed landing tiles) are never
         -- taken by the PNB collector while Rotation runs.
         do
-            local reserved=env.ChliseHubReservedDropTiles
+            local reserved=env.NexoraHubReservedDropTiles
             if type(reserved)~="table" then
                 reserved={}
-                env.ChliseHubReservedDropTiles=reserved
+                env.NexoraHubReservedDropTiles=reserved
             end
             local saved=rotation.dropConfig()
             if type(saved)=="table" and saved.world==refs.worldKey()
@@ -12701,7 +12701,7 @@ end)()
             -- Rotation drops full seed only when the WHOLE world lacks
             -- a physical planting spot. Failed navigation is not proof
             -- that an empty valid planting tile has been filled.
-            local drop=env.ChliseHubDropRuntime
+            local drop=env.NexoraHubDropRuntime
             local returning=drop and type(drop.rotationSeedReturning)=="function"
                 and drop.rotationSeedReturning(seedId)
             local seedOK=seedId and rotation.selectedSeed==seedId
@@ -12812,12 +12812,12 @@ end)()
             local stock=_CHLHelpers.countItem(blockId)
             if stock<=0 then return false end
             local full=stock>=200 or _CHLHelpers.itemMaxed(blockId)
-            if env.ChliseHubDirtProduction and env.ChliseHubDirtProduction.externalSupply then return false end
+            if env.NexoraHubDirtProduction and env.NexoraHubDirtProduction.externalSupply then return false end
             -- v1.0.155 AUTO FARM (Rotation engine, no PNB): a FULL block
             -- stack is dropped at Posisi Drop Block instead of PNB.
             if rotation.noPNB then
                 if not full or os.clock()<(rotation.blockDropRetryAt or 0) then return false end
-                local drop=env.ChliseHubDropRuntime
+                local drop=env.NexoraHubDropRuntime
                 if not drop or type(drop.farmDropTrip)~="function" then return false end
                 touchUnhook()
                 local s0,hx,hy=touchPosition()
@@ -13094,7 +13094,7 @@ end)()
                 -- Drop here, then return home via Direct (goHome).
                 rotation.mode="farm"
                 rotation.blockStand=nil
-                local dropRt=env.ChliseHubDropRuntime
+                local dropRt=env.NexoraHubDropRuntime
                 local bid=rotation.selectedBlock
                 if bid and dropRt and type(dropRt.farmDropTrip)=="function" then
                     local ok,done,why=pcall(dropRt.farmDropTrip,"block",bid,{x=x,y=y},true)
@@ -13118,7 +13118,7 @@ end)()
                             done=false
                             why="block masih ".._CHLHelpers.countItem(bid).." di tas setelah 3x drop (tumpukan terambil lagi?)"
                         else
-                            env.ChliseHubNotify("Drop","Block berhasil di-drop","ok",3)
+                            env.NexoraHubNotify("Drop","Block berhasil di-drop","ok",3)
                         end
                     end
                     rotation.blockRedrop=0
@@ -13156,7 +13156,7 @@ end)()
             if rotation.mode=="goSeed" then
                 -- At the stand tile: drop (V68 covers only facing/last step)
                 -- and stay here; Farm continues from this position.
-                local dropRt=env.ChliseHubDropRuntime
+                local dropRt=env.NexoraHubDropRuntime
                 local keep,label=rotation.seedKeep or 0,rotation.seedLabel or "trip"
                 rotation.mode="farm"
                 rotation.seedStand=nil
@@ -13189,7 +13189,7 @@ end)()
                         rotation.seedDropRetryAt=0
                         print("[ROTATION SEED DROP] completed | stock",_CHLHelpers.countItem(seedId))
                         rotation.dropEscape(run,rotation.pileX("seed"),nil)
-                        env.ChliseHubNotify("Drop","Seed berhasil di-drop","ok",3)
+                        env.NexoraHubNotify("Drop","Seed berhasil di-drop","ok",3)
                     end
                 end
                 nextAction=os.clock()+0.20
@@ -13207,7 +13207,7 @@ end)()
             end
             rotation.previousPlaceId=selectedId
             selectedId=rotation.blockId
-            local pnb=env.ChliseHubRotationPNB
+            local pnb=env.NexoraHubRotationPNB
             if not pnb then
                 rotationRequestStop("PNB bridge missing")
                 return true
@@ -13252,7 +13252,7 @@ end)()
         if rotation.mode=="breaking" then
             -- Use the SAME PNB engines as manual mode. This state only
             -- supervises and restarts Place after Collect refills inventory.
-            local pnb=env.ChliseHubRotationPNB
+            local pnb=env.NexoraHubRotationPNB
             if not pnb then
                 rotationRequestStop("PNB bridge disappeared")
                 return true
@@ -13375,7 +13375,7 @@ end)()
                 and (_CHLHelpers.itemMaxed(seedId) or rotation.seedCapacityFull) and stock>0
                 and nearbyLoot>loot
                 and now>=(rotation.seedDropRetryAt or 0) then
-                local dropRt=env.ChliseHubDropRuntime
+                local dropRt=env.NexoraHubDropRuntime
                 local s0,bx,by=touchPosition()
                 -- Come back to the SAVED Break tile, never to wherever the
                 -- avatar happens to be (it may have drifted onto the pile).
@@ -13482,7 +13482,7 @@ end)()
             else
                 rotation.quietSince=nil
             end
-            if rotation.quietSince and now-rotation.quietSince>=(tonumber(env.ChliseHubPNBQuiet) or 1) then
+            if rotation.quietSince and now-rotation.quietSince>=(tonumber(env.NexoraHubPNBQuiet) or 1) then
                 -- Final FRESH drop check, bypassing the 1.25s status cache.
                 -- The PNB collector keeps running under the EXISTING priority
                 -- grid (including the strict last-slot <=50 stock rule).
@@ -13536,7 +13536,7 @@ end)()
                 -- Warn, never force-stop based on elapsed time alone.
                 warn("[ROTATION PNB WAIT] No stock/grid/loot changes for",
                     math.floor(now-rotation.lastProgress),
-                    "s | inspect [BREAK SKIP], [COLLECT PRIORITY], [ChliseHub]")
+                    "s | inspect [BREAK SKIP], [COLLECT PRIORITY], [NexoraHub]")
                 status("PNB WAIT | stock "..stock.." grid "..gridCount..
                     " loot "..loot.." | check break/collect grids")
             end
@@ -13626,7 +13626,7 @@ end)()
                         if not st or not st.grounded or row~=by then break end
                         if not farmBodyClear(aim,st.y,0.002) then break end
                         local delta=aim-st.x
-                        if directPhysics and env.ChliseHubVelocityTouch~=false then
+                        if directPhysics and env.NexoraHubVelocityTouch~=false then
                             touchInput.left=false;touchInput.right=false
                             directPhysics.vx=math.sign(delta)*math.min(2,math.abs(delta)/0.04)
                             rotation.faceTravel(directPhysics.vx)
@@ -13816,14 +13816,14 @@ end)()
         return true
     end
     local function stop(reason)
-        env.ChliseHubFarmDropReturn=nil
+        env.NexoraHubFarmDropReturn=nil
         if active and rotation.mode=="farm" then
             rotation.resumeFarm={fg=world.fg,seed=seedId,phase=phase}
         end
         do
             local feat=(rotation.enabled and not rotation.noPNB) and "Rotasi" or "Auto Farm"
-            env.ChliseHubActivityNow[feat]=nil
-            env.ChliseHubNotify(feat,"Berhenti | "..tostring(reason),"warn",4)
+            env.NexoraHubActivityNow[feat]=nil
+            env.NexoraHubNotify(feat,"Berhenti | "..tostring(reason),"warn",4)
         end
         -- Stop asynchronous navigation before cleaning up PNB services.
         active=false
@@ -13833,7 +13833,7 @@ end)()
         harvestSweep.row=nil
         touchUnhook()
         if rotation.mode=="breaking" then
-            local pnb=env.ChliseHubRotationPNB
+            local pnb=env.NexoraHubRotationPNB
             if pnb then pnb.stopPlace();pnb.stopBreak();pnb.stopCollect() end
         end
         if rotation.previousPlaceId then selectedId=rotation.previousPlaceId end
@@ -13871,7 +13871,7 @@ end)()
         rotation.offTileSince=nil
         rotation.drainLoot=nil
         rotation.farmDropping=nil
-        env.ChliseHubReservedDropTiles=nil
+        env.NexoraHubReservedDropTiles=nil
         rotationPlantCheckAt=0
         rotationPlantExhausted=false
         refill=nil
@@ -14008,7 +14008,7 @@ return P
                     -- Retry prerequisites only when no PNB is working.
                     -- Nothing below runs during manual or Rotation PNB.
                     local now=os.clock()
-                    if rotation.harvestOnly()then env.ChliseHubFarmDropReturn=nil end
+                    if rotation.harvestOnly()then env.NexoraHubFarmDropReturn=nil end
                     if plantOn and not farmBlockOnly and (not seedId or not db[seedId]
                         or db[seedId].kind~="seed") and now>=nextSeedLookup then
                         nextSeedLookup=now+4
@@ -14076,7 +14076,7 @@ return P
                             rotation.airAt=nil
                         end
                     end
-                    env.ChliseHubActivity((rotation.enabled and not rotation.noPNB) and "Rotasi" or "Auto Farm",
+                    env.NexoraHubActivity((rotation.enabled and not rotation.noPNB) and "Rotasi" or "Auto Farm",
                         (rotation.enabled and rotation.mode or "farm")..":"..tostring(phase),
                         rotation.activityLabel(rotation.enabled and rotation.mode or "farm",phase))
                     -- No wall-clock cap: use confirmed drop state / safe reachability.
@@ -14085,9 +14085,9 @@ return P
                     -- v1.0.154: plain Auto Farm drops a FULL stack at its
                     -- saved Drop point (Rotation uses PNB instead).
                     if not rotation.enabled and not rotation.harvestOnly()and (phase~="refill"or
-                        (env.ChliseHubDropRuntime and env.ChliseHubDropRuntime.farmReturning and env.ChliseHubDropRuntime.farmReturning()))
+                        (env.NexoraHubDropRuntime and env.NexoraHubDropRuntime.farmReturning and env.NexoraHubDropRuntime.farmReturning()))
                         and os.clock()>=(farmFullDropRetryAt or 0) then
-                        local drop=env.ChliseHubDropRuntime
+                        local drop=env.NexoraHubDropRuntime
                         local blockId=farmBlockOnly and farmBlockId or(cropBlockId and cropBlockId())
                         local kind,itemId=nil,nil
                         local returnJob=drop and drop.farmReturning and drop.farmReturning()
@@ -14133,7 +14133,7 @@ return P
                         end
                     end
                     if not rotation.enabled and ((((phase=="harvest")or(collectOn and not plantOn))and rotation.harvestFull())
-                        or (env.ChliseHubDropRuntime and env.ChliseHubDropRuntime.farmReturning and env.ChliseHubDropRuntime.farmReturning()))then
+                        or (env.NexoraHubDropRuntime and env.NexoraHubDropRuntime.farmReturning and env.NexoraHubDropRuntime.farmReturning()))then
                         touchUnhook()
                         nextAction=math.max(os.clock()+0.25,farmFullDropRetryAt or 0)
                         continue
@@ -14284,7 +14284,7 @@ return P
 
     local function start()
         if refs.eventBusy() then status("Matikan Event dahulu");return false end
-        if env.ChliseHubDirtProduction then
+        if env.NexoraHubDirtProduction then
             status("Dirt Farm sedang memproduksi material")
             return false
         end
@@ -14392,7 +14392,7 @@ return P
             if not ok then warn("[AUTO FARM ERROR]",err) end
             if active and ownRun==run then
                 stop(not ok and "loop error" or
-                    (env.ChliseHubFarmGeneration~=gen and "replaced by another hub"
+                    (env.NexoraHubFarmGeneration~=gen and "replaced by another hub"
                         or "loop ended"))
             end
         end)
@@ -14660,7 +14660,7 @@ return P
                 -- v1.0.155: Auto Farm = the Rotation engine (same plant /
                 -- harvest / collect / seed trips) WITHOUT PNB; Plant and
                 -- Harvest toggles are respected; full block -> Drop Block.
-                if env.ChliseHubFarmAsRotation~=false and seedId and db[seedId]
+                if env.NexoraHubFarmAsRotation~=false and seedId and db[seedId]
                     and not farmBlockOnly then
                     local bid=cropBlockId and cropBlockId()
                     if bid then
@@ -14744,7 +14744,7 @@ return function(s,language)
 end
     end)()
     local rotationTab=Window:Tab({Title="Auto Rotation Premium",Icon="refresh-cw"})
-    env.ChliseHubPremiumRotationTab=rotationTab
+    env.NexoraHubPremiumRotationTab=rotationTab
     local guide=rotationTab:Section({Title="Cara menggunakan Rotasi",Box=true,Opened=true})
     local steps=guide:Paragraph({Title="Cara menggunakan Rotasi",Desc="1. Pilih item, lalu simpan posisi dan grid.\n2. Tambahkan world yang ingin dikerjakan.\n3. Nyalakan Rotasi."})
     steps.Frame.Parent.Parent.LayoutOrder=0
@@ -14842,21 +14842,21 @@ end
     local readiness=setup:Paragraph({Title="Persiapan",Desc=""})
     setup:Button({Title="Buka Posisi",
         Desc="Simpan titik dari posisi karakter di world ini. Ulangi pada setiap world dalam daftar.",
-        Callback=function() if env.ChliseHubPositionsTab then env.ChliseHubPositionsTab:Select() end end})
+        Callback=function() if env.NexoraHubPositionsTab then env.NexoraHubPositionsTab:Select() end end})
     setup:Button({Title="Buka Grid PNB",
         Desc="Pilih tile tempat memasang dan memecah block. Grid tersimpan akan dipakai Rotasi.",
-        Callback=function() if env.ChliseHubPNBTab then env.ChliseHubPNBTab:Select() end end})
+        Callback=function() if env.NexoraHubPNBTab then env.NexoraHubPNBTab:Select() end end})
     _CHLHelpers.rotationSetupState=function(session)
         local cfg=config.Rotation
-        local drop=env.ChliseHubSavedAutoDrop
+        local drop=env.NexoraHubSavedAutoDrop
         local points=drop and drop.world==refs.worldKey() and drop.points or {}
         local enabled=session and session.enabled==true
         local busy
         if not enabled then
             if refs.eventBusy() then busy="Auto Event"
-            elseif env.ChliseHubWorldBuilder and env.ChliseHubWorldBuilder.running() then busy="Auto Dirt Farm"
+            elseif env.NexoraHubWorldBuilder and env.NexoraHubWorldBuilder.running() then busy="Auto Dirt Farm"
             elseif running or breakRunning or collectEnabled then busy="PNB"
-            elseif env.ChliseHubWorldAction and env.ChliseHubWorldAction.running() then busy="World Action" end
+            elseif env.NexoraHubWorldAction and env.NexoraHubWorldAction.running() then busy="World Action" end
         end
         local message=session and session.status or ""
         return {seed=rotation.selectedSeed and db[rotation.selectedSeed] and db[rotation.selectedSeed].kind=="seed",
@@ -14892,7 +14892,7 @@ end
     -- UI has its own function/register budget and operates on the current
     -- world at click time, so a stale paragraph cannot write another world.
     local function buildPNBLootZoneUI()
-        local tab=env.ChliseHubPremiumRotationTab
+        local tab=env.NexoraHubPremiumRotationTab
         local box=tab:Section({Title="Lewati loot PNB lain",Box=true,Opened=false})
         local info=box:Paragraph({Title="Area yang dilewati",Desc=""})
         info.Frame.Parent.Parent.LayoutOrder=60
@@ -14930,7 +14930,7 @@ end
     -- Called synchronously by Dirt Farm. Movement is shared sequentially with
     -- WorldBuilderNav, while pickups use the existing touch-only collector.
     local function produceMaterialRow(request)
-        if active or rotation.enabled or env.ChliseHubDirtProduction then
+        if active or rotation.enabled or env.NexoraHubDirtProduction then
             return false,"Auto Farm / Rotation sedang memakai produksi"
         end
         local saved={seed=seedId,blockOnly=farmBlockOnly,block=farmBlockId,
@@ -14938,19 +14938,19 @@ end
             punch=punch,nextAction=nextAction,plantPending=plantPending,
             harvestPending=harvestPending,goal=orderedHarvestGoal,dir=preferredDir,
             plantSweep=table.clone(plantSweep),harvestSweep=table.clone(harvestSweep),
-            rotation=table.clone(rotation),drop=env.ChliseHubSavedAutoDrop,
-            place=selectedId,fg=farmWorldFG,pnbHome=env.ChliseHubPNBHome}
+            rotation=table.clone(rotation),drop=env.NexoraHubSavedAutoDrop,
+            place=selectedId,fg=farmWorldFG,pnbHome=env.NexoraHubPNBHome}
         local productionWorld=refs.worldKey()
         local productionFG=world.fg
         ownRun+=1
         local run=ownRun
         local function live()
-            return ownRun==run and env.ChliseHubFarmGeneration==gen
+            return ownRun==run and env.NexoraHubFarmGeneration==gen
                 and refs.worldKey()==productionWorld and world.fg==productionFG and request.live()
         end
         local session={run=run,live=live,generation=gen,material=request.material,
             goal=request.externalSupply and 200 or math.clamp(math.floor(tonumber(request.target) or 200),1,200),externalSupply=request.externalSupply==true}
-        env.ChliseHubDirtProduction=session
+        env.NexoraHubDirtProduction=session
         rotation.rowPlans={}
         rotation.resumeFarm=nil
         seedId=request.seedId;farmBlockOnly=false;farmBlockId=nil
@@ -14962,7 +14962,7 @@ end
         resetPlantSweep()
         harvestSweep.active=false;harvestSweep.row=nil
         harvestSweep.serpCeil=nil;harvestSweep.serpRow=nil;harvestSweep.serpDir=nil
-        local engine=env.ChliseHubRotationPNB
+        local engine=env.NexoraHubRotationPNB
         local ok,result,reason=pcall(function()
             if not seedId or not db[seedId] or db[seedId].kind~="seed"
                 or cropBlockId()~=request.material then return false,"Seed pasangan material tidak sesuai" end
@@ -15048,7 +15048,7 @@ end
                         handoffAt=handoffAt or os.clock()
                         if os.clock()-handoffAt>=.6 then
                             if _CHLHelpers.countItem(request.material)>0 then save(true);return true end
-                            if not env.ChliseHubDirtSupply.localInputs()then save(true);return false,"DIRT_SUPPLY_NEEDED"end
+                            if not env.NexoraHubDirtSupply.localInputs()then save(true);return false,"DIRT_SUPPLY_NEEDED"end
                         end
                     else
                         handoffAt=nil
@@ -15085,14 +15085,14 @@ end
             while live() and plantPending and os.clock()<deadline do moveFarmAction(run,false);task.wait(.04) end
         end
         touchUnhook()
-        local owned=env.ChliseHubDirtProduction==session
+        local owned=env.NexoraHubDirtProduction==session
         if owned then
             if engine then engine.stopPlace();engine.stopBreak();engine.stopCollect() end
             selectedId=saved.place
-            env.ChliseHubPNBHome=saved.pnbHome
+            env.NexoraHubPNBHome=saved.pnbHome
             for k in pairs(rotation) do rotation[k]=nil end
             for k,v in pairs(saved.rotation) do rotation[k]=v end
-            env.ChliseHubDirtProduction=nil
+            env.NexoraHubDirtProduction=nil
             if ownRun==run then ownRun+=1 end
             seedId,farmBlockOnly,farmBlockId=saved.seed,saved.blockOnly,saved.block
             phase,plantOn,harvestOn,collectOn,roamOn=saved.phase,saved.plant,saved.harvest,saved.collect,saved.roam
@@ -15128,7 +15128,7 @@ end
         if not ok or started~=true then stop("Premium Rotation start failed");return false,tostring(started) end
         return true
     end
-    env.ChliseHubFarmRuntime={
+    env.NexoraHubFarmRuntime={
         startRotation=rotation.start,
         mode=function() return rotation.mode end,
         resetWorld=function()
@@ -15151,7 +15151,7 @@ end
             if not id or not db[id] then return result end
             local previous=seedId;seedId=id
             local sliceAt=os.clock()
-            local budget=(tonumber(env.ChliseHubSnapshotSliceMs) or 4)/1000
+            local budget=(tonumber(env.NexoraHubSnapshotSliceMs) or 4)/1000
             for y=0,world.h-2 do
                 for x=0,world.w-1 do
                     local fg=_CHLHelpers.tileAt("fg",x,y)
@@ -15167,7 +15167,7 @@ end
                 if os.clock()-sliceAt>=budget then task.wait();sliceAt=os.clock() end
             end
             seedId=previous
-            local cfg=env.ChliseHubSavedAutoDrop
+            local cfg=env.NexoraHubSavedAutoDrop
             local point=cfg and cfg.world==refs.worldKey() and cfg.points and cfg.points.seed
             local fn=rawget(world,"dropList")
             local ok,list=pcall(function() return type(fn)=="function" and fn() or nil end)
@@ -15230,8 +15230,8 @@ end
             for i=1,math.min(4,#candidates) do
                 if not callerLive() then return false,"Perjalanan NPC dibatalkan" end
                 local point=candidates[i]
-                print("[CH EVENT] Posisi berdiri NPC",point.x,point.y,"| kandidat",#candidates)
-                local moved,why=env.ChliseHubFarmRuntime.navigate(point.x,point.y,callerLive,false)
+                print("[NX EVENT] Posisi berdiri NPC",point.x,point.y,"| kandidat",#candidates)
+                local moved,why=env.NexoraHubFarmRuntime.navigate(point.x,point.y,callerLive,false)
                 local current=touchPosition()
                 if moved and current and current.grounded and inReach(current) then return true end
                 reason=why
@@ -15246,7 +15246,7 @@ end
             local origin=refs.worldKey()
             local initial=_CHLHelpers.countItem(id)
             local ok,done,why=pcall(function()
-                local moved,reason=env.ChliseHubFarmRuntime.navigate(point.x,point.y,callerLive,false)
+                local moved,reason=env.NexoraHubFarmRuntime.navigate(point.x,point.y,callerLive,false)
                 if not moved then return false,reason end
                 local deadline=os.clock()+15
                 while callerLive() and refs.worldKey()==origin and os.clock()<deadline do
@@ -15266,17 +15266,17 @@ end
                     if not target then return _CHLHelpers.countItem(id)>initial,"Stok item di posisi tersimpan habis" end
                     local x,y=math.floor(target.x),math.floor(target.y)
                     if not touchGround(x,y) and touchGround(x,y+1) then y+=1 end
-                    local reached,err=env.ChliseHubFarmRuntime.navigate(x,y,callerLive,false)
+                    local reached,err=env.NexoraHubFarmRuntime.navigate(x,y,callerLive,false)
                     if not reached then return false,err end
                     local run=ownRun
                     local session={run=run,generation=gen}
                     session.live=function()
                         return callerLive() and ownRun==run and refs.worldKey()==origin
                     end
-                    env.ChliseHubBuilderTravel=session
+                    env.NexoraHubBuilderTravel=session
                     local picked,err=pcall(touchOne,run,target)
                     touchUnhook()
-                    if env.ChliseHubBuilderTravel==session then env.ChliseHubBuilderTravel=nil end
+                    if env.NexoraHubBuilderTravel==session then env.NexoraHubBuilderTravel=nil end
                     if not picked then return false,tostring(err) end
                     task.wait(0.35)
                 end
@@ -15315,7 +15315,7 @@ end
                     if not drop or available==keep then return _CHLHelpers.countItem(id)==200,"Muatan belum 200 seed; cadangan dipertahankan" end
                     local stand=_CHLHelpers.refillStand(drop)
                     if not stand then return false,"Tidak ada pijakan aman di samping seed" end
-                    local moved,reason=env.ChliseHubFarmRuntime.navigate(stand.x,stand.y,live,false)
+                    local moved,reason=env.NexoraHubFarmRuntime.navigate(stand.x,stand.y,live,false)
                     if not moved then return false,reason end
                     -- Recount after travel: another player can take stock while we approach.
                     available=piles()
@@ -15353,16 +15353,16 @@ end
                     if not drop then return _CHLHelpers.countItem(id)>0,reason or "Stok seed kosong" end
                     local stand=_CHLHelpers.refillStand(drop)
                     if not stand then return false,"Tidak ada pijakan aman di samping seed" end
-                    local reached,err=env.ChliseHubFarmRuntime.navigate(stand.x,stand.y,callerLive,false)
+                    local reached,err=env.NexoraHubFarmRuntime.navigate(stand.x,stand.y,callerLive,false)
                     if not reached then return false,err end
                     local run=ownRun
                     local session={run=run,generation=gen}
                     session.live=function() return callerLive() and ownRun==run and refs.worldKey()==sourceWorld end
-                    env.ChliseHubBuilderTravel=session
+                    env.NexoraHubBuilderTravel=session
                     local before=_CHLHelpers.countItem(id)
                     local picked,err,pickWhy=pcall(_CHLHelpers.pickRefillSeed,drop,target,session.live,run)
                     touchUnhook()
-                    if env.ChliseHubBuilderTravel==session then env.ChliseHubBuilderTravel=nil end
+                    if env.NexoraHubBuilderTravel==session then env.NexoraHubBuilderTravel=nil end
                     if not picked then return false,tostring(err) end
                     if drop.displaySeed and err<=0 then return false,pickWhy end
                     if _CHLHelpers.countItem(id)<=before then attempts+=1 else attempts=0 end
@@ -15379,7 +15379,7 @@ end
         -- v1.0.135: CH RETURN after a world kick. Farm/Rotation stay ON
         -- (paused) so navigate() refused with "movement busy" forever and
         -- the bot never walked back (19:00:29 log). Return travel may use
-        -- the navigator while it holds env.ChliseHubReturnMoving.
+        -- the navigator while it holds env.NexoraHubReturnMoving.
         releaseTouch=function() pcall(touchUnhook) end,
         resumeAfterDrop=rotation.resumeAfterDrop,
         harvestOnly=rotation.harvestOnly,
@@ -15389,12 +15389,12 @@ end
         -- everything paused after a kick (19:31:41 log).
         isActive=function()
             return active==true or rotation.enabled==true
-                or env.ChliseHubDirtProduction~=nil or env.ChliseHubBuilderTravel~=nil
+                or env.NexoraHubDirtProduction~=nil or env.NexoraHubBuilderTravel~=nil
         end,
         navigate=function(tx,ty,callerLive,physicalOnly,routeOptions)
             if routeOptions and routeOptions.nativeJump then physicalOnly=true end
-            if active or rotation.enabled or env.ChliseHubBuilderTravel then return false,"movement busy" end
-            local production=env.ChliseHubDirtProduction
+            if active or rotation.enabled or env.NexoraHubBuilderTravel then return false,"movement busy" end
+            local production=env.NexoraHubDirtProduction
             if production then
                 if not production.live() then return false,"production stopped" end
             else ownRun+=1 end
@@ -15418,11 +15418,11 @@ end
             local previousPhase,previousRoam=phase,roamOn
             local session={run=run,generation=gen}
             session.live=function()
-                return ownRun==run and env.ChliseHubFarmGeneration==gen
+                return ownRun==run and env.NexoraHubFarmGeneration==gen
                     and refs.worldKey()==travelWorld and world.fg==travelFG and callerLive()
                     and (not routeOptions or not routeOptions.live or routeOptions.live())
             end
-            env.ChliseHubBuilderTravel=session
+            env.NexoraHubBuilderTravel=session
             phase="travel";roamOn=true
             local ok,done,why=pcall(function()
                 local deadline=os.clock()+90
@@ -15467,14 +15467,14 @@ end
                 return false,session.live() and "Rotation navigation timeout" or "Perjalanan dibatalkan"
             end)
             touchUnhook()
-            if env.ChliseHubBuilderTravel==session then env.ChliseHubBuilderTravel=nil end
+            if env.NexoraHubBuilderTravel==session then env.NexoraHubBuilderTravel=nil end
             phase,roamOn=previousPhase,previousRoam
             if not ok then return false,tostring(done) end
             return done,why
         end,
         stop=stop,
         generation=gen,
-        workRunning=function() return active==true or rotation.enabled==true or env.ChliseHubDirtProduction~=nil end,
+        workRunning=function() return active==true or rotation.enabled==true or env.NexoraHubDirtProduction~=nil end,
         running=function() return alive() end,
         phase=function() return phase end,
         seedId=function() return seedId end,
@@ -15482,13 +15482,13 @@ end
             if active or not nativeHarvestSpeedTable then return false,"build speed unavailable" end
             local previous=nativeHarvestSpeedTable.SPEED
             if type(previous)~="number" then return false,"build speed unavailable" end
-            local previousTouch=env.ChliseHubVelocityTouchSpeed
+            local previousTouch=env.NexoraHubVelocityTouchSpeed
             local function setSlow(slow)
                 nativeHarvestSpeedTable.SPEED=slow and math.min(previous,2.5) or previous
-                env.ChliseHubVelocityTouchSpeed=slow and math.min(tonumber(previousTouch) or directSpeed,2.5) or previousTouch
+                env.NexoraHubVelocityTouchSpeed=slow and math.min(tonumber(previousTouch) or directSpeed,2.5) or previousTouch
             end
             local ok,done,why=pcall(callback,setSlow)
-            env.ChliseHubVelocityTouchSpeed=previousTouch
+            env.NexoraHubVelocityTouchSpeed=previousTouch
             nativeHarvestSpeedTable.SPEED=previous
             if not ok then return false,tostring(done) end
             return done,why
@@ -15498,15 +15498,15 @@ end
         directTest=function(x,y)
             x,y=tonumber(x),tonumber(y)
             if not x or not y then return false,"usage: directTest(x,y)" end
-            if active or env.ChliseHubDirtProduction then return false,"matikan Auto Farm / Rotation / produksi DF dulu" end
+            if active or env.NexoraHubDirtProduction then return false,"matikan Auto Farm / Rotation / produksi DF dulu" end
             if running or breakRunning or collectEnabled then
                 return false,"matikan PNB (Place/Break/Collect) dulu"
             end
-            if env.ChliseHubMovementOwner then return false,env.ChliseHubMove.busyText() end
+            if env.NexoraHubMovementOwner then return false,env.NexoraHubMove.busyText() end
             if not directPhysics then return false,"Direct Nav tidak tersedia" end
             ownRun+=1
             local run=ownRun
-            env.ChliseHubDirectTestRun=run
+            env.NexoraHubDirectTestRun=run
             -- Same travel Rotation uses: world route (walk/stair/fall edges)
             -- executed edge by edge with Direct Nav. Tile coordinates.
             local ok,res,why=pcall(function()
@@ -15536,7 +15536,7 @@ end
                 end
                 return false,"timeout 60s"..(lastWhy and (" | last "..lastWhy) or "")
             end)
-            env.ChliseHubDirectTestRun=nil
+            env.NexoraHubDirectTestRun=nil
             touchUnhook()
             ownRun+=1
             if not ok then return false,tostring(res) end
@@ -15563,12 +15563,12 @@ end
 --==================================================
 do
     local function initializeAutoDropV68()
-    local runtime = env.ChliseHubDropRuntime
+    local runtime = env.NexoraHubDropRuntime
     if type(runtime) == "table" and type(runtime.stop) == "function" then
         pcall(runtime.stop)
     end
-    env.ChliseHubDropGeneration = (env.ChliseHubDropGeneration or 0) + 1
-    local generation = env.ChliseHubDropGeneration
+    env.NexoraHubDropGeneration = (env.NexoraHubDropGeneration or 0) + 1
+    local generation = env.NexoraHubDropGeneration
     local points = { seed=nil, block=nil, breakPoint=nil }
     local enabled = false
     local busy = false
@@ -15590,8 +15590,8 @@ do
     local menu, oldIsDown, wrapper
     local currentWorld = refs.worldKey()
     -- Preserve approved Drop points, selected IDs, and ON state across
-    -- ChliseHub reloads in the same world/session.
-    local priorDrop=env.ChliseHubSavedAutoDrop
+    -- NexoraHub reloads in the same world/session.
+    local priorDrop=env.NexoraHubSavedAutoDrop
     if type(priorDrop)=="table" and priorDrop.world==currentWorld then
         for _,k in ipairs({"seed","block","block2","breakPoint"}) do
             local p=priorDrop.points and priorDrop.points[k]
@@ -15640,7 +15640,7 @@ do
                     dropX=p.dropX,dropY=p.dropY,facing=p.facing}
             end
         end
-        env.ChliseHubSavedAutoDrop={
+        env.NexoraHubSavedAutoDrop={
             world=liveWorld,points=locations,ids=ids,
             enabled=enabled,threshold=threshold
         }
@@ -15648,30 +15648,30 @@ do
     local builderNav=false
     local dropCallerLive
     local function harvestOnly()
-        local farm=env.ChliseHubFarmRuntime
+        local farm=env.NexoraHubFarmRuntime
         return farm and farm.harvestOnly and farm.harvestOnly()
     end
     local function alive()
         return (not harvestOnly()or builderNav or rotationSeedBusy or farmDropBusy)
-            and (not dropCallerLive or dropCallerLive()) and env.ChliseHubDropGeneration == generation
+            and (not dropCallerLive or dropCallerLive()) and env.NexoraHubDropGeneration == generation
             and (enabled or builderNav or (rotationSeedBusy and rotation.enabled) or farmDropBusy)
-            and (not guardPaused or env.ChliseHubReturnMoving)
+            and (not guardPaused or env.NexoraHubReturnMoving)
     end
     local function statusUpdate(message)
         print("[V68 AUTO DROP]", message)
-        env.ChliseHubActivityText("Auto Drop",message)
+        env.NexoraHubActivityText("Auto Drop",message)
         if status then pcall(function() status:SetDesc(message) end) end
     end
     local function release()
         input.left=false; input.right=false; input.jump=false; input.down=false
-        local phys=env.ChliseHubDirectPhysics
-        if type(phys)=="table" and env.ChliseHubVelocityBuilder~=false and input.velMoving then
+        local phys=env.NexoraHubDirectPhysics
+        if type(phys)=="table" and env.NexoraHubVelocityBuilder~=false and input.velMoving then
             phys.vx=0;input.velMoving=false
         end
     end
     local function unhook()
         release(); input.active=false
-        if env.ChliseHubMovementOwner==input then env.ChliseHubMovementOwner=nil end
+        if env.NexoraHubMovementOwner==input then env.NexoraHubMovementOwner=nil end
         if menu and oldIsDown and wrapper then
             pcall(function()
                 if rawget(menu,"isDown") == wrapper then
@@ -15692,7 +15692,7 @@ do
         returningHome=false
         unhook()
     end
-    env.ChliseHubDropRuntime = {
+    env.NexoraHubDropRuntime = {
         applyWorld=function(entry)
             stop();currentWorld=refs.worldKey()
             table.clear(points);table.clear(selectedDropIds)
@@ -15791,8 +15791,8 @@ do
     -- V68 INTEGRATED NAVIGATION: controller discovered from getgc, as TEST 7/16.
     -- Collision from native ItemDB (doors, gates, VIP), A* + smooth walk + jump/fall/gap.
     local function bindInput()
-        if env.ChliseHubMovementOwner and env.ChliseHubMovementOwner~=input then
-            return false,env.ChliseHubMove.busyText()
+        if env.NexoraHubMovementOwner and env.NexoraHubMovementOwner~=input then
+            return false,env.NexoraHubMove.busyText()
         end
         if menu and wrapper and rawget(menu,"isDown")==wrapper then return true end
         if type(getgc)~="function" then return false,"getgc tidak tersedia" end
@@ -15820,7 +15820,7 @@ do
         local wrote=pcall(rawset,found,"isDown",intercept)
         if not wrote then return false,"Tidak bisa hook isDown" end
         menu,oldIsDown,wrapper=found,orig,intercept
-        env.ChliseHubMove.claim(input,"Auto Drop/Builder",function() pcall(unhook) end)
+        env.NexoraHubMove.claim(input,"Auto Drop/Builder",function() pcall(unhook) end)
         input.active=true
         return true
     end
@@ -15893,7 +15893,7 @@ do
 
     local function buildWorldNav(force)
         while navBuilding do
-            if env.ChliseHubDropGeneration~=generation then return nil,"stopped" end
+            if env.NexoraHubDropGeneration~=generation then return nil,"stopped" end
             task.wait(0.04)
         end
         local now=os.clock()
@@ -16239,8 +16239,8 @@ do
                     release();return false
                 end
             end
-            local phys=env.ChliseHubDirectPhysics
-            if env.ChliseHubVelocityBuilder~=false and type(phys)=="table" then
+            local phys=env.NexoraHubDirectPhysics
+            if env.NexoraHubVelocityBuilder~=false and type(phys)=="table" then
                 -- premium.11 VELOCITY BUILDER: horizontal walk by vx (no
                 -- keys); jumps/falls keep native input.
                 local want=target-s.x
@@ -16248,11 +16248,11 @@ do
                     phys.vx=0;release();return true
                 end
                 local frameDt=math.max(1/120,segDt or 1/60)
-                local walk=tonumber(env.ChliseHubVelocityBuilderSpeed) or _CHLHelpers.airRobinsonSpeed(db[496])
+                local walk=tonumber(env.NexoraHubVelocityBuilderSpeed) or _CHLHelpers.airRobinsonSpeed(db[496])
                 phys.vx=math.sign(want)*math.min(walk,math.abs(want)/frameDt)
                 input.velMoving=true
-                if os.clock()-(env.ChliseHubVelLogAt or 0)>3 then
-                    env.ChliseHubVelLogAt=os.clock()
+                if os.clock()-(env.NexoraHubVelLogAt or 0)>3 then
+                    env.NexoraHubVelLogAt=os.clock()
                     print(string.format("[VEL] builder walk | Y%d | X%.1f -> %.1f | vx %.1f",
                         ty,s.x,target,phys.vx))
                 end
@@ -16268,8 +16268,8 @@ do
             if os.clock()-lastMove>2 then break end
             segDt=task.wait(0.04)
         end
-        local phys=env.ChliseHubDirectPhysics
-        if type(phys)=="table" and env.ChliseHubVelocityBuilder~=false then phys.vx=0 end
+        local phys=env.NexoraHubDirectPhysics
+        if type(phys)=="table" and env.NexoraHubVelocityBuilder~=false then phys.vx=0 end
         release();return false
     end
     -- premium.12 VELOCITY BUILDER jumps/falls/gaps: no jump key. Gravity
@@ -16278,10 +16278,10 @@ do
     -- vx/vy only; the game's collision still applies. Gravity is always
     -- restored, even on failure.
     local function velFlyLegs(legs,label)
-        local phys=env.ChliseHubDirectPhysics
+        local phys=env.NexoraHubDirectPhysics
         if type(phys)~="table" then return nil end
         local oldG,oldS=phys.GRAV,phys.SHORT_JUMP_GRAV
-        local speed=tonumber(env.ChliseHubVelocityBuilderSpeed) or _CHLHelpers.airRobinsonSpeed(db[496])
+        local speed=tonumber(env.NexoraHubVelocityBuilderSpeed) or _CHLHelpers.airRobinsonSpeed(db[496])
         local okAll=true
         local RS=game:GetService("RunService")
         for _,leg in ipairs(legs) do
@@ -16305,15 +16305,15 @@ do
         end
         phys.GRAV=oldG;phys.SHORT_JUMP_GRAV=oldS
         phys.vx=0;phys.vy=0
-        if os.clock()-(env.ChliseHubVelLogAt or 0)>3 then
-            env.ChliseHubVelLogAt=os.clock()
+        if os.clock()-(env.NexoraHubVelLogAt or 0)>3 then
+            env.NexoraHubVelLogAt=os.clock()
             print("[VEL] builder",label,okAll and "OK" or "FAILED","| legs",#legs)
         end
         task.wait(0.08)
         return okAll
     end
     local function velBuilderOn()
-        return env.ChliseHubVelocityBuilder~=false and type(env.ChliseHubDirectPhysics)=="table"
+        return env.NexoraHubVelocityBuilder~=false and type(env.NexoraHubDirectPhysics)=="table"
     end
     local function jumpStep(e)
         if e.fy-e.y>2 then return false end
@@ -16730,19 +16730,19 @@ do
 
     -- Share the existing map-aware Auto Drop movement with World Builder.
     -- Exclusive owner: no second key interception or competing pathfinder.
-    env.ChliseHubWorldBuilderNav={
+    env.NexoraHubWorldBuilderNav={
         walk=function(x,y,fresh,onStep,routeOptions)
-            if env.ChliseHubReturnMoving and env.ChliseHubMovementOwner then
+            if env.NexoraHubReturnMoving and env.NexoraHubMovementOwner then
                 -- Everything is paused by CH RETURN: free whoever still holds
                 -- the movement (Farm touch OR Drop/Builder input).
-                env.ChliseHubMove.forceRelease("CH RETURN")
+                env.NexoraHubMove.forceRelease("CH RETURN")
             end
-            if builderNav or busy or (enabled and not env.ChliseHubReturnMoving) or dropPause
-                or (guardPaused and not env.ChliseHubReturnMoving)
-                or env.ChliseHubMovementOwner then
-                return false,(env.ChliseHubMovementOwner and env.ChliseHubMove.busyText()) or "movement busy (Auto Drop/Builder sibuk)"
+            if builderNav or busy or (enabled and not env.NexoraHubReturnMoving) or dropPause
+                or (guardPaused and not env.NexoraHubReturnMoving)
+                or env.NexoraHubMovementOwner then
+                return false,(env.NexoraHubMovementOwner and env.NexoraHubMove.busyText()) or "movement busy (Auto Drop/Builder sibuk)"
             end
-            local farm=env.ChliseHubFarmRuntime
+            local farm=env.NexoraHubFarmRuntime
             if not farm or type(farm.navigate)~="function" then return false,"Navigator rotasi belum tersedia" end
             builderNav=true
             busy=true
@@ -16784,8 +16784,8 @@ do
                 end)
             end
             local ok,done,reason=pcall(farm.navigate,x,y,function()
-                return builderNav and busy and env.ChliseHubDropGeneration==generation
-            end,stepping and env.ChliseHubVelocityBuilder==false,routeOptions)
+                return builderNav and busy and env.NexoraHubDropGeneration==generation
+            end,stepping and env.NexoraHubVelocityBuilder==false,routeOptions)
             stepping=false
             release()
             if watchdog then pcall(task.cancel,watchdog) end
@@ -16965,7 +16965,7 @@ do
     end
     -- A drop tile must be free: items dropped toward a solid tile spill
     -- onto the player's own tile and are picked up again on the next pass.
-    env.ChliseHubDropRuntime.targetProblem=function(point)
+    env.NexoraHubDropRuntime.targetProblem=function(point)
         local x,y=point and point.dropX,point and point.dropY
         if type(x)~="number" or type(y)~="number" then return "Re-save Drop item tile" end
         if x<0 or y<0 or x>=world.w or y>=world.h then return "Posisi Drop di luar world" end
@@ -16983,7 +16983,7 @@ do
     end
     -- Where did the stack actually land? Largest stack of `itemId`
     -- within 2 tiles of the target. Returns tileX, tileY, count.
-    env.ChliseHubDropRuntime.findLanding=function(itemId,point)
+    env.NexoraHubDropRuntime.findLanding=function(itemId,point)
         local fn=rawget(world,"dropList")
         if type(fn)~="function" then return nil end
         local ok,list=pcall(fn)
@@ -17005,7 +17005,7 @@ do
         if not alive()or not busy then return false,"cancelled"end
         local x,y,state=pTile()
         if not state or x~=stand.x or y~=stand.y or not state.grounded then return false,"stand tile changed"end
-        local v=env.ChliseHubVendingRuntime
+        local v=env.NexoraHubVendingRuntime
         local c=v and v.adapter and v.adapter.context
         if not c or c.world~=world or type(c.facing)~="number"then return false,"Native facing belum siap"end
         -- Use the same native facing field as delivery; a key pulse steps into the pile.
@@ -17042,7 +17042,7 @@ end
     end)()
     local function dropAtPoint(hud,it,point,beforeDrop)
         local displayBox=_CHLHelpers.rotationDisplaySeed.isBox(point)
-        local problem=not displayBox and env.ChliseHubDropRuntime.targetProblem(point)
+        local problem=not displayBox and env.NexoraHubDropRuntime.targetProblem(point)
         if problem then return false,problem,"target" end
         statusUpdate("Menuju Drop "..it.kind.." ITEM ("..point.dropX..","..point.dropY..") | pickup dijeda")
         local stand,why=walkToDropTarget(point)
@@ -17062,15 +17062,15 @@ end
                 math.min(_CHLHelpers.countItem(it.id),it.amount or 200),alive)
         else done,err,code=dropOne(hud,it) end
         if not done then return false,err,code end
-        if it.kind=="block" then env.ChliseHubDropRuntime.lastBlockPoint=point end
+        if it.kind=="block" then env.NexoraHubDropRuntime.lastBlockPoint=point end
         task.wait(.2)
-        local lx,ly=env.ChliseHubDropRuntime.findLanding(it.id,point)
-        local reserved=env.ChliseHubReservedDropTiles
+        local lx,ly=env.NexoraHubDropRuntime.findLanding(it.id,point)
+        local reserved=env.NexoraHubReservedDropTiles
         if lx then
-            if type(reserved)~="table"then reserved={};env.ChliseHubReservedDropTiles=reserved end
+            if type(reserved)~="table"then reserved={};env.NexoraHubReservedDropTiles=reserved end
             reserved[lx..","..ly]=true
         end
-        env.ChliseHubNoCollectUntil=os.clock()+(tonumber(env.ChliseHubDropNoCollectSec) or 2)
+        env.NexoraHubNoCollectUntil=os.clock()+(tonumber(env.NexoraHubDropNoCollectSec) or 2)
         return true
     end
     local function dropWithBackup(hud,it,point,beforeDrop,external)
@@ -17113,7 +17113,7 @@ end
 
     end)()
     local function protectedDropTrip(callback)
-        local v=env.ChliseHubVendingRuntime
+        local v=env.NexoraHubVendingRuntime
         local c=v and v.adapter and v.adapter.context
         return pauseNativePickup(c,world,callback)
     end
@@ -17162,7 +17162,7 @@ end
         local arrived,reason=navApi.walkTo(back.x,back.y)
         if not arrived then return false,reason end
         if returnPoint then
-            local farm=env.ChliseHubFarmRuntime
+            local farm=env.NexoraHubFarmRuntime
             if farm and farm.resumeAfterDrop then farm.resumeAfterDrop(back)end
         end
         -- Drops remaining in the world or inventory must NOT hold PNB.
@@ -17173,11 +17173,11 @@ end
     -- Dedicated Rotation Seed Trip, independent of manual Auto Drop ON.
     -- Uses the same approved native HUD.onDrop and A* navigator.
     -- Return-only retries do not re-drop already confirmed seed.
-    env.ChliseHubDropRuntime.rotationSeedReturning=function(itemId)
+    env.NexoraHubDropRuntime.rotationSeedReturning=function(itemId)
         return rotationSeedReturn~=nil
             and rotationSeedReturn.seed==itemId
     end
-    env.ChliseHubDropRuntime.rotationSeedTrip=function(itemId,home,keep)
+    env.NexoraHubDropRuntime.rotationSeedTrip=function(itemId,home,keep)
         -- `keep` seeds stay in the inventory for the remaining planting
         -- spots; only the excess is dropped. nil keeps the old behavior
         -- (drop a full 200 stack).
@@ -17195,7 +17195,7 @@ end
             return false,"Simpan Posisi Drop Seed terlebih dahulu"
         end
         local displayBox=_CHLHelpers.rotationDisplaySeed.isBox(point)
-        local problem=env.ChliseHubDropRuntime.targetProblem(point)
+        local problem=env.NexoraHubDropRuntime.targetProblem(point)
         if problem and not displayBox then return false,problem end
         local actualX,actualY,actual=pTile()
         if not actual or not actual.grounded then return false,"not grounded" end
@@ -17208,7 +17208,7 @@ end
             end
             back={x=home.x,y=home.y,seed=itemId}
         end
-        if env.ChliseHubMovementOwner and env.ChliseHubMovementOwner~=input then
+        if env.NexoraHubMovementOwner and env.NexoraHubMovementOwner~=input then
             return false,"Farm movement still held"
         end
         busy=true
@@ -17234,14 +17234,14 @@ end
                         dropped,dropWhy=dropOne(hud,{kind="seed",id=itemId,amount=extra})
                     end
                     if not dropped then return false,dropWhy end
-                    env.ChliseHubNoCollectUntil=os.clock()+(tonumber(env.ChliseHubDropNoCollectSec) or 2)
+                    env.NexoraHubNoCollectUntil=os.clock()+(tonumber(env.NexoraHubDropNoCollectSec) or 2)
                     -- Report the real landing tile and protect it from the
                     -- PNB collector while Rotation runs.
                     task.wait(0.2)
                     local lx,ly,ln
-                    if not displayBox then lx,ly,ln=env.ChliseHubDropRuntime.findLanding(itemId,point) end
+                    if not displayBox then lx,ly,ln=env.NexoraHubDropRuntime.findLanding(itemId,point) end
                     if lx then
-                        local reserved=env.ChliseHubReservedDropTiles
+                        local reserved=env.NexoraHubReservedDropTiles
                         if type(reserved)=="table" then reserved[lx..","..ly]=true end
                         print("[ROTATION SEED DROP] landed",lx,ly,"| stack",ln,
                             "| target",point.dropX,point.dropY,"| stand",stand.x,stand.y)
@@ -17281,15 +17281,15 @@ end
     -- drops a FULL stack (seed or block) at its saved Drop point, then
     -- walks back to `home`. Uses the same native drop + landing guard as
     -- the Rotation seed trip.
-    env.ChliseHubDropRuntime.deliveryReceiptHook=true
-    env.ChliseHubDropRuntime.farmReturning=function()
-        local p=env.ChliseHubFarmDropReturn
-        if p and (p.world~=refs.worldKey()or p.fg~=world.fg)then env.ChliseHubFarmDropReturn=nil;return nil end
+    env.NexoraHubDropRuntime.deliveryReceiptHook=true
+    env.NexoraHubDropRuntime.farmReturning=function()
+        local p=env.NexoraHubFarmDropReturn
+        if p and (p.world~=refs.worldKey()or p.fg~=world.fg)then env.NexoraHubFarmDropReturn=nil;return nil end
         return p
     end
-    env.ChliseHubDropRuntime.farmDropTrip=function(kind,itemId,home,noReturn,requestedAmount,externalPoint,callerLive,beforeDrop)
+    env.NexoraHubDropRuntime.farmDropTrip=function(kind,itemId,home,noReturn,requestedAmount,externalPoint,callerLive,beforeDrop)
         if busy or builderNav or guardPaused or dropPause then return false,"Movement busy or guarded"end
-        local returning=not noReturn and not externalPoint and env.ChliseHubDropRuntime.farmReturning()
+        local returning=not noReturn and not externalPoint and env.NexoraHubDropRuntime.farmReturning()
         if returning then
             kind,itemId,home=returning.kind,returning.id,returning.home
         end
@@ -17299,12 +17299,12 @@ end
             return false,"Simpan Posisi Drop "..(kind=="seed"and"Seed"or"Block").." terlebih dahulu"
         end
         if not home or not home.x then return false,"Farm home unavailable"end
-        if env.ChliseHubMovementOwner and env.ChliseHubMovementOwner~=input then return false,"Farm movement still held"end
+        if env.NexoraHubMovementOwner and env.NexoraHubMovementOwner~=input then return false,"Farm movement still held"end
         if callerLive and not callerLive()then return false,"Dihentikan"end
         dropCallerLive=callerLive;busy=true;farmDropBusy=true
         local function rememberReturn()
             if not noReturn and not externalPoint and(not callerLive or callerLive())then
-                env.ChliseHubFarmDropReturn={kind=kind,id=itemId,home={x=home.x,y=home.y},world=refs.worldKey(),fg=world.fg}
+                env.NexoraHubFarmDropReturn={kind=kind,id=itemId,home={x=home.x,y=home.y},world=refs.worldKey(),fg=world.fg}
             end
         end
         local ok,done,reason=pcall(function()
@@ -17327,7 +17327,7 @@ end
             end
             local arrived,why3=navApi.walkTo(home.x,home.y)
             if not arrived then return false,"Drop selesai | Gagal kembali ke Farm: "..tostring(why3)end
-            env.ChliseHubFarmDropReturn=nil
+            env.NexoraHubFarmDropReturn=nil
             print("[AUTO FARM FULL DROP] back home",home.x,home.y)
             return true
             end)
@@ -17335,12 +17335,12 @@ end
         release();unhook();busy=false;farmDropBusy=false;dropCallerLive=nil
         if not ok then return false,tostring(done)end
         if done and not noReturn and not externalPoint and(not callerLive or callerLive())then
-            local farm=env.ChliseHubFarmRuntime
+            local farm=env.NexoraHubFarmRuntime
             if farm and farm.resumeAfterDrop then farm.resumeAfterDrop(home)end
         end
         return done,reason
     end
-    local tab=env.ChliseHubPositionsTab or Window:Tab({Title="Posisi",Icon="navigation"})
+    local tab=env.NexoraHubPositionsTab or Window:Tab({Title="Posisi",Icon="navigation"})
     local group=tab:Section({Title="Posisi & Auto Drop",Box=true,Opened=true})
     local currentPosition=group:Paragraph({Title="Posisi Karakter Saat Ini",Desc=positionDesc()})
     local positionStatus=group:Paragraph({Title="Posisi Tersimpan",Desc="Seed: - | Block: - | Break: -"})
@@ -17475,8 +17475,8 @@ end
                 if next(selectedDropIds)==nil then
                     statusUpdate("ON (WAIT) | Pilih Seed/Block di dropdown")
                 elseif not points.breakPoint and not
-                    (env.ChliseHubFarmRuntime and env.ChliseHubFarmRuntime.running
-                        and env.ChliseHubFarmRuntime.running()) then
+                    (env.NexoraHubFarmRuntime and env.NexoraHubFarmRuntime.running
+                        and env.NexoraHubFarmRuntime.running()) then
                     statusUpdate("ON (WAIT) | Simpan Break atau mulai Farm")
                 else
                     statusUpdate("ON | Drop Seed/Block terpilih saat >= "..threshold.."/200")
@@ -17491,7 +17491,7 @@ end
     -- Build navigation only when a destination is used.
     task.spawn(function()
         local lastX,lastY=nil,nil
-        while env.ChliseHubDropGeneration==generation do
+        while env.NexoraHubDropGeneration==generation do
             local x,y=pTile()
             if x and (x~=lastX or y~=lastY) then
                 lastX,lastY=x,y
@@ -17502,7 +17502,7 @@ end
     end)
     task.spawn(function()
         local harvestOnlyPaused=false
-        while env.ChliseHubDropGeneration==generation do
+        while env.NexoraHubDropGeneration==generation do
             task.wait(dropPause and 0.12 or 0.35)
             if not harvestOnly()then harvestOnlyPaused=false end
             if harvestOnly()and not busy then
@@ -17510,8 +17510,8 @@ end
                 if enabled and not harvestOnlyPaused then statusUpdate("DIJEDA | Harvest saja; tanpa collect / drop")end
                 harvestOnlyPaused=enabled
             elseif enabled and not busy and not guardPaused
-                and not env.ChliseHubDirtProduction
-                and not (env.ChliseHubWorldBuilder and env.ChliseHubWorldBuilder.running())
+                and not env.NexoraHubDirtProduction
+                and not (env.NexoraHubWorldBuilder and env.NexoraHubWorldBuilder.running())
                 and os.clock()>=dropRetryAt then
                 local items,reason=findPending()
                 -- A late native inventory update can complete a pending drop;
@@ -17545,7 +17545,7 @@ end
                     busy=true
                     dropPause=true
                     local ownRevision=toggleRevision
-                    local farm=env.ChliseHubFarmRuntime
+                    local farm=env.NexoraHubFarmRuntime
                     local farmRunning=farm and type(farm.running)=="function" and farm.running()
                     local home=pendingReturn
                     if returningHome then
@@ -17557,13 +17557,13 @@ end
                     -- Wait for the farm's short movement hook to release. Farm
                     -- checks dropPause every step and will yield ownership.
                     local untilAt=os.clock()+3.5
-                    while env.ChliseHubMovementOwner
-                        and env.ChliseHubMovementOwner~=input
+                    while env.NexoraHubMovementOwner
+                        and env.NexoraHubMovementOwner~=input
                         and os.clock()<untilAt and not guardPaused do
                         task.wait(0.07)
                     end
-                    local free=not env.ChliseHubMovementOwner
-                        or env.ChliseHubMovementOwner==input
+                    local free=not env.NexoraHubMovementOwner
+                        or env.NexoraHubMovementOwner==input
                     -- Record the return point only AFTER the farm has released
                     -- movement and landed, avoiding an unreachable mid-air goal.
                     if free and farmRunning and not home and not guardPaused then
@@ -17646,7 +17646,7 @@ do
     local function initializeNameSpoof()
         local service=game:GetService("TextService")
         local gui=playerGui
-        local old=env.ChliseHubNameSpoof
+        local old=env.NexoraHubNameSpoof
         if type(old)=="table" and type(old.stop)=="function" then
             pcall(old.stop)
         end
@@ -17668,11 +17668,11 @@ do
         local function readPrefs()
             local ok,result=pcall(function() return http:JSONDecode(readfile(prefFile)) end)
             if ok and type(result)=="table" then return normalizePrefs(result),true end
-            return normalizePrefs(env.ChliseHubNameSpoofSaved),false
+            return normalizePrefs(env.NexoraHubNameSpoofSaved),false
         end
         local function savePrefs(input)
             local data=normalizePrefs(input)
-            env.ChliseHubNameSpoofSaved=data
+            env.NexoraHubNameSpoofSaved=data
             local ok=pcall(function()
                 local encoded=http:JSONEncode(data)
                 writefile(prefFile,encoded)
@@ -17716,7 +17716,7 @@ do
             local chat=gui:FindFirstChild("ChatGui")
             -- 2026-11 build: the nametag is drawn by the renderer state's
             -- tagName object (ArmDiag: tagName.frame Instance, glyph atlas).
-            local st=env.ChliseHubAnimation and env.ChliseHubAnimation.state
+            local st=env.NexoraHubAnimation and env.NexoraHubAnimation.state
             local tn=type(st)=="table" and rawget(st,"tagName")
             local fr=type(tn)=="table" and rawget(tn,"frame")
             if typeof(fr)=="Instance" and fr:IsA("GuiObject") and fr.Parent then
@@ -17794,7 +17794,7 @@ do
             end
         end
         session.stop=stop
-        env.ChliseHubNameSpoof=session
+        env.NexoraHubNameSpoof=session
         local function paint(kind,holder,isTag)
             local oldEntry=holders[kind]
             if oldEntry and (oldEntry.holder~=holder
@@ -17815,7 +17815,7 @@ do
             local entry=oldEntry
             if not entry then
                 local label=Instance.new("TextLabel")
-                label.Name="ChliseHubVisualName"
+                label.Name="NexoraHubVisualName"
                 label.BackgroundTransparency=1
                 label.Font=font
                 label.TextColor3=Color3.new(1,1,1)
@@ -17897,7 +17897,7 @@ do
         -- set(self,text) lays the glyphs out (redraw does not). Spoof by an
         -- instance-level set() wrapper so every native re-set keeps our text.
         local function tagObj()
-            local st=env.ChliseHubAnimation and env.ChliseHubAnimation.state
+            local st=env.NexoraHubAnimation and env.NexoraHubAnimation.state
             local tn=type(st)=="table" and rawget(st,"tagName")
             if type(tn)~="table" or typeof(rawget(tn,"frame"))~="Instance" then return nil end
             local mt=getmetatable(tn)
@@ -17994,13 +17994,13 @@ do
                         flag.Visible=false
                     end
                     local badge=Instance.new("ImageLabel")
-                    badge.Name="ChliseVisualBadge"
+                    badge.Name="NexoraVisualBadge"
                     badge.BackgroundTransparency=1
                     badge.Image=image
                     badge.ImageRectOffset=offset
                     badge.ImageRectSize=cell and Vector2.new(cell,cell) or Vector2.zero
                     badge.ResampleMode=Enum.ResamplerMode.Pixelated
-                    local st=env.ChliseHubAnimation and env.ChliseHubAnimation.state
+                    local st=env.NexoraHubAnimation and env.NexoraHubAnimation.state
                     local size=math.max(12,16*(st and tonumber(st.ZOOM) or 1)*(scale or 1))
                     badge.Size=UDim2.fromOffset(size,size)
                     badge.Position=UDim2.fromOffset(-size-6,(tn.height-size)/2)
@@ -18025,12 +18025,12 @@ do
                 if rawget(tn,"redraw") and debug and debug.info then
                     -- undo the v1.0.118 redraw wrapper if still installed
                     local ok,src=pcall(debug.info,tn.redraw,"s")
-                    if ok and tostring(src):find("ChliseHub",1,true) and native.origRedraw then
+                    if ok and tostring(src):find("NexoraHub",1,true) and native.origRedraw then
                         tn.redraw=native.origRedraw
                     end
                 end
                 rawset(tn,"set",function(self,text,...)
-                    if env.ChliseHubNameSpoof==session and active then text=value end
+                    if env.NexoraHubNameSpoof==session and active then text=value end
                     return classSet(self,text,...)
                 end)
                 native.drawn=nil
@@ -18038,7 +18038,7 @@ do
             if native.drawn~=value or rawget(tn,"text")~=value then
                 local ok,err=pcall(classSet,tn,value)
                 if not ok then
-                    warn("[CHLISE VISUAL SPOOF] set failed:",err)
+                    warn("[NEXORA VISUAL SPOOF] set failed:",err)
                     return false
                 end
                 native.drawn=value
@@ -18057,7 +18057,7 @@ do
                 end
                 if native.logged~=value then
                     native.logged=value
-                    print("[CHLISE VISUAL SPOOF] native set |",value)
+                    print("[NEXORA VISUAL SPOOF] native set |",value)
                 end
             end
             applyRole(tn)
@@ -18150,7 +18150,7 @@ do
         persist()
         refreshStatus()
         task.spawn(function()
-            while env.ChliseHubNameSpoof==session do
+            while env.NexoraHubNameSpoof==session do
                 if active then
                     if not nativeApply() then
                         local tag,panel=ownNameHolders()
@@ -18161,23 +18161,23 @@ do
                 task.wait(0.45)
             end
         end)
-        print("[CHLISE VISUAL SPOOF] Ready | account preferences | native role visuals")
+        print("[NEXORA VISUAL SPOOF] Ready | account preferences | native role visuals")
     end
     local function runNameSpoof(attempt)
         local co=coroutine.create(function()
             local ok,why=pcall(initializeNameSpoof)
             if not ok then
-                warn("[CHLISE VISUAL SPOOF]",why)
+                warn("[NEXORA VISUAL SPOOF]",why)
                 if attempt<2 then
                     task.delay(2,function()
-                        print("[CHLISE VISUAL SPOOF] retry in fresh thread")
+                        print("[NEXORA VISUAL SPOOF] retry in fresh thread")
                         runNameSpoof(attempt+1)
                     end)
                 end
             end
         end)
         local ok,err=coroutine.resume(co)
-        if not ok then warn("[CHLISE VISUAL SPOOF]",err) end
+        if not ok then warn("[NEXORA VISUAL SPOOF]",err) end
     end
     runNameSpoof(1)
 end
@@ -18199,7 +18199,7 @@ do
     local latest=nil
     local runningScan=false
     local scanThread
-    env.ChliseHubScanRuntime={stop=function()
+    env.NexoraHubScanRuntime={stop=function()
         if scanThread and coroutine.status(scanThread)~="dead" then task.cancel(scanThread) end
         runningScan=false
     end}
@@ -18350,8 +18350,8 @@ do
                         if bEntry then bEntry.bg+=1;stats.bg+=1 end
                     end
                     if y%4==3 then
-                        if env.ChliseHubBootGuard
-                            and env.ChliseHubBootGuard.version~=env.ChliseHubDisplayVersion then
+                        if env.NexoraHubBootGuard
+                            and env.NexoraHubBootGuard.version~=env.NexoraHubDisplayVersion then
                             error("Scanner session replaced")
                         end
                         task.wait()
@@ -18688,16 +18688,16 @@ end
  local mountShop=(function()
 return function(d,runShop)
  local env,H,Window,config,refs,tab=d.env,d.H,d.Window,d.config,d.refs,d.tab
- env.ChliseHubShopStop=true
+ env.NexoraHubShopStop=true
  local http=game:GetService('HttpService')
- local owner=env.ChliseHubBootGuard
+ local owner=env.NexoraHubBootGuard
  local path='ChliseHub/shop_'..d.player.UserId..'.json'
  local stored={}
  pcall(function() if isfile(path) then stored=http:JSONDecode(readfile(path)) end end)
  if type(stored)~='table' then stored={} end
  local saved=type(stored.settings)=='table' and stored.settings or {}
  local retiredCalendar=saved.key=='growblox_calendar'
- local previous=env.ChliseHubShopRuntime
+ local previous=env.NexoraHubShopRuntime
  if previous and previous.destroy then previous.destroy('reload') end
  local r={enabled=false,working=false,workerRunning=false,pending=false,revision=0,status='OFF'}
  local calendarRestock=(function()
@@ -18730,8 +18730,8 @@ return C
  local mounting=true
  local refreshingCatalog=false
  local priceConnections={}
- env.ChliseHubShopRuntime=r
- local function alive() return env.ChliseHubShopRuntime==r and env.ChliseHubBootGuard==owner and owner.state~='stopped' end
+ env.NexoraHubShopRuntime=r
+ local function alive() return env.NexoraHubShopRuntime==r and env.NexoraHubBootGuard==owner and owner.state~='stopped' end
  local function tr(id,en) return config.Language=='en' and en or id end
     local syncShopCatalog=(function()
 return function(list,store,overrides,capacity)
@@ -18772,7 +18772,7 @@ end)()
     local CATALOG={{k="small_lock",n="Small Lock",g="Toko"}}
     local function readShopPrices()
         local ok,store=pcall(function()
-            return require(env.ChliseHubVendingRuntime.adapter.context.Shared.Store)
+            return require(env.NexoraHubVendingRuntime.adapter.context.Shared.Store)
         end)
         local overrides={}
         local decoded,value=pcall(function()
@@ -18796,7 +18796,7 @@ end)()
 
     local function findNet()
         if type(refs.world.call)=="function" then return {call=refs.world.call} end
-        local vending=env.ChliseHubVendingRuntime
+        local vending=env.NexoraHubVendingRuntime
         if vending and vending.adapter then
             local ok,net=pcall(require,vending.adapter.context.Shared.Net)
             if ok and type(net.call)=="function" then return net end
@@ -18818,7 +18818,7 @@ end)()
     -- cari objek chat (punya setGems) buat update angka gems di layar
     local chatObj
     local function findChat()
-        local v=env.ChliseHubVendingRuntime
+        local v=env.NexoraHubVendingRuntime
         if v and v.adapter and v.adapter.context.chat then return v.adapter.context.chat end
         if chatObj then return chatObj end
         if type(getgc)~="function" then return nil end
@@ -18831,7 +18831,7 @@ end)()
     -- sempat memperbarui tampilan. Terapkan sendiri: tambahkan item ke tas
     -- live + set angka gems. (Item & gems di SERVER sudah benar.)
     local function applyLocal(res,inventory,chatOverride)
-        if env.ChliseHubShopApplyLocal==false or type(res)~="table" then return end
+        if env.NexoraHubShopApplyLocal==false or type(res)~="table" then return end
         local invObj=inventory or (H.getGameInventory and H.getGameInventory())
         if invObj and type(invObj.add)=="function" and type(res.items)=="table" then
             for _,pair in ipairs(res.remove or {}) do invObj:remove(pair[1],pair[2]) end
@@ -18886,7 +18886,7 @@ end)()
 return function(d)
  local R={}
  function R.reconcile()
-  local r,f=d.r,d.env.ChliseHubShopFlight
+  local r,f=d.r,d.env.NexoraHubShopFlight
   if not r.uncertain or not r.buyToken or not f or f.token~=r.buyToken or not f.receipt then return true end
   local old={token=r.buyToken,uncertain=r.uncertain,cursor=r.cursor,plan=r.plan,bought=r.bought}
   r.cursor=f.receipt.cursor;r.plan=f.receipt.plan;r.bought=r.cursor and r.cursor.bought or r.bought
@@ -18916,11 +18916,11 @@ return function(d)
    return nil,'Belum membeli; gagal simpan catatan: '..tostring(why)
   end
   local f={active=true,uncertain=true,job=d.job,token=token,owner='shop',key=key}
-  d.env.ChliseHubShopFlight=f;r.pending=true
+  d.env.NexoraHubShopFlight=f;r.pending=true
   return f
  end
  function R.checkpoint(p,plan)
-  local r,f=d.r,d.env.ChliseHubShopFlight
+  local r,f=d.r,d.env.NexoraHubShopFlight
   if f and f.token==r.buyToken and f.accepted then
    f.receipt={cursor=p,plan=plan}
    if d.current()then return R.reconcile()end
@@ -18938,7 +18938,7 @@ return function(d)
 end
 
  end)()({r=r,env=env,persist=persist,job=game.JobId,guid=function()return http:GenerateGUID(false)end,
-  current=function()return env.ChliseHubShopRuntime==r end})
+  current=function()return env.NexoraHubShopRuntime==r end})
  local group=tab:Section({Title='Auto Beli (Gems)',Box=true,Opened=true})
  local controls={}
  r.controls=controls
@@ -18946,7 +18946,7 @@ end
   if r.status==tostring(message) then return end
   r.status=tostring(message)
   if controls.status then controls.status:SetDesc(r.status) end
-  print('[CH SHOP]',r.status)
+  print('[NX SHOP]',r.status)
  end
  r.report=report
  local function edit()
@@ -18975,7 +18975,7 @@ end
    refreshingCatalog=true
    local ok,err=pcall(function() controls.item:Refresh(labels);controls.item:Select(selectedLabel or labels[1]) end)
    refreshingCatalog=false
-   if not ok then warn('[CH SHOP] Price UI:',err) end
+   if not ok then warn('[NX SHOP] Price UI:',err) end
   end
  end
  r.refreshPrices=refreshPrices;r.catalog=CATALOG
@@ -19018,28 +19018,28 @@ end)()
   return setQuantity(r,saved,persist,report,controls,value,tr)
  end
  local function clearTransfer()
-  r.transferring=false;r.transfer=nil;env.ChliseHubShopTransferPending=nil;persist()
+  r.transferring=false;r.transfer=nil;env.NexoraHubShopTransferPending=nil;persist()
  end
  r.clearTransfer=clearTransfer
  function r.saveTransfer(name)
   if r.pending or r.uncertain then return false,'Transaksi Shop belum pasti' end
   r.transfer={userId=d.player.UserId,issued=os.time(),sourceJob=game.JobId,toWorld=name,
    plan=r.plan,cursor=r.cursor,previousPaused=r.previousPaused,previousReturn=r.previousReturn}
-  r.transferring=true;env.ChliseHubShopTransferPending=true
+  r.transferring=true;env.NexoraHubShopTransferPending=true
   local ok,why=pcall(persist)
-  if not ok then r.transferring=false;env.ChliseHubShopTransferPending=nil;return false,tostring(why) end
+  if not ok then r.transferring=false;env.NexoraHubShopTransferPending=nil;return false,tostring(why) end
   return true
  end
  local function releaseWork()
   local owned=r.working or r.previousPaused~=nil
   r.working=false
-  if r.deliveryActive and env.ChliseHubDropRuntime then pcall(env.ChliseHubDropRuntime.stop) end
+  if r.deliveryActive and env.NexoraHubDropRuntime then pcall(env.NexoraHubDropRuntime.stop) end
   if r.workerRunning then
-   local nav=env.ChliseHubWorldBuilderNav;if nav and nav.cancel then pcall(nav.cancel) end
-   local farm=env.ChliseHubFarmRuntime;if farm and farm.releaseTouch then pcall(farm.releaseTouch) end
+   local nav=env.NexoraHubWorldBuilderNav;if nav and nav.cancel then pcall(nav.cancel) end
+   local farm=env.NexoraHubFarmRuntime;if farm and farm.releaseTouch then pcall(farm.releaseTouch) end
   end
   if r.previousPaused~=nil then config.Paused=r.previousPaused;r.previousPaused=nil end
-  if r.previousReturn~=nil then env.ChliseHubAutoReturnEnabled=r.previousReturn;r.previousReturn=nil end
+  if r.previousReturn~=nil then env.NexoraHubAutoReturnEnabled=r.previousReturn;r.previousReturn=nil end
   if owned and H.activities.applyWorld and not H.worldPickerVisible()
    and config.AppliedWorld~=tostring(refs.world.name or '') then
    pcall(H.activities.applyWorld,tostring(refs.world.name or ''))
@@ -19059,7 +19059,7 @@ end)()
   r.watchRevision=(r.watchRevision or 0)+1
   if not preserve then saved.enabled=false end
   if not preserve then
-   local ok,why=pcall(clearTransfer);if not ok then warn('[CH SHOP]',why) end
+   local ok,why=pcall(clearTransfer);if not ok then warn('[NX SHOP]',why) end
   end
   r.interrupt(reason or 'OFF')
   storeEdit()
@@ -19068,13 +19068,13 @@ end)()
  local function runCycle()
   if not alive() or not r.enabled or r.working or r.workerRunning then return false end
   local resume=r.resume
-  local flight=env.ChliseHubVendingFlight
-  local purchase=env.ChliseHubShopFlight
+  local flight=env.NexoraHubVendingFlight
+  local purchase=env.NexoraHubShopFlight
   if r.uncertain or (purchase and purchase.job==game.JobId and (purchase.active or purchase.uncertain))
    or (flight and flight.job==game.JobId and (flight.active or flight.uncertain)) then
    report(tr('Hasil transaksi belum pasti; periksa tas dan masuk ulang game','Transaction uncertain; check inventory and rejoin'));return false
   end
-  local vending=env.ChliseHubVendingRuntime
+  local vending=env.NexoraHubVendingRuntime
   if not vending or not vending.createTransferAdapter or vending.enabled or vending.pending or vending.transferring then
    report(tr('Vending belum siap atau masih berjalan','Vending is unavailable or still running'));return false
   end
@@ -19094,7 +19094,7 @@ end)()
    or integer(plan.delayMs,nil,5000)==nil then report(tr('Pengaturan Shop / titik drop belum lengkap','Shop settings or drop point are incomplete'));return false end
   refreshPrices()
   plan.price=catalog.p or 0
-  local auto=env.ChliseHubAutoExecuteRuntime
+  local auto=env.NexoraHubAutoExecuteRuntime
   if plan.delivery and plan.dropPoint.world~=plan.origin.world and (not config.AutoExecute or not auto or not auto.queued) then
    report(tr('Aktifkan Auto Execute Hub untuk antar world','Enable Auto Execute Hub for travel between worlds'));return false
   end
@@ -19103,16 +19103,16 @@ end)()
   r.previousPaused=config.Paused
   if resume and resume.previousPaused~=nil then r.previousPaused=resume.previousPaused end
   r.previousReturn=resume and resume.previousReturn
-  if r.previousReturn==nil then r.previousReturn=env.ChliseHubAutoReturnEnabled end
+  if r.previousReturn==nil then r.previousReturn=env.NexoraHubAutoReturnEnabled end
   local ok,why=pcall(H.activities.suspend,'Auto Buy Shop')
   if not ok then report(tostring(why));return false end
-  config.Paused=true;env.ChliseHubAutoReturnEnabled=false
+  config.Paused=true;env.NexoraHubAutoReturnEnabled=false
   r.working=true;r.workerRunning=true;r.revision+=1
   local revision=r.revision
   local function live() return alive() and r.enabled and r.revision==revision end
   r.plan=plan;r.cursor=cursor
   r.workWorld=plan.origin.world
-  if resume then r.transfer=resume;r.transferring=true;env.ChliseHubShopTransferPending=true end
+  if resume then r.transfer=resume;r.transferring=true;env.NexoraHubShopTransferPending=true end
   local made,a=pcall(vending.createTransferAdapter,r,live)
   if not made then r.workerRunning=false;releaseWork();report(tostring(a));return false end
   a.price=function(key)
@@ -19285,7 +19285,7 @@ return function(d,makeDisplay)
 end
 
   end)()({a=a,r=r,world=refs.world,H={release=function()
-   local farm=env.ChliseHubFarmRuntime;if farm and farm.releaseTouch then farm.releaseTouch()end
+   local farm=env.NexoraHubFarmRuntime;if farm and farm.releaseTouch then farm.releaseTouch()end
   end},floorDelivery=floorDelivery,pickupGuard=_CHLHelpers.withPickupPaused,save=persist,now=os.clock,wait=task.wait},_CHLHelpers.makeDisplayDelivery)
   a.deliver=function(...)
    local ok,n=delivery(...)
@@ -19373,18 +19373,18 @@ end
     local receiptOK,receiptWhy=receipts.reconcile()
     if not receiptOK then report('Menunggu simpan konfirmasi beli: '..tostring(receiptWhy))end
     if receiptOK and not r.workerRunning and not r.working and not r.pending then
-     local vending=env.ChliseHubVendingRuntime
-     local purchase=env.ChliseHubShopFlight
-     local flight=env.ChliseHubVendingFlight
-     local surgery=env.ChliseHubSurgeryRuntime
-     local event=env.ChliseHubEventRuntime
+     local vending=env.NexoraHubVendingRuntime
+     local purchase=env.NexoraHubShopFlight
+     local flight=env.NexoraHubVendingFlight
+     local surgery=env.NexoraHubSurgeryRuntime
+     local event=env.NexoraHubEventRuntime
      if r.uncertain or (purchase and purchase.job==game.JobId and (purchase.active or purchase.uncertain))
       or (flight and flight.job==game.JobId and flight.uncertain) then
       report('Transaksi belum pasti | Periksa tas sebelum melanjutkan')
      elseif r.blocked then report(r.blocked)
      elseif r.completed then report('Target beli tercapai | Auto Beli tetap ON')
-     elseif env.ChliseHubItemRulesPending or not ready() or env.ChliseHubReturnMoving or H.activities.restoring or env.ChliseHubBFGTravelActive
-      or (env.ChliseHubSeedSurplusRuntime and (env.ChliseHubSeedSurplusRuntime.working or env.ChliseHubSeedSurplusRuntime.pending or env.ChliseHubSeedSurplusRuntime.transferring))
+     elseif env.NexoraHubItemRulesPending or not ready() or env.NexoraHubReturnMoving or H.activities.restoring or env.NexoraHubBFGTravelActive
+      or (env.NexoraHubSeedSurplusRuntime and (env.NexoraHubSeedSurplusRuntime.working or env.NexoraHubSeedSurplusRuntime.pending or env.NexoraHubSeedSurplusRuntime.transferring))
       or (surgery and (surgery.active or surgery.pending or surgery.command))
       or (event and (event.enabled or event.resuming or event.pending))
       or (vending and (vending.enabled or vending.pending or vending.transferring)) then
@@ -19438,10 +19438,10 @@ end
   if not edit() then return end
   local state=H.getState()
   if not state or state.dead or state.active==false or H.worldPickerVisible() then report('Masuk world dahulu');return end
-  local vending=env.ChliseHubVendingRuntime
+  local vending=env.NexoraHubVendingRuntime
   local c=vending and vending.adapter and vending.adapter.context
   if not c or c.world~=refs.world then
-   local physics=env.ChliseHubDirectPhysics
+   local physics=env.NexoraHubDirectPhysics
    c=physics and physics.world==refs.world and physics or nil
   end
   local x,y=state.x,state.y
@@ -19460,7 +19460,7 @@ end
  end})
  controls.point=after:Paragraph({Title='Titik Tersimpan',Desc=saved.dropPoint and (saved.dropPoint.world..' | X'..saved.dropPoint.x..' Y'..saved.dropPoint.y) or 'Belum disimpan'})
  after:Button({Title='Reset Catatan Pembelian',Desc='Setelah hasil beli yang tidak pasti diperiksa di tas, reset agar bisa memulai sesi baru. Tidak membeli atau membuang item.',Callback=function()
-  local flight=env.ChliseHubShopFlight
+  local flight=env.NexoraHubShopFlight
   if r.enabled or r.workerRunning or r.pending or (flight and flight.job==game.JobId and flight.active) then return end
   if r.displayDelivery then report('Konfirmasi kiriman Display Box dahulu; jangan reset catatan yang belum pasti');return end
   if flight and flight.job==game.JobId then flight.uncertain=nil end
@@ -19519,7 +19519,7 @@ end
  if not d.preview and type(t)=='table' and t.userId==d.player.UserId and type(t.issued)=='number' and os.time()-t.issued>=0
   and os.time()-t.issued<900 and t.sourceJob~=game.JobId and type(t.plan)=='table' and type(t.cursor)=='table'
   and tostring(refs.world.name or ''):upper()==t.toWorld and not r.uncertain then
-  env.ChliseHubShopTransferPending=true
+  env.NexoraHubShopTransferPending=true
   task.defer(function() if alive() then r.start(t,true) end end)
  elseif saved.enabled and not d.preview then
   task.defer(function() if alive() then r.start(nil,true) end end)
@@ -19556,7 +19556,7 @@ do
     local punch=nil
     local function tell(v)
         print("[WORLD ACTION]",v)
-        env.ChliseHubActivityText("World",v)
+        env.NexoraHubActivityText("World",v)
         pcall(function() statusUI:SetDesc(tostring(v)) end)
         if builderStatus then pcall(function() builderStatus:SetDesc(tostring(v)) end) end
     end
@@ -19567,7 +19567,7 @@ do
         worldControl.sync()
         tell("OFF | "..tostring(reason).." | placed "..placed.." | cleared "..cleared)
     end
-    env.ChliseHubWorldAction={stop=stop,running=function() return active end}
+    env.NexoraHubWorldAction={stop=stop,running=function() return active end}
     local function available()
         local result={}
         for id,meta in pairs(db) do
@@ -19612,14 +19612,14 @@ return function(d)
  local saved={}
  pcall(function()if d.files.isfile(d.path)then saved=d.http:JSONDecode(d.files.readfile(d.path))end end)
  if type(saved)~='table'then saved={}end
- local r={values={confirmMs=number('confirmMs',saved.confirmMs)or number('confirmMs',d.env.ChliseHubDirtConfirmMs)or 450,
-  breakMs=number('breakMs',saved.breakMs)or number('breakMs',d.env.ChliseHubDirtBreakMs)or 180}}
+ local r={values={confirmMs=number('confirmMs',saved.confirmMs)or number('confirmMs',d.env.NexoraHubDirtConfirmMs)or 450,
+  breakMs=number('breakMs',saved.breakMs)or number('breakMs',d.env.NexoraHubDirtBreakMs)or 180}}
  local function save()
   if not d.files.isfolder('ChliseHub')then d.files.makefolder('ChliseHub')end
   d.files.writefile(d.path,d.http:JSONEncode({schema=1,confirmMs=r.values.confirmMs,breakMs=r.values.breakMs}))
  end
  local function mirror()
-  d.env.ChliseHubDirtConfirmMs=r.values.confirmMs;d.env.ChliseHubDirtBreakMs=r.values.breakMs
+  d.env.NexoraHubDirtConfirmMs=r.values.confirmMs;d.env.NexoraHubDirtBreakMs=r.values.breakMs
  end
  function r.set(key,value)
   local n=number(key,value);if not n then return false,'Pengaturan Dirt Farm tidak valid'end
@@ -19678,7 +19678,7 @@ end
             if not v or v~=v then return end
             if builder.breakConfirmMs==math.clamp(math.floor(v/50+0.5)*50,100,800) then return end
             builder.breakConfirmMs=math.clamp(math.floor(v/50+0.5)*50,100,800)
-            env.ChliseHubDirtConfirmMs=builder.breakConfirmMs
+            env.NexoraHubDirtConfirmMs=builder.breakConfirmMs
             local saved,why=_CHLHelpers.dirtTiming.set('confirmMs',builder.breakConfirmMs)
             if not saved then warn('[DIRT FARM SETTINGS]',why)end
             print("[DIRT FARM SETTING] konfirmasi",builder.breakConfirmMs,"ms")
@@ -19694,13 +19694,13 @@ end
             v=tonumber(v)
             if not v or v~=v then return end
             builder.breakIntervalMs=math.clamp(math.floor(v/20+0.5)*20,140,600)
-            env.ChliseHubDirtBreakMs=builder.breakIntervalMs
+            env.NexoraHubDirtBreakMs=builder.breakIntervalMs
             local saved,why=_CHLHelpers.dirtTiming.set('breakMs',builder.breakIntervalMs)
             if not saved then warn('[DIRT FARM SETTINGS]',why)end
             print("[DIRT FARM SETTING] interval pukul",builder.breakIntervalMs,"ms")
         end
     })
-    builder.topFloorY=math.clamp(tonumber(env.ChliseHubDirtTopFloorY) or 2,1,world.h-2)
+    builder.topFloorY=math.clamp(tonumber(env.NexoraHubDirtTopFloorY) or 2,1,world.h-2)
     builderSection:Slider({
         Title="Batas Lantai Atas (Y)",
         Desc="Rencana mencakup area atas. Diselaraskan ke pola lantai yang ada (dibulatkan ke atas). Ubah sebelum START.",
@@ -19709,7 +19709,7 @@ end
             v=tonumber(v)
             if not v or v~=v then return end
             builder.topFloorY=math.clamp(math.floor(v),1,world.h-2)
-            env.ChliseHubDirtTopFloorY=builder.topFloorY
+            env.NexoraHubDirtTopFloorY=builder.topFloorY
         end
     })
     builderSection:Paragraph({Title="Cara pakai",
@@ -19727,12 +19727,12 @@ end
         if builder.active and builder.progressSave then pcall(builder.progressSave,true) end
         builder.rev+=1
         builder.active=false
-        if builder.toggle and not env.ChliseHubDirtSupplyPending then
+        if builder.toggle and not env.NexoraHubDirtSupplyPending then
             builder.syncing=true
             pcall(function() builder.toggle:Set(false) end)
             builder.syncing=false
         end
-        local nav=env.ChliseHubWorldBuilderNav
+        local nav=env.NexoraHubWorldBuilderNav
         if nav and type(nav.cancel)=="function" then pcall(nav.cancel) end
         print("[WORLD BUILDER]",tostring(reason),"placed",builder.placed,
             "existing",builder.existing,"deferred",builder.deferred,
@@ -19741,8 +19741,8 @@ end
             builder.placed.." | existing "..builder.existing..
             " | deferred "..builder.deferred.." | blocked "..builder.blocked)
     end
-    env.ChliseHubWorldBuilder={
-        stop=stopBuilder,running=function() return builder.active or env.ChliseHubDirtSupplyPending==true end,
+    env.NexoraHubWorldBuilder={
+        stop=stopBuilder,running=function() return builder.active or env.NexoraHubDirtSupplyPending==true end,
         supplyStatus=function(on,text)
             if builder.toggle then builder.syncing=true;builder.toggle:Set(on,false);builder.syncing=false end
             tell(text)
@@ -19769,7 +19769,7 @@ end
             tell("Builder memerlukan material Dirt / Platform di inventory")
             return
         end
-        local nav=env.ChliseHubWorldBuilderNav
+        local nav=env.NexoraHubWorldBuilderNav
         if not nav or type(nav.walk)~="function" then
             tell("Shared Safe Walk belum tersedia")
             return
@@ -19869,8 +19869,8 @@ end
                     if not builder.active or builder.rev~=rev
                         or world~=originalWorld then break end
                     if running or breakRunning or
-                        (env.ChliseHubFarmRuntime and
-                        env.ChliseHubFarmRuntime.running()) then
+                        (env.NexoraHubFarmRuntime and
+                        env.NexoraHubFarmRuntime.running()) then
                         stopBuilder("other automation started");break
                     end
                     if _CHLHelpers.tileAt("fg",tile.x,tile.y)==itemId then
@@ -19927,7 +19927,7 @@ end
                             continue
                         end
                         local reached,reason=false,"no navigator"
-                        local farmRt=env.ChliseHubFarmRuntime
+                        local farmRt=env.NexoraHubFarmRuntime
                         if type(farmRt)=="table" and type(farmRt.directTest)=="function" then
                             local okD,r1,r2=pcall(farmRt.directTest,targetStand.x,targetStand.y)
                             reached,reason=okD and r1==true,okD and r2 or tostring(r1)
@@ -20021,7 +20021,7 @@ end
     -- Stored on `builder` (no new local in this scope).
     function builder.dirtRun()
         if refs.eventBusy() then tell("Matikan Event dahulu");return end
-        if env.ChliseHubDirtSupplyPending then tell("Dirt Farm | perjalanan bahan masih aktif");return end
+        if env.NexoraHubDirtSupplyPending then tell("Dirt Farm | perjalanan bahan masih aktif");return end
         if builder.active or active or occupied() then
             tell("Dirt Farm WAIT | matikan Auto Farm / Rotation / Drop / World Action dahulu")
             return
@@ -20030,7 +20030,7 @@ end
             tell("Pilih Farm Material dahulu")
             return
         end
-        local nav=env.ChliseHubWorldBuilderNav
+        local nav=env.NexoraHubWorldBuilderNav
         if not nav or type(nav.walk)~="function" then
             tell("Navigator belum tersedia");return
         end
@@ -20170,7 +20170,7 @@ end
                 end
 
                 builder.ensureMaterial=function(floorY,force)
-                    local supply=itemId==2 and env.ChliseHubDirtSupply
+                    local supply=itemId==2 and env.NexoraHubDirtSupply
                     local homeCycle=supply and supply.needsCycle()
                     if supply and not homeCycle and _CHLHelpers.countItem(2)>0 and _CHLHelpers.countItem(3)<=0 then
                         if builder.progress then
@@ -20183,7 +20183,7 @@ end
                     if force and not homeCycle and _CHLHelpers.countItem(itemId)>=200 then
                         return false,"Place gagal tetapi inventory terbaca penuh; perlu verifikasi stok material"
                     end
-                    local farm=env.ChliseHubFarmRuntime
+                    local farm=env.NexoraHubFarmRuntime
                     if not farm or type(farm.produceMaterial)~="function" then
                         return false,"Mesin produksi material belum tersedia"
                     end
@@ -20217,7 +20217,7 @@ end
                             builder.progress={version=2,world=tostring(startWorld),w=W,h=world.h,
                                 material=itemId,top=builder.dirtTop,stairPhase=builder.dirtPhase,buildStyle="ceiling-1",
                                 row=(y-builder.dirtTop)/2,left=x<=W-1-x,phase="down",entered=false}
-                            env.ChliseHubDirtProgress[startWorld]=builder.progress
+                            env.NexoraHubDirtProgress[startWorld]=builder.progress
                         end
                         builder.progress.production=record
                     end
@@ -20238,7 +20238,7 @@ end
                     tell("Dirt Farm PRODUKSI | lantai Y"..record.floorY..
                         " | mesin rotasi: Plant / Harvest / Collect / PNB")
                     local untilFree=os.clock()+2
-                    while env.ChliseHubDirtProduction and not env.ChliseHubDirtProduction.live()
+                    while env.NexoraHubDirtProduction and not env.NexoraHubDirtProduction.live()
                         and live() and os.clock()<untilFree do task.wait(0.05) end
                     if not live() then return false,"stopped" end
                     local success,why=farm.produceMaterial({
@@ -20442,8 +20442,8 @@ end
                 -- mode "place": fill every missing floor (not stair holes).
                 builder.dirtHole=stairHole
                 local function continuousPlace(y,toX)
-                    local phys=env.ChliseHubDirectPhysics
-                    if type(phys)~="table" or env.ChliseHubVelocityBuilder==false then return false end
+                    local phys=env.NexoraHubDirectPhysics
+                    if type(phys)~="table" or env.NexoraHubVelocityBuilder==false then return false end
                     local px=here()
                     if not px then return false end
                     local d=(toX>px and 1) or (toX<px and -1) or 0
@@ -20481,7 +20481,7 @@ end
                     local function need(cx)
                         return not stairHole(cx,y-1) and not solidFloor(_CHLHelpers.tileAt("fg",cx,y-1))
                     end
-                    local speed=tonumber(env.ChliseHubDirtPlaceWalkSpeed) or 4.5
+                    local speed=tonumber(env.NexoraHubDirtPlaceWalkSpeed) or 4.5
                     local frontier=px
                     local moving=true
                     local RS=game:GetService("RunService")
@@ -20736,11 +20736,11 @@ end
                                 end
                             end
                             local reached
-                            local farm=env.ChliseHubFarmRuntime
+                            local farm=env.NexoraHubFarmRuntime
                             if tr and tr.place and farm and farm.withBuildSpeed then
                                 reached=farm.withBuildSpeed(function(setSlow)
-                                    local velocityOn=type(env.ChliseHubDirectPhysics)=="table"
-                                        and env.ChliseHubVelocityTouch~=false
+                                    local velocityOn=type(env.NexoraHubDirectPhysics)=="table"
+                                        and env.NexoraHubVelocityTouch~=false
                                     setSlow(not velocityOn and not ready(target+d))
                                     return walk(target,y)
                                 end)
@@ -20784,8 +20784,8 @@ end
                 -- Resume: the top row + side of a farm started earlier in this
                 -- world are remembered; starting lower inside it continues
                 -- that farm instead of making a new, smaller one.
-                local tops=env.ChliseHubDirtTop or {}
-                env.ChliseHubDirtTop=tops
+                local tops=env.NexoraHubDirtTop or {}
+                env.NexoraHubDirtTop=tops
                 -- Load the compact geometry template for this world.
                 builder.templateFile="ChliseHub/dirt_template_"..
                     tostring(startWorld):gsub(".",function(c) return string.format("%02x",string.byte(c)) end)..".json"
@@ -20805,8 +20805,8 @@ end
                         end
                     end
                 end
-                env.ChliseHubDirtProgress=env.ChliseHubDirtProgress or {}
-                builder.progress=env.ChliseHubDirtProgress[startWorld]
+                env.NexoraHubDirtProgress=env.NexoraHubDirtProgress or {}
+                builder.progress=env.NexoraHubDirtProgress[startWorld]
                     or (builder.savedTemplate and builder.savedTemplate.progress)
                 if type(builder.progress)=="table" and builder.progress.version==1 then
                     builder.progress.version=2
@@ -20873,8 +20873,8 @@ end
                         if #options==0 then
                             print("[DIRT FARM RESUME] progres lama basi: baris Y"..expected..
                                 " tidak punya lantai/celah lagi | mulai baru dari posisi sekarang")
-                            env.ChliseHubDirtProgress=env.ChliseHubDirtProgress or {}
-                            env.ChliseHubDirtProgress[startWorld]=nil
+                            env.NexoraHubDirtProgress=env.NexoraHubDirtProgress or {}
+                            env.NexoraHubDirtProgress[startWorld]=nil
                             if builder.savedTemplate then builder.savedTemplate.progress=nil end
                             builder.progress=nil
                             tops[startWorld]=nil
@@ -20905,7 +20905,7 @@ end
                         "| target",builder.progress.targetX)
                     end
                 end
-                local supply=itemId==2 and env.ChliseHubDirtSupply
+                local supply=itemId==2 and env.NexoraHubDirtSupply
                 if supply and supply.needsCycle()then
                     local produced,why=builder.ensureMaterial(gy+1,false)
                     if not produced then if live()then finish(why)end;return end
@@ -21043,7 +21043,7 @@ end
                     print("[DIRT TEMPLATE] CHECK | differences",missing,"| protected/unknown",blocked)
                     if missing==0 then
                         builder.progress=nil
-                        env.ChliseHubDirtProgress[startWorld]=nil
+                        env.NexoraHubDirtProgress[startWorld]=nil
                         builder.saveTemplate(savedLeft==nil and true or savedLeft)
                         finish("world sudah sesuai template")
                         return
@@ -21429,7 +21429,7 @@ end
                     local p=builder.progress
                     if not p then return end
                     p.x,p.y=here()
-                    env.ChliseHubDirtProgress[startWorld]=p
+                    env.NexoraHubDirtProgress[startWorld]=p
                     if not force and os.clock()-(builder.progressSavedAt or 0)<2 then return end
                     builder.progressSavedAt=os.clock()
                     builder.template.progress=p
@@ -21666,7 +21666,7 @@ end
                 if remaining>0 then fail("template belum selesai | sisa "..remaining);return end
                 builder.progress=nil
                 builder.template.progress=nil
-                env.ChliseHubDirtProgress[startWorld]=nil
+                env.NexoraHubDirtProgress[startWorld]=nil
                 builder.saveTemplate(nearLeftSide)
                 finish("Dirt Farm selesai sesuai template ("..n.." lantai)")
             end)
@@ -21696,8 +21696,8 @@ end
                     pcall(function() builder.toggle:Set(false) end)
                     builder.syncing=false
                 end
-            elseif env.ChliseHubDirtSupply and (env.ChliseHubDirtSupply.plan or env.ChliseHubDirtSupplyPending)then
-                env.ChliseHubDirtSupply.cancel()
+            elseif env.NexoraHubDirtSupply and (env.NexoraHubDirtSupply.plan or env.NexoraHubDirtSupplyPending)then
+                env.NexoraHubDirtSupply.cancel()
                 _CHLHelpers.activities.visiting=false
                 _CHLHelpers.activities.finish("dirt","manual")
             elseif builder.active then
@@ -21707,9 +21707,9 @@ end
     builderStatus=builderSection:Paragraph({Title="Status Auto Dirt Farm",Desc="OFF | Pilih Farm Material dahulu"})
     _CHLHelpers.statusAfter(builderStatus,builder.toggle)
     occupied=function()
-        local farm=env.ChliseHubFarmRuntime
+        local farm=env.NexoraHubFarmRuntime
         return running or breakRunning or dropPause or guardPaused
-            or env.ChliseHubMovementOwner~=nil
+            or env.NexoraHubMovementOwner~=nil
             or (farm and type(farm.running)=="function" and farm.running())
     end
     function builder.wSafe(x,y,state)
@@ -21741,7 +21741,7 @@ end
     -- Periodic band audits retry missed tiles before descending again.
     -- PNB native punch/speed are reused; its saved grid is independent.
     local function clearWorldLoop(run,originalWorld)
-        local nav=env.ChliseHubWorldBuilderNav
+        local nav=env.NexoraHubWorldBuilderNav
         if nav then
             local sharedNav=nav
             nav={walk=function(x,y,fresh,onStep)
@@ -22283,7 +22283,7 @@ end
                 builder.clearRecovery={world=world,bandTop=bandTop,cursor=cursor,direction=direction}
             end
             if running or breakRunning
-                or (env.ChliseHubFarmRuntime and env.ChliseHubFarmRuntime.running()) then
+                or (env.NexoraHubFarmRuntime and env.NexoraHubFarmRuntime.running()) then
                 stop("other automation started");break
             end
             if bandTop>=world.h then
@@ -22527,13 +22527,13 @@ end
         end
     end
 
-    env.ChliseHubWorldAction.resume=function(saved)
+    env.NexoraHubWorldAction.resume=function(saved)
         if type(saved)=="table" and saved.mode and saved.mode~="Clear World" then
             return false,"Aktivitas Farm lama sudah dipisahkan ke Dirt Farm"
         end
-        return env.ChliseHubWorldAction.start()
+        return env.NexoraHubWorldAction.start()
     end
-    env.ChliseHubWorldAction.start=function()
+    env.NexoraHubWorldAction.start=function()
         if refs.eventBusy() then tell("Matikan Event dahulu");return end
         if active then return end
         if builder.active then tell("Matikan Auto Dirt Farm dahulu");return end
@@ -22556,7 +22556,7 @@ end
     worldControl.toggle=_CHLHelpers.activities.toggle("worldAction",group,{
         Title="Auto Clear World",Value=false,Callback=function(value)
             if worldControl.updating then return end
-            if value then env.ChliseHubWorldAction.start()
+            if value then env.NexoraHubWorldAction.start()
             else
                 _CHLHelpers.activities.intent("worldAction",false)
                 stop("manual")
@@ -22574,12 +22574,12 @@ do
 
 -- Auto Execute owns a separate scope and never starts farming toggles.
 do
-    local previous=env.ChliseHubAutoExecuteRuntime
+    local previous=env.NexoraHubAutoExecuteRuntime
     if type(previous)=="table" and type(previous.stop)=="function" then
         pcall(previous.stop)
     end
-    local runtime={active=true,queued=env.ChliseHubTeleportQueueToken==(tostring(game.JobId)..":"..tostring(game.PlaceId))}
-    env.ChliseHubAutoExecuteRuntime=runtime
+    local runtime={active=true,queued=env.NexoraHubTeleportQueueToken==(tostring(game.JobId)..":"..tostring(game.PlaceId))}
+    env.NexoraHubAutoExecuteRuntime=runtime
     local function resolveQueue()
         if type(queue_on_teleport)=="function" then return queue_on_teleport,"queue_on_teleport" end
         if type(queueonteleport)=="function" then return queueonteleport,"queueonteleport" end
@@ -22601,7 +22601,7 @@ do
     runtime.stop=function()
         runtime.active=false
         if runtime.connection then runtime.connection:Disconnect();runtime.connection=nil end
-        if env.ChliseHubAutoExecuteRuntime==runtime then env.ChliseHubAutoExecuteRuntime=nil end
+        if env.NexoraHubAutoExecuteRuntime==runtime then env.NexoraHubAutoExecuteRuntime=nil end
     end
     section:Paragraph({Title="Auto Execute Hub",
         Desc="Pengaturan terpisah di AFK & Return. Mematikan Auto Return tidak mematikan antrean loader."})
@@ -22611,9 +22611,9 @@ do
     runtime.arm=function()
         if not runtime.active or runtime.queued or not config.AutoExecute or config.Paused then return end
         local fn,name=resolveQueue()
-        if not fn then show(name);warn("[CH AUTO EXECUTE] "..name);return end
+        if not fn then show(name);warn("[NX AUTO EXECUTE] "..name);return end
         config.save(true)
-        local key=env.ChliseHubSessionKey
+        local key=env.NexoraHubSessionKey
         if type(key)~="string" then key=type(script_key)=="string" and script_key or "" end
         local continuation=string.format([==[
 task.spawn(function()
@@ -22626,10 +22626,10 @@ task.spawn(function()
             if not isfile(path) then return false end
             local data=game:GetService("HttpService"):JSONDecode(readfile(path))
             if data.autoReturn~=false and type(data.lastWorld)=="string" then
-                env.ChliseHubReturnTarget=data.lastWorld
+                env.NexoraHubReturnTarget=data.lastWorld
                 local saved=data.activities
                 if type(saved)=="table" and type(saved.states)=="table" and type(saved.world)=="string" then
-                    for key,on in pairs(saved.states) do if key~="event" and on==true then env.ChliseHubReturnTarget=saved.world;break end end
+                    for key,on in pairs(saved.states) do if key~="event" and on==true then env.NexoraHubReturnTarget=saved.world;break end end
                 end
             end
             return data.autoExecute==true
@@ -22642,44 +22642,44 @@ task.spawn(function()
     local queue=queue_on_teleport or queueonteleport
     if type(queue)~="function" and type(syn)=="table" then queue=syn.queue_on_teleport end
     if type(queue)~="function" and type(fluxus)=="table" then queue=fluxus.queue_on_teleport end
-    if env.ChliseHubTeleportQueueToken~=token then
+    if env.NexoraHubTeleportQueueToken~=token then
         if type(queue)=="function" then
             local nextSource="local _boot="..string.format("%%q",_boot).."\n".._boot
             local queued=pcall(queue,nextSource)
             if queued then
-                env.ChliseHubTeleportQueueToken=token
-                print("[CH AUTO EXECUTE] Antrean untuk perpindahan berikutnya siap")
+                env.NexoraHubTeleportQueueToken=token
+                print("[NX AUTO EXECUTE] Antrean untuk perpindahan berikutnya siap")
             else
-                warn("[CH AUTO EXECUTE] Gagal menyiapkan antrean berikutnya")
+                warn("[NX AUTO EXECUTE] Gagal menyiapkan antrean berikutnya")
             end
         else
-            warn("[CH AUTO EXECUTE] API antrean teleport tidak tersedia di sesi ini")
+            warn("[NX AUTO EXECUTE] API antrean teleport tidak tersedia di sesi ini")
         end
     end
 
     local key=%q
-    env.ChliseHubSessionKey=key
+    env.NexoraHubSessionKey=key
     script_key=key
     task.wait(3)
     local ok,err=pcall(function()
-        local src=game:HttpGet("https://raw.githubusercontent.com/maLoyInc/Chillse/main/premium-loader.lua?v="..tostring(os.time()))
+        local src=game:HttpGet("https://raw.githubusercontent.com/maLoyInc/Nexora/main/premium-loader.lua?v="..tostring(os.time()))
         local run,compileError=loadstring(src)
         assert(run,compileError)
         run(key)
     end)
-    if not ok then warn("[CH AUTO EXECUTE] "..tostring(err)) end
+    if not ok then warn("[NX AUTO EXECUTE] "..tostring(err)) end
 end)
 ]==],config.Path,key)
         local payload="local _boot="..string.format("%q",continuation).."\n"..continuation
         local ok=pcall(fn,payload)
         if ok then
             runtime.queued=true
-            env.ChliseHubTeleportQueueToken=tostring(game.JobId)..":"..tostring(game.PlaceId)
+            env.NexoraHubTeleportQueueToken=tostring(game.JobId)..":"..tostring(game.PlaceId)
             show("Loader diantrekan untuk teleport")
-            print("[CH AUTO EXECUTE] Loader queued via "..name)
+            print("[NX AUTO EXECUTE] Loader queued via "..name)
         else
             show("Gagal mengantrekan loader")
-            warn("[CH AUTO EXECUTE] Gagal mengantrekan loader")
+            warn("[NX AUTO EXECUTE] Gagal mengantrekan loader")
         end
     end
     runtime.connection=player.OnTeleport:Connect(function(state)
@@ -22694,7 +22694,7 @@ end
     local info=group:Paragraph({Title="Status",Desc=config.Status})
     local function report()
         pcall(function() info:SetDesc(config.Status) end)
-        print("[CH CONFIG]",config.Status)
+        print("[NX CONFIG]",config.Status)
     end
     local saveToggle=group:Toggle({Title="Auto Save Config",
         Desc="Every 3 seconds, only if settings changed",
@@ -22718,9 +22718,9 @@ end
     group:Paragraph({Title="Safety",Desc="Status aktivitas ON/OFF tersimpan. Auto Return ON memulihkan aktivitas di world aktivitas tersimpan; grid/drop tetap mengikuti world."})
     task.spawn(function()
         task.wait(4)
-        while env.ChliseHubConfig==config
-            and env.ChliseHubBootGuard
-            and env.ChliseHubBootGuard.version==env.ChliseHubDisplayVersion do
+        while env.NexoraHubConfig==config
+            and env.NexoraHubBootGuard
+            and env.NexoraHubBootGuard.version==env.NexoraHubDisplayVersion do
             if config.AutoSave and not config.Paused then
                 config.save(false)
             end
@@ -22738,24 +22738,24 @@ end
 do
     -- Isolate AFK/Return locals from the already-large main chunk.
     local function initializeAutoReturnV68()
-    if env.ChliseHubAfkConnection then
-        pcall(function() env.ChliseHubAfkConnection:Disconnect() end)
+    if env.NexoraHubAfkConnection then
+        pcall(function() env.NexoraHubAfkConnection:Disconnect() end)
     end
-    if env.ChliseHubWorldClosedConnection then
-        pcall(function() env.ChliseHubWorldClosedConnection:Disconnect() end)
+    if env.NexoraHubWorldClosedConnection then
+        pcall(function() env.NexoraHubWorldClosedConnection:Disconnect() end)
     end
-    env.ChliseHubAntiAfkEnabled=true
-    env.ChliseHubAutoReturnEnabled=config.AutoReturn
-    env.ChliseHubReturnMoving=false
+    env.NexoraHubAntiAfkEnabled=true
+    env.NexoraHubAutoReturnEnabled=config.AutoReturn
+    env.NexoraHubReturnMoving=false
     local vu=game:GetService("VirtualUser")
-    env.ChliseHubAfkConnection=player.Idled:Connect(function(seconds)
-        if not env.ChliseHubAntiAfkEnabled then return end
+    env.NexoraHubAfkConnection=player.Idled:Connect(function(seconds)
+        if not env.NexoraHubAntiAfkEnabled then return end
         local ok,err=pcall(function()
             vu:CaptureController()
             vu:ClickButton2(Vector2.new(0,0))
         end)
-        if not ok then warn("[CH AFK] Failed:",err)
-        else print("[CH AFK] VirtualUser triggered",math.floor(tonumber(seconds) or 0)) end
+        if not ok then warn("[NX AFK] Failed:",err)
+        else print("[NX AFK] VirtualUser triggered",math.floor(tonumber(seconds) or 0)) end
     end)
 
     -- v1.0.174 GAME-SIDE ANTI-AFK. Roblox's Idled kick is handled above,
@@ -22764,12 +22764,12 @@ do
     -- at the Break point, where the avatar stays on one tile. VirtualUser
     -- does NOT satisfy that: the server watches real character movement.
     -- So when the root has not moved for a gap, nudge one real jump.
-    env.ChliseHubGameAntiAfk = env.ChliseHubGameAntiAfk~=false
+    env.NexoraHubGameAntiAfk = env.NexoraHubGameAntiAfk~=false
     task.spawn(function()
         local lastPos,lastMove=nil,os.clock()
-        while env.ChliseHubAfkConnection do
+        while env.NexoraHubAfkConnection do
             task.wait(5)
-            if env.ChliseHubGameAntiAfk and env.ChliseHubAntiAfkEnabled then
+            if env.NexoraHubGameAntiAfk and env.NexoraHubAntiAfkEnabled then
                 local char=player.Character
                 local hrp=char and char:FindFirstChild("HumanoidRootPart")
                 local hum=char and char:FindFirstChildOfClass("Humanoid")
@@ -22778,11 +22778,11 @@ do
                     if lastPos and (p-lastPos).Magnitude>1 then lastMove=os.clock() end
                     lastPos=p
                     local idleFor=os.clock()-lastMove
-                    local gap=tonumber(env.ChliseHubGameAntiAfkSec) or 45
+                    local gap=tonumber(env.NexoraHubGameAntiAfkSec) or 45
                     if idleFor>=gap then
                         pcall(function() hum.Jump=true end)
                         lastMove=os.clock()
-                        print("[CH AFK] game anti-afk jump | diam",math.floor(idleFor),"s")
+                        print("[NX AFK] game anti-afk jump | diam",math.floor(idleFor),"s")
                     end
                 end
             end
@@ -22793,22 +22793,22 @@ do
     local sec=tab:Section({Title="Koneksi & Aktivitas",Box=true,Opened=true})
     sec:Toggle({Title="Anti AFK",Value=true,
         Desc="Roblox Idled -> VirtualUser; no heavy polling",
-        Callback=function(v) env.ChliseHubAntiAfkEnabled=v end})
+        Callback=function(v) env.NexoraHubAntiAfkEnabled=v end})
     sec:Toggle({Title="Anti AFK Game (lompat saat diam)",Value=true,
         Desc="Lompat kecil kalau karakter diam > 45s (fase PNB) -> hindari kick AFK server game",
-        Callback=function(v) env.ChliseHubGameAntiAfk=v end})
+        Callback=function(v) env.NexoraHubGameAntiAfk=v end})
     local returnToggle=sec:Toggle({Title="Universal Auto Return",Value=config.AutoReturn,
         Desc="Auto masuk world setelah hitung mundur 20 detik. Kunjungan manual tetap menjeda aktivitas; perjalanan rotasi memakai alurnya sendiri.",
-        Callback=function(v) env.ChliseHubReturnControl.set(v) end})
-    env.ChliseHubReturnControl.bind(config,returnToggle)
-    env.ChliseHubReturnControl.visibilityToggle=sec:Toggle({Title="Tampilkan Panel Auto Return",
-        Value=env.ChliseHubReturnControl.visible,
+        Callback=function(v) env.NexoraHubReturnControl.set(v) end})
+    env.NexoraHubReturnControl.bind(config,returnToggle)
+    env.NexoraHubReturnControl.visibilityToggle=sec:Toggle({Title="Tampilkan Panel Auto Return",
+        Value=env.NexoraHubReturnControl.visible,
         Desc="Tombol luar yang bisa digeser. Menyembunyikan panel tidak mematikan Auto Return.",
-        Callback=function(v) env.ChliseHubReturnControl.setVisible(v) end})
+        Callback=function(v) env.NexoraHubReturnControl.setVisible(v) end})
     local executeToggle=sec:Toggle({Title="Auto Execute Hub",Value=config.AutoExecute,
         Desc="Memuat ulang hub saat teleport/rejoin; terpisah dari Auto Return.",
-        Callback=function(v) env.ChliseHubReturnControl.setAutoExecute(v) end})
-    _CHLHelpers.statusAfter(env.ChliseHubAutoExecuteRuntime and env.ChliseHubAutoExecuteRuntime.statusControl,executeToggle)
+        Callback=function(v) env.NexoraHubReturnControl.setAutoExecute(v) end})
+    _CHLHelpers.statusAfter(env.NexoraHubAutoExecuteRuntime and env.NexoraHubAutoExecuteRuntime.statusControl,executeToggle)
 
 do
     local A=_CHLHelpers.activities
@@ -22825,28 +22825,28 @@ do
             end
         end,start=start}
     end
-    adapter("place",function() return env.ChliseHubRotationPNB end,function(r) return r.placeRunning() end)
-    adapter("breaker",function() return env.ChliseHubRotationPNB end,function(r) return r.breakRunning() end)
-    adapter("collect",function() return env.ChliseHubCollectBridge end,function(r) return r.running() end)
-    adapter("drop",function() return env.ChliseHubDropRuntime end,function(r) return r.enabled() end)
-    adapter("farm",function() return env.ChliseHubFarmRuntime end,function(r) return r.running() end)
-    adapter("dirt",function() return env.ChliseHubWorldBuilder end,function(r) return r.running() end)
-    adapter("worldAction",function() return env.ChliseHubWorldAction end,function(r) return r.running() end,
-        function() return env.ChliseHubWorldAction.resume(config.Activities.worldAction) end)
-    adapter("rotation",function() return env.ChliseHubPremiumRotation end,function(r) return r.enabled end)
-    adapter("event",function() return env.ChliseHubEventRuntime end,function(r) return r.enabled or r.resuming end)
+    adapter("place",function() return env.NexoraHubRotationPNB end,function(r) return r.placeRunning() end)
+    adapter("breaker",function() return env.NexoraHubRotationPNB end,function(r) return r.breakRunning() end)
+    adapter("collect",function() return env.NexoraHubCollectBridge end,function(r) return r.running() end)
+    adapter("drop",function() return env.NexoraHubDropRuntime end,function(r) return r.enabled() end)
+    adapter("farm",function() return env.NexoraHubFarmRuntime end,function(r) return r.running() end)
+    adapter("dirt",function() return env.NexoraHubWorldBuilder end,function(r) return r.running() end)
+    adapter("worldAction",function() return env.NexoraHubWorldAction end,function(r) return r.running() end,
+        function() return env.NexoraHubWorldAction.resume(config.Activities.worldAction) end)
+    adapter("rotation",function() return env.NexoraHubPremiumRotation end,function(r) return r.enabled end)
+    adapter("event",function() return env.NexoraHubEventRuntime end,function(r) return r.enabled or r.resuming end)
     A.info=sec:Paragraph({Title="Pemulihan Aktivitas",Desc="ON/OFF manual disimpan; lanjut setelah world siap; PNB memakai Posisi Break"})
 end
     local info=sec:Paragraph({Title="Status Return",Desc="Siap | posisi config tetap; aktivitas ON menentukan titik kembali"})
     _CHLHelpers.statusAfter(info,returnToggle)
     local function report(message)
-        print("[CH RETURN]",message)
+        print("[NX RETURN]",message)
         pcall(function() info:SetDesc(message) end)
     end
 
-    local revision=(env.ChliseHubReturnRevision or 0)+1
-    env.ChliseHubReturnRevision=revision
-    local function live() return env.ChliseHubReturnRevision==revision end
+    local revision=(env.NexoraHubReturnRevision or 0)+1
+    env.NexoraHubReturnRevision=revision
+    local function live() return env.NexoraHubReturnRevision==revision end
     local stage="watch"
     local goneAt=nil
     local previousFG=nil
@@ -22876,7 +22876,7 @@ end
             guardPaused=false;pauseOwned=false
         end
     end
-    -- Settings already persist through ChliseHub Config. Only transient
+    -- Settings already persist through NexoraHub Config. Only transient
     -- activity identity and last safe working position are saved here.
     local home=nil
     local lastWork=nil
@@ -22887,16 +22887,16 @@ end
         local entry=config.Worlds[name] or {}
         table.clear(selectedOffsets)
         for _,p in ipairs(entry.place or {}) do selectedOffsets[p.dx..","..p.dy]={dx=p.dx,dy=p.dy} end
-        env.ChliseHubSavedPlaceGrid={relative=true,offsets=entry.place or {}}
+        env.NexoraHubSavedPlaceGrid={relative=true,offsets=entry.place or {}}
         table.clear(breakSelected)
         for _,p in ipairs(entry.breakGrid or {}) do breakSelected[p.dx..","..p.dy]={dx=p.dx,dy=p.dy} end
-        env.ChliseHubSavedBreakGrid=entry.breakGrid or {}
-        local collect=env.ChliseHubCollectBridge
+        env.NexoraHubSavedBreakGrid=entry.breakGrid or {}
+        local collect=env.NexoraHubCollectBridge
         if collect and collect.applyWorldGrid then collect.applyWorldGrid(entry.collect or {}) end
-        env.ChliseHubReservedDropTiles={}
-        local drop=env.ChliseHubDropRuntime
+        env.NexoraHubReservedDropTiles={}
+        local drop=env.NexoraHubDropRuntime
         if drop and drop.applyWorld then drop.applyWorld(entry) end
-        local farm=env.ChliseHubFarmRuntime
+        local farm=env.NexoraHubFarmRuntime
         if farm and farm.resetWorld then farm.resetWorld() end
         config.AppliedWorld=name
         seenWorld=name
@@ -22904,11 +22904,11 @@ end
     A.applyWorld=applyWorld
     local function activity()
         local activeNames={}
-        local farm=env.ChliseHubFarmRuntime
-        local builder=env.ChliseHubWorldBuilder
-        local action=env.ChliseHubWorldAction
-        local worker=env.ChliseHubWorkerRuntime
-        local drop=env.ChliseHubDropRuntime
+        local farm=env.NexoraHubFarmRuntime
+        local builder=env.NexoraHubWorldBuilder
+        local action=env.NexoraHubWorldAction
+        local worker=env.NexoraHubWorkerRuntime
+        local drop=env.NexoraHubDropRuntime
         if farm and type(farm.running)=="function" and farm.running() then
             activeNames[#activeNames+1]="Farm/Rotation"
         end
@@ -22957,7 +22957,7 @@ end
     end
     local function beginReturn(reason)
         if A.externalOwner() then return end
-        if not live() or not env.ChliseHubAutoReturnEnabled then return end
+        if not live() or not env.NexoraHubAutoReturnEnabled then return end
         if guardPaused and not pauseOwned then return end
         if stage~="watch" then return end
         home=currentHome() or observe()
@@ -22968,7 +22968,7 @@ end
         goneAt=os.clock()
         attempts=0
         nextTry=os.clock()+20
-        if env.ChliseHubReturnControl then env.ChliseHubReturnControl.armReturn(home.world) end
+        if env.NexoraHubReturnControl then env.NexoraHubReturnControl.armReturn(home.world) end
         pause()
         stage="enter"
         eventExit=true
@@ -22995,20 +22995,20 @@ end
         local remotes=rs:FindFirstChild("WorldRemotes")
         local closed=remotes and remotes:FindFirstChild("WorldClosed")
         if closed and closed:IsA("RemoteEvent") then
-            env.ChliseHubWorldClosedConnection=closed.OnClientEvent:Connect(function()
+            env.NexoraHubWorldClosedConnection=closed.OnClientEvent:Connect(function()
                 if live() then beginReturn("WorldClosed RemoteEvent") end
             end)
             hooked=true
         end
     end
-    print("[CH RETURN] WorldClosed listener",hooked and "ON" or "unavailable (Keep fallback)")
+    print("[NX RETURN] WorldClosed listener",hooked and "ON" or "unavailable (Keep fallback)")
 
     task.spawn(function()
         while live() do
             task.wait(0.5) -- Light two-property UI check; no getgc/route scan.
             if not live() then break end
             if _CHLHelpers.checkpointPolicy and _CHLHelpers.checkpointPolicy.expected(
-                env.ChliseHubCheckpointRespawning,rawget(world,"name"),rawget(world,"fg"),os.clock()) then
+                env.NexoraHubCheckpointRespawning,rawget(world,"name"),rawget(world,"fg"),os.clock()) then
                 goneAt=nil -- Native PNB respawn is not a world exit.
                 continue
             end
@@ -23017,8 +23017,8 @@ end
             local name=tostring(rawget(world,"name") or "")
             local stableWorld=not pickerOpen and body and not body.dead and body.active~=false
                 and name~="" and type(rawget(world,"fg"))=="table"
-            local multi=env.ChliseHubPremiumRotation
-            local event=env.ChliseHubEventRuntime
+            local multi=env.NexoraHubPremiumRotation
+            local event=env.NexoraHubEventRuntime
             local owned=(multi and multi.enabled) or (event and (event.enabled or event.resuming or event.pending))
                 or A.rotationTransferPending() or A.workerTransferPending() or A.externalOwner()
             if not owned and pickerOpen and stage=="watch" and not A.visiting and not A.restoring then
@@ -23059,10 +23059,10 @@ end
                 and not pickerOpen and observe() or nil
             if observed then lastWork=observed end
             local target=currentHome()
-            if not env.ChliseHubAutoReturnEnabled
+            if not env.NexoraHubAutoReturnEnabled
                 or type(target)~="table" or target.world=="" then
                 if stage=="moving" then
-                    local nav=env.ChliseHubWorldBuilderNav
+                    local nav=env.NexoraHubWorldBuilderNav
                     if nav and type(nav.cancel)=="function" then pcall(nav.cancel) end
                 end
                 release()
@@ -23086,7 +23086,7 @@ end
                         pause()
                         stage="enter"
                         nextTry=os.clock()+20
-                        if env.ChliseHubReturnControl then env.ChliseHubReturnControl.armReturn(home.world) end
+                        if env.NexoraHubReturnControl then env.NexoraHubReturnControl.armReturn(home.world) end
                         attempts=0
                         eventExit=false
                         display("Di luar world | Keep "..home.world.." | "..home.description)
@@ -23101,7 +23101,7 @@ end
                 end
                 -- The old references may still look ready after WorldClosed;
                 -- only accept a fresh world snapshot once enter was requested.
-                local control=env.ChliseHubReturnControl
+                local control=env.NexoraHubReturnControl
                 local enterReady,remaining=false,20
                 if control then enterReady,remaining=control.returnReady(target.world) end
                 if not enterReady then
@@ -23117,7 +23117,7 @@ end
                 end
                 attempts+=1
                 if control then control.returnSent(target.world) end
-                local fn=env.ChliseHubEnterPreviousWorld
+                local fn=env.NexoraHubEnterPreviousWorld
                 local ok,result=false,false
                 if type(fn)=="function" then ok,result=pcall(fn,target.world) end
                 if ok and result==true then
@@ -23181,8 +23181,8 @@ end
                         release();stage="watch";home=nil;goneAt=nil;eventExit=false
                         pickerConfirmed=false;attempts=0;previousFG=nil
                         display("Posisi kerja tercapai | resume "..resumed)
-                    elseif env.ChliseHubFarmRuntime and type(env.ChliseHubFarmRuntime.isActive)=="function"
-                        and env.ChliseHubFarmRuntime.isActive() then
+                    elseif env.NexoraHubFarmRuntime and type(env.NexoraHubFarmRuntime.isActive)=="function"
+                        and env.NexoraHubFarmRuntime.isActive() then
                         -- v1.0.135: Auto Farm / Rotation is ON. Its own
                         -- navigator returns to the work (home / next row);
                         -- walking here was refused as "movement busy" and
@@ -23192,7 +23192,7 @@ end
                         pickerConfirmed=false;attempts=0;previousFG=nil
                         display("World masuk | Farm/Rotasi lanjut sendiri | resume "..tostring(resumed))
                     else
-                        local nav=env.ChliseHubWorldBuilderNav
+                        local nav=env.NexoraHubWorldBuilderNav
                         if not nav or type(nav.walk)~="function" then
                             nextTry=os.clock()+10
                             display("World masuk | navigator belum siap | retry 10s")
@@ -23200,11 +23200,11 @@ end
                             stage="moving"
                             local ticket=A.revision
                             task.spawn(function()
-                                env.ChliseHubReturnMoving=true
+                                env.NexoraHubReturnMoving=true
                                 local ok,done,why=pcall(nav.walk,target.x,target.y)
-                                env.ChliseHubReturnMoving=false
+                                env.NexoraHubReturnMoving=false
                                 if not live() or stage~="moving" or ticket~=A.revision then return end
-                                if not env.ChliseHubAutoReturnEnabled then
+                                if not env.NexoraHubAutoReturnEnabled then
                                     stage="watch";return
                                 end
                                 if ok and done then stage="return"
@@ -23220,14 +23220,14 @@ end
                 end
             elseif stage=="moving" then
                 if not ready then
-                    local nav=env.ChliseHubWorldBuilderNav
+                    local nav=env.NexoraHubWorldBuilderNav
                     if nav and type(nav.cancel)=="function" then pcall(nav.cancel) end
                     stage="enter";nextTry=os.clock()+3
                 end
             end
         end
     end)
-    print("[CH AFK RETURN] v1.0.193 ready | per-world intent + manual visit pause + verified recovery")
+    print("[NX AFK RETURN] v1.0.193 ready | per-world intent + manual visit pause + verified recovery")
     end -- initializeAutoReturnV68
     initializeAutoReturnV68()
 end
@@ -23237,11 +23237,11 @@ end
 
 do
     local function initializePremiumWorldRotation()
-        local previous=env.ChliseHubPremiumRotation
+        local previous=env.NexoraHubPremiumRotation
         if previous and previous.stop then pcall(previous.stop,"reload") end
         local session={enabled=false,revision=0,snapshots={},cooldowns={},seedDestination=nil,
             status="OFF",enteredAt=0,switching=false}
-        env.ChliseHubPremiumRotation=session
+        env.NexoraHubPremiumRotation=session
         local controls={}
         local cfg=config.Rotation
         cfg.multiWorlds=type(cfg.multiWorlds)=="table" and cfg.multiWorlds or {}
@@ -23274,18 +23274,18 @@ do
             for _,o in ipairs(entry.place or defaults.place or {}) do
                 selectedOffsets[o.dx..","..o.dy]={dx=o.dx,dy=o.dy}
             end
-            env.ChliseHubSavedPlaceGrid={relative=true,offsets=entry.place or defaults.place or {}}
+            env.NexoraHubSavedPlaceGrid={relative=true,offsets=entry.place or defaults.place or {}}
             table.clear(breakSelected)
             for _,o in ipairs(entry.breakGrid or defaults.breakGrid or {}) do
                 breakSelected[o.dx..","..o.dy]={dx=o.dx,dy=o.dy}
             end
-            env.ChliseHubSavedBreakGrid=entry.breakGrid or defaults.breakGrid or {}
-            local collector=env.ChliseHubCollectBridge
+            env.NexoraHubSavedBreakGrid=entry.breakGrid or defaults.breakGrid or {}
+            local collector=env.NexoraHubCollectBridge
             if collector and collector.applyWorldGrid then collector.applyWorldGrid(entry.collect or defaults.collect or {}) end
-            env.ChliseHubReservedDropTiles={}
-            local drop=env.ChliseHubDropRuntime
+            env.NexoraHubReservedDropTiles={}
+            local drop=env.NexoraHubDropRuntime
             if drop and drop.applyWorld then drop.applyWorld(entry) end
-            local farm=env.ChliseHubFarmRuntime
+            local farm=env.NexoraHubFarmRuntime
             if farm and farm.resetWorld then farm.resetWorld() end
             session.current=name()
             session.worldFG=rawget(world,"fg")
@@ -23302,13 +23302,13 @@ do
             _CHLHelpers.activities.finish("rotation",reason)
             if not session.enabled and not session.switching then return end
             session.enabled=false;session.revision+=1
-            local farm=env.ChliseHubFarmRuntime
+            local farm=env.NexoraHubFarmRuntime
             if farm then pcall(farm.stop,"Premium OFF") end
-            local nav=env.ChliseHubWorldBuilderNav
+            local nav=env.NexoraHubWorldBuilderNav
             if nav then pcall(nav.cancel) end
             config.Paused=session.previousConfigPaused or false
-            if env.ChliseHubReturnControl then env.ChliseHubReturnControl.refresh()
-            elseif session.previousReturn~=nil then env.ChliseHubAutoReturnEnabled=session.previousReturn end
+            if env.NexoraHubReturnControl then env.NexoraHubReturnControl.refresh()
+            elseif session.previousReturn~=nil then env.NexoraHubAutoReturnEnabled=session.previousReturn end
             if controls.toggle then
                 session.updating=true;pcall(function() controls.toggle:Set(false) end);session.updating=false
             end
@@ -23316,7 +23316,7 @@ do
         end
         local function travel(target,live,recovery)
             if target==name() and not _CHLHelpers.worldPickerVisible() then return true end
-            local farm=env.ChliseHubFarmRuntime
+            local farm=env.NexoraHubFarmRuntime
             local waitedAt=os.clock()
             while not recovery and live() and farm.running() and farm.mode()~="farm" do
                 if os.clock()-waitedAt>=120 then return false,"PNB/trip belum selesai; perjalanan dibatalkan" end
@@ -23329,19 +23329,19 @@ do
             if activity and activity.states and activity.states.rotation==true then
                 _CHLHelpers.activities.archive()
                 activity.world=target
-                config.LastWorld=target;env.ChliseHubReturnTarget=target
+                config.LastWorld=target;env.NexoraHubReturnTarget=target
                 activity.rotationTransfer={from=name(),to=target,expiresAt=os.time()+300}
             end
             farm.stop("Premium pindah world")
-            local drop=env.ChliseHubDropRuntime
+            local drop=env.NexoraHubDropRuntime
             if drop then drop.stop() end
             saveWorldSchedule()
             config.save(true)
             config.Paused=true
             report("PINDAH "..name().." -> "..target)
             local moved,why=pcall(function()
-                local leave=env.ChliseHubLeaveCurrentWorld
-                local enter=env.ChliseHubEnterPreviousWorld
+                local leave=env.NexoraHubLeaveCurrentWorld
+                local enter=env.NexoraHubEnterPreviousWorld
                 if type(leave)~="function" or type(enter)~="function" then error("Menu world belum tersedia") end
                 if not _CHLHelpers.worldPickerVisible() then
                     local left=leave()
@@ -23351,7 +23351,7 @@ do
                 while live() and not _CHLHelpers.worldPickerVisible() and os.clock()<untilAt do task.wait(0.1) end
                 if not live() then error("dibatalkan") end
                 if not _CHLHelpers.worldPickerVisible() then error("WorldPicker belum terbuka") end
-                local recoveryControl=recovery and env.ChliseHubReturnControl or nil
+                local recoveryControl=recovery and env.NexoraHubReturnControl or nil
                 if recovery then
                     if not recoveryControl or not recoveryControl.enabled then error("Auto Return OFF") end
                     recoveryControl.armReturn(target)
@@ -23402,7 +23402,7 @@ do
             if not moved then
                 config.Activities.rotationTransfer=nil
                 config.Activities.world=name()
-                config.LastWorld=name();env.ChliseHubReturnTarget=name()
+                config.LastWorld=name();env.NexoraHubReturnTarget=name()
                 config.save(true)
                 return false,tostring(why)
             end
@@ -23512,21 +23512,21 @@ do
             return os.clock()-(session.progressAt or os.clock())<120
         end
         local function run(live)
-            local farm=env.ChliseHubFarmRuntime
+            local farm=env.NexoraHubFarmRuntime
             local allowed={}
             for _,id in ipairs(cfg.multiWorlds) do allowed[id]=true end
             if not allowed[name()] then
                 tryTravel(cfg.multiWorlds[1],live)
             else applyWorld() end
             while live() do
-                if guardPaused or dropPause or env.ChliseHubBuilderTravel then
+                if guardPaused or dropPause or env.NexoraHubBuilderTravel then
                     session.progressAt=os.clock()
                     task.wait(0.25);continue
                 end
                 if _CHLHelpers.worldPickerVisible() then
                     session.awaitingWorld=true
                     if farm.running() then farm.stop("World picker | discard old navigation") end
-                    local control=env.ChliseHubReturnControl
+                    local control=env.NexoraHubReturnControl
                     if not control or not control.enabled then
                         report("ROTASI PAUSE | Auto Return OFF; pilih world atau aktifkan Return")
                         task.wait(0.5);continue
@@ -23558,10 +23558,10 @@ do
                 local data=farm.worldSnapshot(session.seed,session.block)
                 if not live() then break end
                 session.snapshots[data.world]=data
-                local surplus=env.ChliseHubSeedSurplusRuntime
+                local surplus=env.NexoraHubSeedSurplusRuntime
                 if surplus and surplus.offer then
                     local checked,accepted=pcall(surplus.offer,data,session.seed)
-                    if not checked then warn('[CH SEED SURPLUS]',accepted)
+                    if not checked then warn('[NX SEED SURPLUS]',accepted)
                     elseif accepted then task.wait(.25);continue end
                 end
                 if session.seedDestination then
@@ -23640,8 +23640,8 @@ do
             if session.enabled then return end
             if refs.eventBusy() then report("Matikan Event dahulu");return false end
             if #cfg.multiWorlds<1 then report("Isi daftar world dulu");return false end
-            if running or breakRunning or collectEnabled or env.ChliseHubDirtProduction
-                or (env.ChliseHubWorldBuilder and env.ChliseHubWorldBuilder.running()) then
+            if running or breakRunning or collectEnabled or env.NexoraHubDirtProduction
+                or (env.NexoraHubWorldBuilder and env.NexoraHubWorldBuilder.running()) then
                 report("Matikan PNB / DF / World Action dahulu");return false
             end
             session.seed=tonumber(cfg.seedId)
@@ -23649,14 +23649,14 @@ do
             if not session.seed or not db[session.seed] or db[session.seed].kind~="seed"
                 or not session.block or not db[session.block] then report("Pilih Seed dan Block di Auto Rotation Premium dahulu");return false end
             cfg.seedId=session.seed;cfg.blockId=session.block
-            session.defaults={place=env.ChliseHubSavedPlaceGrid and env.ChliseHubSavedPlaceGrid.offsets or {},
-                breakGrid=env.ChliseHubSavedBreakGrid or {},collect=env.ChliseHubSavedCollectPriority or {}}
+            session.defaults={place=env.NexoraHubSavedPlaceGrid and env.NexoraHubSavedPlaceGrid.offsets or {},
+                breakGrid=env.NexoraHubSavedBreakGrid or {},collect=env.NexoraHubSavedCollectPriority or {}}
             restoreWorldSchedule()
-            session.previousReturn=env.ChliseHubAutoReturnEnabled
+            session.previousReturn=env.NexoraHubAutoReturnEnabled
             session.previousConfigPaused=config.Paused
             config.save(true)
-            env.ChliseHubFarmRuntime.stop("Switch to Premium Worlds")
-            env.ChliseHubAutoReturnEnabled=false
+            env.NexoraHubFarmRuntime.stop("Switch to Premium Worlds")
+            env.NexoraHubAutoReturnEnabled=false
             session.enabled=true;session.revision+=1
             session.enteredAt=os.clock();session.seedDestination=nil
             local revision=session.revision
@@ -23667,7 +23667,7 @@ do
             end)
             return true
         end
-        local tab=assert(env.ChliseHubPremiumRotationTab,"Premium rotation tab unavailable")
+        local tab=assert(env.NexoraHubPremiumRotationTab,"Premium rotation tab unavailable")
         local box=tab:Section({Title="World tujuan",Box=true,Opened=true})
         local worldInput=box:Input({Title="World yang dikerjakan",Value=table.concat(cfg.multiWorlds,", "),
             Placeholder="WORLDA, WORLDB, WORLDC",
@@ -23699,7 +23699,7 @@ do
         end}, function() return session.updating end)
         controls.info=startBox:Paragraph({Title="Status Rotasi",Desc=""})
         controls.info.Frame.Parent.Parent.LayoutOrder=40
-        local owner=env.ChliseHubBootGuard
+        local owner=env.NexoraHubBootGuard
         local lastStatus,lastChecks
         local function renderSetup()
             local view=_CHLHelpers.rotationPresentation(_CHLHelpers.rotationSetupState(session),config.Language)
@@ -23708,9 +23708,9 @@ do
         end
         renderSetup()
         task.spawn(function()
-            while env.ChliseHubBootGuard==owner and owner.state~="stopped" do
+            while env.NexoraHubBootGuard==owner and owner.state~="stopped" do
                 task.wait(0.75)
-                if env.ChliseHubBootGuard==owner then renderSetup() end
+                if env.NexoraHubBootGuard==owner then renderSetup() end
             end
         end)
         _CHLHelpers.statusAfter(controls.info,controls.toggle)
@@ -23975,7 +23975,7 @@ end
 
 
 local function initializePremiumSurgery(policy)
-    local previous=env.ChliseHubSurgeryRuntime
+    local previous=env.NexoraHubSurgeryRuntime
     if previous and previous.stop then pcall(previous.stop,'reload') end
     local saved=type(config.Surgery)=='table' and config.Surgery or {}
     config.Surgery=saved
@@ -23986,8 +23986,8 @@ local function initializePremiumSurgery(policy)
     saved.autoRepeat=saved.autoRepeat~=false
     saved.resultDelay=math.clamp(tonumber(saved.resultDelay) or 2,1,10)
     local runtime={active=false,pending=false,won=0,lost=0,steps=0,revision=0}
-    env.ChliseHubSurgeryRuntime=runtime
-    local owner=env.ChliseHubBootGuard
+    env.NexoraHubSurgeryRuntime=runtime
+    local owner=env.NexoraHubBootGuard
     local tab=Window:Tab({Title='Role',Icon='id-card'})
     local group=tab:Section({Title='Surgery',Box=true,BoxBorder=true,Opened=true})
     local status=group:Paragraph({Title='Status Auto Surg',Desc='OFF'})
@@ -24022,12 +24022,12 @@ local function initializePremiumSurgery(policy)
         pcall(function() stock:SetDesc(table.concat(values,' | ')) end)
     end
     local function busy()
-        if env.ChliseHubMovementOwner then return true end
-        local farm=env.ChliseHubFarmRuntime
+        if env.NexoraHubMovementOwner then return true end
+        local farm=env.NexoraHubFarmRuntime
         if farm and farm.running and farm.running() then return true end
-        local premium=env.ChliseHubPremiumRotation
+        local premium=env.NexoraHubPremiumRotation
         if premium and premium.enabled then return true end
-        local pnb=env.ChliseHubRotationPNB
+        local pnb=env.NexoraHubRotationPNB
         return pnb and ((pnb.placeRunning and pnb.placeRunning())
             or (pnb.breakRunning and pnb.breakRunning()) or (pnb.collectRunning and pnb.collectRunning()))
     end
@@ -24063,12 +24063,12 @@ local function initializePremiumSurgery(policy)
     end
     local function live(revision,worldKey)
         return runtime.active and runtime.revision==revision
-            and env.ChliseHubSurgeryRuntime==runtime and env.ChliseHubBootGuard==owner
+            and env.NexoraHubSurgeryRuntime==runtime and env.NexoraHubBootGuard==owner
             and owner.state~='stopped' and refs.worldKey()==worldKey
     end
     local function nativePending() return nativeView and nativeView.pending() end
     local function sessionValid()
-        return env.ChliseHubSurgeryRuntime==runtime and env.ChliseHubBootGuard==owner
+        return env.NexoraHubSurgeryRuntime==runtime and env.NexoraHubBootGuard==owner
             and owner.state~='stopped' and runtime.sessionWorld==refs.worldKey()
     end
     local function accept(state)
@@ -24416,22 +24416,22 @@ do
  local mount=(function()
 return function(d)
  local env,H,config=d.env,d.H,d.config
- local owner=env.ChliseHubBootGuard
- local previous=env.ChliseHubCalendarRuntime
+ local owner=env.NexoraHubBootGuard
+ local previous=env.NexoraHubCalendarRuntime
  if previous and previous.destroy then previous.destroy()end
  local path='ChliseHub/calendar_'..d.player.UserId..'.json'
  local saved={}
  pcall(function()if d.files.isfile(path)then saved=d.http:JSONDecode(d.files.readfile(path))end end)
  if type(saved)~='table'then saved={}end
  local r={enabled=saved.enabled==true,uncertain=saved.uncertain==true,token=saved.token,pending=false,bought=tonumber(saved.bought)or 0}
- env.ChliseHubCalendarRuntime=r
+ env.NexoraHubCalendarRuntime=r
  local disposed,queued=false,false
  local nextAt,lastStock=0,nil
  local connections={}
  local controls={}
  local request
  local function tr(id,en)return config.Language=='en'and en or id end
- local function alive()return not disposed and env.ChliseHubCalendarRuntime==r and env.ChliseHubBootGuard==owner and owner.state~='stopped'end
+ local function alive()return not disposed and env.NexoraHubCalendarRuntime==r and env.NexoraHubBootGuard==owner and owner.state~='stopped'end
  local function save()
   if not d.files.isfolder('ChliseHub')then d.files.makefolder('ChliseHub')end
   d.files.writefile(path,d.http:JSONEncode({schema=1,enabled=r.enabled,uncertain=r.uncertain,token=r.token,bought=r.bought}))
@@ -24442,14 +24442,14 @@ return function(d)
   r.status=text;if controls.status then controls.status:SetDesc(text)end
  end
  local function busy()
-  local shop,vend,flight=env.ChliseHubShopRuntime,env.ChliseHubVendingRuntime,env.ChliseHubShopFlight
-  local vf=env.ChliseHubVendingFlight
+  local shop,vend,flight=env.NexoraHubShopRuntime,env.NexoraHubVendingRuntime,env.NexoraHubShopFlight
+  local vf=env.NexoraHubVendingFlight
   return(shop and(shop.working or shop.pending or shop.uncertain or shop.transferring))
    or(vend and(vend.pending or vend.enabled or vend.transferring or vend.picking))
    or(flight and flight.job==d.job and(flight.active or flight.uncertain))
    or(vf and vf.job==d.job and(vf.active or vf.uncertain))
-   or env.ChliseHubDirtSupplyPending or env.ChliseHubItemRulesPending or env.ChliseHubWorldTransportPending
-   or env.ChliseHubReturnMoving or (H.activities and H.activities.restoring)
+   or env.NexoraHubDirtSupplyPending or env.NexoraHubItemRulesPending or env.NexoraHubWorldTransportPending
+   or env.NexoraHubReturnMoving or (H.activities and H.activities.restoring)
  end
  local function reconcile(previousFlight)
   if r.uncertain and r.token and previousFlight and previousFlight.calendarToken==r.token and previousFlight.resolved then
@@ -24466,7 +24466,7 @@ return function(d)
  end
  function r.tick()
   if not alive()or not r.enabled or r.pending then return end
-  if not reconcile(env.ChliseHubShopFlight)then return end
+  if not reconcile(env.NexoraHubShopFlight)then return end
   if r.uncertain then report('Hasil beli belum pasti; cek tas. Tidak mengirim ulang.','Purchase result uncertain; check inventory. No retry sent.');return end
   local stock=d.stock()
   if type(stock)~='number'or stock<0 then report('Menunggu data stok Calendar','Waiting for Calendar stock data');return end
@@ -24487,7 +24487,7 @@ return function(d)
   r.pending=true;r.uncertain=true
   local recorded,why=pcall(save)
   if not recorded then r.pending=false;r.uncertain=false;r.token=priorToken;nextAt=d.now()+2;report('Gagal menyimpan sebelum beli: '..tostring(why),'Could not save before purchase: '..tostring(why));return end
-  env.ChliseHubShopFlight=flight
+  env.NexoraHubShopFlight=flight
   report('Membeli Calendar…','Buying Calendar…')
   local called,accepted,result=pcall(d.buy,c,slots)
   flight.active=false;r.pending=false
@@ -24572,9 +24572,9 @@ return function(d)
 end
 
  end)()
- local previous=env.ChliseHubEventRuntime
+ local previous=env.NexoraHubEventRuntime
  if previous and previous.stop then pcall(previous.stop,'Event replaced')end
- env.ChliseHubEventRuntime=nil
+ env.NexoraHubEventRuntime=nil
  config.Event.handoff=nil
  if config.Activities.states then config.Activities.states.event=false end
  local mounted,why=pcall(mount,{env=env,H=_CHLHelpers,config=config,player=player,Window=Window,job=game.JobId,
@@ -24587,7 +24587,7 @@ end
    return state and not state.dead and state.active~=false and not _CHLHelpers.worldPickerVisible()and tostring(world.name or '')~=''
   end,
   context=function()
-   local v=env.ChliseHubVendingRuntime
+   local v=env.NexoraHubVendingRuntime
    local c=v and v.adapter and v.adapter.context
    return c and c.world==world and c.inv and c.Shared and c or nil
   end,
@@ -25057,7 +25057,7 @@ return function(env,H,c,p,id,n,live,beforeDrop,options)
   for _,direction in ipairs({face,-face}) do
    local x=p.x-direction
    if x>=0 and x<world.w and safeStand(x,p.y) then
-    local ok,err=env.ChliseHubFarmRuntime.navigate(x,p.y,ready,false,{avoidPiles=not occupiedStandAllowed(),freshRoute=true})
+    local ok,err=env.NexoraHubFarmRuntime.navigate(x,p.y,ready,false,{avoidPiles=not occupiedStandAllowed(),freshRoute=true})
     if not ready() then return false,'Dihentikan / world berubah' end
     if ok then moved=true;stand={x=x,y=p.y,facing=direction};break end
     why=err
@@ -25078,12 +25078,12 @@ return function(env,H,c,p,id,n,live,beforeDrop,options)
   while ready() and c.inv:count(id)==before and os.clock()<deadline do task.wait(.1) end
   if not ready() then return false,'Drop terputus; periksa hasil sebelum mengulang' end
   if c.inv:count(id)~=before-n then return false,'Jumlah drop belum terkonfirmasi' end
-  env.ChliseHubNoCollectUntil=os.clock()+2
+  env.NexoraHubNoCollectUntil=os.clock()+2
   return true
  end)
  if c.touchesDrop==suppressed then c.touchesDrop=prior end
  if take and world.takeDrop==pausedTake then world.takeDrop=take end
- if env.ChliseHubFarmRuntime.releaseTouch then pcall(env.ChliseHubFarmRuntime.releaseTouch) end
+ if env.NexoraHubFarmRuntime.releaseTouch then pcall(env.NexoraHubFarmRuntime.releaseTouch) end
  if not called then return false,tostring(done) end
  return done,reason
 end
@@ -25130,15 +25130,15 @@ return function(d,r,live)
             return true
         end
         if not live() then return false,'Dihentikan' end
-        local auto=env.ChliseHubAutoExecuteRuntime
+        local auto=env.NexoraHubAutoExecuteRuntime
         if not d.config.AutoExecute or not auto or not auto.queued then
             return false,'Aktifkan Auto Execute Hub sebelum pindah world'
         end
         local ok,reason=r.saveTransfer(name)
         if not ok then return false,reason end
         d.config.LastWorld=name
-        env.ChliseHubReturnTarget=name
-        local enter=env.ChliseHubEnterPreviousWorld
+        env.NexoraHubReturnTarget=name
+        local enter=env.NexoraHubEnterPreviousWorld
         if type(enter)~='function' then return false,'Fungsi pindah world belum tersedia' end
         local entered,err=pcall(enter,name)
         if not entered then return false,tostring(err) end
@@ -25156,7 +25156,7 @@ return function(d,r,live)
         end
         if wait(12) then return true end
         if not live() then return false,'Dihentikan' end
-        local leave=env.ChliseHubLeaveCurrentWorld
+        local leave=env.NexoraHubLeaveCurrentWorld
         if type(leave)~='function' or not leave() then return false,'Menu pindah world belum terbuka' end
         local deadline=os.clock()+8
         while live() and not H.worldPickerVisible() and os.clock()<deadline do task.wait(.1) end
@@ -25170,7 +25170,7 @@ return function(d,r,live)
     function a.move(p)
         if not ready(p.world) then return false,'World berubah sebelum mendekati vending' end
         if world.atTile(p.x,p.y) then return true end
-        local nav=env.ChliseHubFarmRuntime
+        local nav=env.NexoraHubFarmRuntime
         if not nav or not nav.navigate then return false,'Navigator belum siap' end
         local ok,reason=nav.navigate(p.x,p.y,live,false,{avoidPiles=false,freshRoute=true})
         if not live() then return false,'Dihentikan' end
@@ -25180,7 +25180,7 @@ return function(d,r,live)
     function a.refill(id,p)
         if not ready(p.world) or not c.inWorld(p.x,p.y) then return false,'World atau titik tempat stok belum siap' end
         local before=a.count(id)
-        local nav=env.ChliseHubFarmRuntime
+        local nav=env.NexoraHubFarmRuntime
         if not nav or type(nav.collectEventStock)~='function' then return false,'Pengambil stok belum siap' end
         local ok,reason=nav.collectEventStock(id,p,live)
         if not live() then return false,'Dihentikan' end
@@ -25197,10 +25197,10 @@ return function(d,r,live)
         if not before or not before.machine or not before.owner or before.shop or (before.stock>0 and before.id~=id)
             or not ready(p.world) or not world.atTile(p.x,p.y) or not live() then return false,'Vending atau posisi berubah' end
         if a.count(id)<n or n<1 or n>before.capacity-before.stock then return false,'Jumlah stok berubah' end
-        local flight=env.ChliseHubVendingFlight
+        local flight=env.NexoraHubVendingFlight
         if flight and (flight.active or flight.uncertain) and flight.job==game.JobId then return false,'Hasil pengisian sebelumnya belum pasti' end
         flight={active=true,world=p.world,x=p.x,y=p.y,id=id,amount=n,job=game.JobId}
-        env.ChliseHubVendingFlight=flight
+        env.NexoraHubVendingFlight=flight
         r.pending=true
         local carried=a.count(id)
         local called,accepted,reply=pcall(world.vendCall,'stock',p.x,p.y,id,n)
@@ -25235,10 +25235,10 @@ return function(d,r,live)
     end
     local function request(action,p,...)
         if not live() or not ready(p.world) or not world.atTile(p.x,p.y) then return false,'Posisi vending belum siap' end
-        local old=env.ChliseHubVendingFlight
+        local old=env.NexoraHubVendingFlight
         if old and (old.active or old.uncertain) and old.job==game.JobId then return false,'Transaksi sebelumnya belum pasti' end
         local flight={active=true,action=action,world=p.world,x=p.x,y=p.y,job=game.JobId}
-        env.ChliseHubVendingFlight=flight;r.pending=true
+        env.NexoraHubVendingFlight=flight;r.pending=true
         local called,accepted,reply=pcall(world.vendCall,action,p.x,p.y,...)
         flight.active=false;r.pending=false
         if not called or accepted~=true then
@@ -25273,7 +25273,7 @@ return function(d,r,live)
     end
     function a.deliver(p,id,n)
         if not live() or not ready(p.world) or not c.inWorld(p.x,p.y) then return false,'Titik drop belum siap' end
-        local drop=env.ChliseHubDropRuntime
+        local drop=env.NexoraHubDropRuntime
         if not drop or not drop.farmDropTrip then return false,'Auto Drop belum siap' end
         if not drop.deliveryReceiptHook then return false,'Muat ulang hub untuk memperbarui konfirmasi drop' end
         local row=world.fg[p.y]
@@ -25281,7 +25281,7 @@ return function(d,r,live)
         local item=tile and c.Items[tile]
         if not row or (tile~=0 and not (item and item.kind=='seed')) then return false,'Pilih tile kosong atau tanaman, tanpa display box' end
         if type(n)~='number' or n<1 or n~=math.floor(n) or a.count(id)<n then return false,'Jumlah muatan berubah' end
-        local old=env.ChliseHubVendingFlight
+        local old=env.NexoraHubVendingFlight
         if old and (old.active or old.uncertain) and old.job==game.JobId then return false,'Transaksi sebelumnya belum pasti' end
         local function pilesByUid()
             local piles={}
@@ -25292,7 +25292,7 @@ return function(d,r,live)
             return piles
         end
         local flight={active=true,action='drop',world=p.world,x=p.x,y=p.y,job=game.JobId}
-        env.ChliseHubVendingFlight=flight;r.pending=true;r.deliveryActive=true
+        env.NexoraHubVendingFlight=flight;r.pending=true;r.deliveryActive=true
         local before=a.count(id)
         local baseline
         local received={}
@@ -25330,7 +25330,7 @@ return function(d,r,live)
         r.deliveryActive=false;r.pending=false;flight.active=false
         if confirmed then
             flight.confirmation='server-pile'
-            print('[CH VENDING DROP COMPLETE]',p.world,p.x,p.y,'ID',id,'amount',n,'proof',flight.confirmation)
+            print('[NX VENDING DROP COMPLETE]',p.world,p.x,p.y,'ID',id,'amount',n,'proof',flight.confirmation)
             a.report('Drop '..n..' item terkonfirmasi di tujuan')
             return true,n
         end
@@ -25381,7 +25381,7 @@ end)()
 local mountVending=(function()
 return function(d,P,W,createAdapter)
     local env,H,window,config,refs=d.env,d.helpers,d.Window,d.config,d.refs
-    local previous=env.ChliseHubVendingRuntime
+    local previous=env.NexoraHubVendingRuntime
     if previous and previous.destroy then previous.destroy('reload') end
     local http=game:GetService('HttpService')
     local input=game:GetService('UserInputService')
@@ -25397,14 +25397,14 @@ return function(d,P,W,createAdapter)
     local toggleNames={stock='Auto Isi Vending',items='Auto Ambil Item',earnings='Auto Withdraw WL',buy='Auto Buy'}
     local r={enabled=false,workerRunning=false,pending=false,revision=0,status='OFF',saved=saved,cursor={index=1,stage='target'},build='20261125-vending-drop-receipt-57'}
     local disposed=false
-    local owner=env.ChliseHubBootGuard
+    local owner=env.NexoraHubBootGuard
     local connections={}
     local controls={}
-    env.ChliseHubVendingRuntime=r
-    local function alive() return not disposed and env.ChliseHubVendingRuntime==r and env.ChliseHubBootGuard==owner and owner.state~='stopped' end
+    env.NexoraHubVendingRuntime=r
+    local function alive() return not disposed and env.NexoraHubVendingRuntime==r and env.NexoraHubBootGuard==owner and owner.state~='stopped' end
     function r.report(message)
         local nextStatus=tostring(message or 'OFF')
-        if r.status~=nextStatus then print('[CH VENDING STATUS]',nextStatus) end
+        if r.status~=nextStatus then print('[NX VENDING STATUS]',nextStatus) end
         r.status=nextStatus
         if controls.status then pcall(function() controls.status:SetDesc(r.status) end) end
     end
@@ -25416,13 +25416,13 @@ return function(d,P,W,createAdapter)
     end
     function r.clearTransfer()
         r.transferring=false;r.transfer=nil
-        env.ChliseHubVendingTransferPending=nil
+        env.NexoraHubVendingTransferPending=nil
         local ok,err=persist()
         if not ok then error('Gagal menyimpan sesi vending: '..tostring(err)) end
     end
     function r.saveTransfer(to)
         r.transferring=true
-        env.ChliseHubVendingTransferPending=true
+        env.NexoraHubVendingTransferPending=true
         r.transfer={schema=1,userId=d.player.UserId,issued=os.time(),sourceJob=game.JobId,toWorld=to,
             runId=r.runId,settings=r.snapshot,cursor=table.clone(r.cursor)}
         local ok,why=persist()
@@ -25438,25 +25438,25 @@ return function(d,P,W,createAdapter)
     end
     function r.stop(reason,preserve)
         r.enabled=false;r.starting=false;r.revision+=1
-        if r.deliveryActive and env.ChliseHubDropRuntime then pcall(env.ChliseHubDropRuntime.stop) end
+        if r.deliveryActive and env.NexoraHubDropRuntime then pcall(env.NexoraHubDropRuntime.stop) end
         if r.workerRunning then
-            local nav=env.ChliseHubWorldBuilderNav
+            local nav=env.NexoraHubWorldBuilderNav
             if nav and nav.cancel then pcall(nav.cancel) end
-            local farm=env.ChliseHubFarmRuntime
+            local farm=env.NexoraHubFarmRuntime
             if farm and farm.releaseTouch then pcall(farm.releaseTouch) end
         end
         if not preserve then
             r.transfer=nil;r.transferring=false
-            env.ChliseHubVendingTransferPending=nil
+            env.NexoraHubVendingTransferPending=nil
             local ok,err=persist()
-            if not ok then warn('[CH VENDING] Save:',err) end
+            if not ok then warn('[NX VENDING] Save:',err) end
         end
         if r.previousPaused~=nil then config.Paused=r.previousPaused;r.previousPaused=nil end
         if not preserve and H.activities.applyWorld and not H.worldPickerVisible() and config.AppliedWorld~=tostring(refs.world.name or '') then
             pcall(H.activities.applyWorld,tostring(refs.world.name or ''))
         end
         if r.previousReturn~=nil then
-            env.ChliseHubAutoReturnEnabled=r.previousReturn;r.previousReturn=nil
+            env.NexoraHubAutoReturnEnabled=r.previousReturn;r.previousReturn=nil
         end
         toggleOff()
         r.report(tostring(reason or 'OFF')..(r.pending and ' | Menunggu hasil pengisian sebelumnya' or ''))
@@ -25535,11 +25535,11 @@ return function(d,P,W,createAdapter)
         if not panel or not ui then r.cancelPick();r.report('Pemilih native belum siap');return end
         local message=mode=='drop' and 'Pilih tile kosong untuk drop!' or mode=='stock' and 'Pilih tempat stok item!'
             or 'Pilih vending yang mau digunakan!'
-        pickBanner=panel.pickBanner(ui,'ChliseHubVendPick',message,r.cancelPick)
+        pickBanner=panel.pickBanner(ui,'NexoraHubVendPick',message,r.cancelPick)
         pickBanner.set(message);pickBanner.layer.Visible=true
         pickerGui=Instance.new('ScreenGui')
         local menu=pickBanner.layer:FindFirstAncestorOfClass('ScreenGui')
-        pickerGui.Name='ChliseHubVendingPicker';pickerGui.IgnoreGuiInset=true;pickerGui.DisplayOrder=(menu and menu.DisplayOrder or 10)-1;pickerGui.ResetOnSpawn=false
+        pickerGui.Name='NexoraHubVendingPicker';pickerGui.IgnoreGuiInset=true;pickerGui.DisplayOrder=(menu and menu.DisplayOrder or 10)-1;pickerGui.ResetOnSpawn=false
         local hit=Instance.new('TextButton')
         hit.Size=UDim2.fromScale(1,1);hit.BackgroundTransparency=1;hit.Text=''
         hit.Modal=true;hit.Parent=pickerGui
@@ -25555,7 +25555,7 @@ return function(d,P,W,createAdapter)
     r.beginPick=beginPick
     function r.start(resume)
         if not alive() or r.enabled or r.starting then return false end
-        local flight=env.ChliseHubVendingFlight
+        local flight=env.NexoraHubVendingFlight
         if flight and flight.uncertain and flight.job==game.JobId then
             r.report('Hasil pengisian belum pasti; cek vending lalu masuk ulang game sebelum mencoba lagi');toggleOff();return false
         end
@@ -25573,11 +25573,11 @@ return function(d,P,W,createAdapter)
                 r.report('Pilih ulang vending penjual agar item dan harga tersimpan');toggleOff();return false
             end end
         end
-        r.previousPaused=config.Paused;r.previousReturn=env.ChliseHubAutoReturnEnabled
+        r.previousPaused=config.Paused;r.previousReturn=env.NexoraHubAutoReturnEnabled
         r.revision+=1
         local revision=r.revision
         r.starting=true
-        config.Paused=true;env.ChliseHubAutoReturnEnabled=false
+        config.Paused=true;env.NexoraHubAutoReturnEnabled=false
         local suspended,why=pcall(H.activities.suspend,toggleNames[plan.action])
         if not suspended then r.stop('Gagal menjeda aktivitas: '..tostring(why));return false end
         if not alive() or r.revision~=revision then r.starting=false;return false end
@@ -25799,7 +25799,7 @@ return function(d,P,W,createAdapter)
         window:OnClose(closeHandler)
     end
     local marksGui=Instance.new('ScreenGui')
-    marksGui.Name='ChliseHubVendingMarks';marksGui.IgnoreGuiInset=true;marksGui.DisplayOrder=80;marksGui.ResetOnSpawn=false;marksGui.Parent=d.playerGui
+    marksGui.Name='NexoraHubVendingMarks';marksGui.IgnoreGuiInset=true;marksGui.DisplayOrder=80;marksGui.ResetOnSpawn=false;marksGui.Parent=d.playerGui
     local marks={}
     local function drawMarks()
         local c=a.context
@@ -25838,7 +25838,7 @@ return function(d,P,W,createAdapter)
         table.clear(connections)
         if H.activities.adapters.vending==registration then H.activities.adapters.vending=nil end
         if closeHandler and window.CloseHandler==closeHandler then window:OnClose(originalClose) end
-        if env.ChliseHubVendingRuntime==r then env.ChliseHubVendingRuntime=nil end
+        if env.NexoraHubVendingRuntime==r then env.NexoraHubVendingRuntime=nil end
         if window.Tabs.Vending==tab then window.Tabs.Vending=nil;tab.Row:Destroy();tab.Page:Destroy() end
     end
     table.insert(connections,input.InputBegan:Connect(function(event)
@@ -25859,7 +25859,7 @@ return function(d,P,W,createAdapter)
         and type(transfer.toWorld)=='string' and type(transfer.settings)=='table' and type(transfer.cursor)=='table' then
         task.defer(function() if alive() then r.start(transfer) end end)
     else
-        r.transfer=nil;env.ChliseHubVendingTransferPending=nil
+        r.transfer=nil;env.NexoraHubVendingTransferPending=nil
     end
     return r
 end
@@ -25867,10 +25867,10 @@ end
 end)()
 local ok,result=pcall(mountVending,{env=env,helpers=_CHLHelpers,Window=Window,config=config,refs=refs,
  player=player,playerGui=playerGui},VendingPolicy,createVendingWorker(VendingPolicy),createVendingAdapter)
-if not ok then warn("[CH VENDING] Startup:",result) end
+if not ok then warn("[NX VENDING] Startup:",result) end
 if _CHLHelpers.mountShop then
  local mounted,why=pcall(_CHLHelpers.mountShop)
- if not mounted then warn("[CH SHOP] Startup:",why) end
+ if not mounted then warn("[NX SHOP] Startup:",why) end
 end
 end
 
@@ -25927,15 +25927,15 @@ return function(d,P)
  local stored={}
  pcall(function() if isfile(path) then stored=http:JSONDecode(readfile(path)) end end)
  if type(stored)~='table' then stored={} end
- local old=env.ChliseHubSeedSurplusRuntime
+ local old=env.NexoraHubSeedSurplusRuntime
  if old and old.destroy then old.destroy() end
- local owner=env.ChliseHubBootGuard
+ local owner=env.NexoraHubBootGuard
  local r={enabled=stored.enabled==true,keep=100,status='OFF',plan=stored.plan,working=false,useShop=stored.useShop~=false}
  local keep=tonumber(stored.keep)
  if keep and keep%1==0 and keep>=0 and keep<=10000 then r.keep=keep end
- env.ChliseHubSeedSurplusRuntime=r
+ env.NexoraHubSeedSurplusRuntime=r
  local disposed=false
- local function alive() return not disposed and env.ChliseHubSeedSurplusRuntime==r and env.ChliseHubBootGuard==owner and owner.state~='stopped' end
+ local function alive() return not disposed and env.NexoraHubSeedSurplusRuntime==r and env.NexoraHubBootGuard==owner and owner.state~='stopped' end
  local function tr(id,en) return config.Language=='en' and en or id end
  local controls={};r.controls=controls
  local function report(s)
@@ -25955,7 +25955,7 @@ return function(d,P)
  r.customPoint=point(stored.customPoint)
  local function destination()
   if not r.useShop then return point(r.customPoint) end
-  local shop=env.ChliseHubShopRuntime
+  local shop=env.NexoraHubShopRuntime
   return point(shop and shop.saved and shop.saved.dropPoint)
  end
  local function missingDestination()
@@ -25975,14 +25975,14 @@ return function(d,P)
    and table.find({'collect','drop','return','done'},p.stage)~=nil
  end
  if r.plan and not valid(r.plan) then r.plan=nil;report('Catatan pengantaran tidak valid; periksa tas') end
- if not r.plan then env.ChliseHubSeedSurplusTransferPending=nil end
+ if not r.plan then env.NexoraHubSeedSurplusTransferPending=nil end
  local function busy()
-  local shop=env.ChliseHubShopRuntime
-  local vending=env.ChliseHubVendingRuntime
-  local event=env.ChliseHubEventRuntime
-  local surgery=env.ChliseHubSurgeryRuntime
-  return H.worldPickerVisible() or env.ChliseHubReturnMoving or H.activities.restoring or env.ChliseHubBFGTravelActive
-   or env.ChliseHubDirtSupplyPending or env.ChliseHubItemRulesPending or env.ChliseHubWorldTransportPending or env.ChliseHubShopTransferPending or (shop and (shop.working or shop.pending or shop.transferring))
+  local shop=env.NexoraHubShopRuntime
+  local vending=env.NexoraHubVendingRuntime
+  local event=env.NexoraHubEventRuntime
+  local surgery=env.NexoraHubSurgeryRuntime
+  return H.worldPickerVisible() or env.NexoraHubReturnMoving or H.activities.restoring or env.NexoraHubBFGTravelActive
+   or env.NexoraHubDirtSupplyPending or env.NexoraHubItemRulesPending or env.NexoraHubWorldTransportPending or env.NexoraHubShopTransferPending or (shop and (shop.working or shop.pending or shop.transferring))
    or (vending and (vending.enabled or vending.picking or vending.pending or vending.transferring))
    or (event and (event.enabled or event.resuming or event.pending))
    or (surgery and (surgery.active or surgery.pending or surgery.command))
@@ -25990,24 +25990,24 @@ return function(d,P)
  local function release()
   r.working=false;r.transferring=false
   local p=r.plan
-  env.ChliseHubSeedSurplusTransferPending=p and tostring(refs.world.name or ''):upper()~=p.origin.world or nil
+  env.NexoraHubSeedSurplusTransferPending=p and tostring(refs.world.name or ''):upper()~=p.origin.world or nil
   if p and tostring(refs.world.name or ''):upper()==p.origin.world and not H.worldPickerVisible() then
    config.Paused=p.previousPaused==true
-   env.ChliseHubAutoReturnEnabled=p.previousReturn
+   env.NexoraHubAutoReturnEnabled=p.previousReturn
    H.activities.visiting=false;H.activities.nextRetry=nil
    if H.activities.applyWorld and config.AppliedWorld~=tostring(refs.world.name or '') then H.activities.applyWorld(tostring(refs.world.name or '')) end
    if H.activities.restore then H.activities.restore() end
   end
  end
- r.clearTransfer=function() r.transferring=false;env.ChliseHubSeedSurplusTransferPending=nil;persist() end
+ r.clearTransfer=function() r.transferring=false;env.NexoraHubSeedSurplusTransferPending=nil;persist() end
  r.saveTransfer=function(name)
   r.plan.toWorld=name;r.plan.sourceJob=game.JobId;r.plan.issued=os.time()
-  r.transferring=true;env.ChliseHubSeedSurplusTransferPending=true
+  r.transferring=true;env.NexoraHubSeedSurplusTransferPending=true
   local ok,why=pcall(persist);return ok,why
  end
  local function run()
   if not alive() or r.working or busy() or not valid(r.plan) then return false end
-  local vending=env.ChliseHubVendingRuntime
+  local vending=env.NexoraHubVendingRuntime
   if not vending or not vending.createTransferAdapter then report('Pengantar belum siap');return false end
   local p=r.plan
   if p.sent then
@@ -26019,23 +26019,23 @@ return function(d,P)
     for _,slot in pairs(data.slots) do if (slot.id or slot[1])==p.id then count+=slot.n or slot[2] end end
    else count=nil end
    if count~=0 or context.inv:count(p.id)~=0 then
-    env.ChliseHubSeedSurplusTransferPending=nil
+    env.NexoraHubSeedSurplusTransferPending=nil
     report(tr('Hasil drop belum pasti; periksa tas sebelum melanjutkan','Drop result uncertain; check inventory before continuing'));return false
    end
    p.sent=nil;p.stage='return';p.reconciled='server-bag-empty';persist()
   end
   if busy() then return false end
-  if p.destination.world~=p.origin.world and not (config.AutoExecute and env.ChliseHubAutoExecuteRuntime and env.ChliseHubAutoExecuteRuntime.queued) then
+  if p.destination.world~=p.origin.world and not (config.AutoExecute and env.NexoraHubAutoExecuteRuntime and env.NexoraHubAutoExecuteRuntime.queued) then
    report(tr('Aktifkan Auto Execute untuk antar world','Enable Auto Execute for travel between worlds'));return false
   end
   local ok,why=pcall(H.activities.suspend,'Seed Berlebih')
   if not ok then report(why);return false end
-  r.working=true;config.Paused=true;env.ChliseHubAutoReturnEnabled=false
+  r.working=true;config.Paused=true;env.NexoraHubAutoReturnEnabled=false
   local made,a=pcall(vending.createTransferAdapter,r,alive)
   if not made then release();report(tostring(a));return false end
   a.live=alive;a.report=report
   a.checkpoint=function(plan) r.plan=plan;persist() end
-  a.collect=function(plan) return env.ChliseHubFarmRuntime.collectSurplusSeed(plan.id,plan.source,plan.keep,alive) end
+  a.collect=function(plan) return env.NexoraHubFarmRuntime.collectSurplusSeed(plan.id,plan.source,plan.keep,alive) end
   task.spawn(function()
    local called,done,message=pcall(P.run,a,p)
    if not alive() then return end
@@ -26073,10 +26073,10 @@ return function(d,P)
    report(tr('Tujuan sama dengan titik stok seed','Destination matches the seed stock point'));return false
   end
   r.plan={origin={world=name,x=math.floor(state.x),y=math.floor(state.y-.475)},source=source,destination=target,
-   id=id,keep=r.keep,amount=0,stage='collect',previousPaused=config.Paused==true,previousReturn=env.ChliseHubAutoReturnEnabled==true}
+   id=id,keep=r.keep,amount=0,stage='collect',previousPaused=config.Paused==true,previousReturn=env.NexoraHubAutoReturnEnabled==true}
   persist();return run()
  end
- local group=env.ChliseHubPremiumRotationTab:Section({Title='Seed Berlebih',Box=true,Opened=false})
+ local group=env.NexoraHubPremiumRotationTab:Section({Title='Seed Berlebih',Box=true,Opened=false})
  group:Input({Title='Sisakan di Titik Drop',Value=tostring(r.keep),Callback=function(value)
   if r.working or r.plan then report(tr('Selesaikan pengantaran dahulu','Finish the delivery first'));return end
   local n=tonumber(value)
@@ -26113,8 +26113,8 @@ return function(d,P)
  function r.destroy()
   if disposed then return end
   local ok,why=pcall(persist);disposed=true
-  if not ok then warn('[CH SEED SURPLUS]',why) end
-  if env.ChliseHubSeedSurplusRuntime==r then env.ChliseHubSeedSurplusRuntime=nil end
+  if not ok then warn('[NX SEED SURPLUS]',why) end
+  if env.NexoraHubSeedSurplusRuntime==r then env.NexoraHubSeedSurplusRuntime=nil end
  end
  local last=0
  local watcher=game:GetService('RunService').Heartbeat:Connect(function()
@@ -26126,14 +26126,14 @@ return function(d,P)
  local destroy=r.destroy
  r.destroy=function() connection:Disconnect();watcher:Disconnect();destroy() end
  if r.plan then
-  env.ChliseHubSeedSurplusTransferPending=true
+  env.NexoraHubSeedSurplusTransferPending=true
   task.defer(function() if alive() then run() end end)
  end
  return r
 end
 end)()
  local ok,why=pcall(mount,{env=env,helpers=_CHLHelpers,config=config,refs=refs,Window=Window,player=player},policy)
- if not ok then warn('[CH SEED SURPLUS] Startup:',why) end
+ if not ok then warn('[NX SEED SURPLUS] Startup:',why) end
 end
 
 -- Box worker shares native permissions, punch and the existing bounded navigator.
@@ -26351,7 +26351,7 @@ return P
 return function(d,P)
     local task=d.task or task
     local env,H,world,db,config=d.env,d.H,d.world,d.db,d.config
-    local old=env.ChliseHubWorkerRuntime
+    local old=env.NexoraHubWorkerRuntime
     if old and old.cleanupKeybind then old.cleanupKeybind() end
     if old and old.stop then old.stop('reload') end
     config.PNB=config.PNB or {}
@@ -26362,7 +26362,7 @@ return function(d,P)
     config.PNB.workerBreakSpeed=r.breakSpeed
     r.breakMode=config.PNB.workerBreakMode=='Bergantian' and 'Bergantian' or 'Selesaikan per tile'
     config.PNB.workerBreakMode=r.breakMode
-    env.ChliseHubWorkerRuntime=r
+    env.NexoraHubWorkerRuntime=r
         local en=config.Language=='en'
     local function tr(id,english) return en and english or id end
     local tab=d.Window:Tab({Title=tr('Pekerja','Worker'),Icon='hard-hat'})
@@ -26377,7 +26377,7 @@ return function(d,P)
         message=text
         if status then status:SetDesc(text) end
         if text~=lastReport and (not r.active or os.clock()-lastReportAt>2) then
-            print('[CH WORKER]',text);lastReport=text;lastReportAt=os.clock()
+            print('[NX WORKER]',text);lastReport=text;lastReportAt=os.clock()
         end
     end
     local function update()
@@ -26392,7 +26392,7 @@ return function(d,P)
         r.active=false;r.revision+=1
         if navOwned then
             navOwned=false
-            local nav=env.ChliseHubWorldBuilderNav
+            local nav=env.NexoraHubWorldBuilderNav
             if nav and nav.cancel then pcall(nav.cancel) end
         end
         if not (multi and multi.active) then
@@ -26428,11 +26428,11 @@ return function(d,P)
             r.stop(tr('Tidak ada box HL dengan block yang boleh di-break.','No HL boxes with permitted blocks to break.'));return
         end
         r.detectedHL=point;update()
-        if occupied() or env.ChliseHubMovementOwner then
+        if occupied() or env.NexoraHubMovementOwner then
             r.stop(tr('Matikan otomatisasi lain dahulu.','Turn off other automation first.'));return
         end
         local punch=H.detectNativePunch()
-        local nav=env.ChliseHubWorldBuilderNav
+        local nav=env.NexoraHubWorldBuilderNav
         if type(punch)~='function' or not nav or type(nav.walk)~='function' or (nav.busy and nav.busy()) then
             r.stop(tr('Punch/navigator belum tersedia.','Punch/navigation unavailable.'));return
         end
@@ -26440,7 +26440,7 @@ return function(d,P)
         r.breakCursor=nil;r.breakFocus=nil
         local run,fg,key=r.revision,world.fg,name()
         local function live()
-            return r.active and r.revision==run and env.ChliseHubWorkerRuntime==r
+            return r.active and r.revision==run and env.NexoraHubWorkerRuntime==r
                 and world.fg==fg and name()==key and not H.worldPickerVisible()
                 and P.current(world,db,bounds)
         end
@@ -26453,7 +26453,7 @@ return function(d,P)
             return id,P.allowed(world,x,y,item),layer
         end
         local function reach(s,x,y)
-            local physics=env.ChliseHubDirectPhysics
+            local physics=env.NexoraHubDirectPhysics
             return P.inReach(s,x,y,P.punchRange(physics),physics and physics.H or .95)
         end
         local function stand(x,y)
@@ -26497,7 +26497,7 @@ return function(d,P)
                     local workRow=nil
                     local targetScore=math.huge
                     local targetOnFloor=false
-                    local physics=env.ChliseHubDirectPhysics
+                    local physics=env.NexoraHubDirectPhysics
                     local range,height=P.punchRange(physics),physics and physics.H or .95
                     local lane=P.workLane(s,bounds,stand)
                     local reachable={}
@@ -26561,7 +26561,7 @@ return function(d,P)
                             if not advance(true) then return end
                             continue
                         end
-                        local physics=env.ChliseHubDirectPhysics
+                        local physics=env.NexoraHubDirectPhysics
                         local goals=P.goals(target,targets,s,bounds,P.punchRange(physics),
                             physics and physics.H or .95,stand,stationReady)
                         local reached=false
@@ -26590,7 +26590,7 @@ return function(d,P)
                         end
                         if not reached then
                             blocked[target.y*world.w+target.x]=true
-                            local p=env.ChliseHubDirectPhysics
+                            local p=env.NexoraHubDirectPhysics
                             local cap=H.workerJump.capability(p,db,{JUMP=19.8997487421324,GRAV=55})
                             r.lastNavigationReason=tr('Jalur buntu ke ','No native route to ')..'X'..target.x..' Y'..target.y
                                 ..tr(' | Batas naik ',' | Maximum rise ')..string.format('%.1f',cap.rise)
@@ -26700,7 +26700,7 @@ return function(d,r,group,startWork,report,tr,W)
  local function name()return tostring(rawget(world,'name')or ''):upper()end
  local token
  local function clearTransfer(keep)
-  if token and env.ChliseHubWorkerWorldTravel==token then env.ChliseHubWorkerWorldTravel=nil end
+  if token and env.NexoraHubWorkerWorldTravel==token then env.NexoraHubWorkerWorldTravel=nil end
   token=nil
   if not keep then config.Activities.workerTransfer=nil end
  end
@@ -26715,15 +26715,15 @@ return function(d,r,group,startWork,report,tr,W)
    if A.applyWorld then A.applyWorld(target)end
    return true
   end
-  token={};env.ChliseHubWorkerWorldTravel=token
+  token={};env.NexoraHubWorkerWorldTravel=token
   A.archive()
   config.Activities.world=target;config.Activities.states.worker=true
   config.Activities.workerTransfer={from=name(),to=target,expiresAt=os.time()+300}
-  config.LastWorld=target;env.ChliseHubReturnTarget=target
+  config.LastWorld=target;env.NexoraHubReturnTarget=target
   local saved,why=config.save(true)
   if saved==false then clearTransfer(false);return false,why end
   local oldFG=world.fg
-  local enter,leave=env.ChliseHubEnterPreviousWorld,env.ChliseHubLeaveCurrentWorld
+  local enter,leave=env.NexoraHubEnterPreviousWorld,env.NexoraHubLeaveCurrentWorld
   if type(enter)~='function'or type(leave)~='function'then return false,tr('Menu world belum tersedia','World menu unavailable')end
   if not H.worldPickerVisible()then
    local ok,left=pcall(leave)
@@ -26758,7 +26758,7 @@ return function(d,r,group,startWork,report,tr,W)
  end
  local multi=W.new({task=task,save=function()return config.save(true)end,
   ready=function()
-   local auto=env.ChliseHubAutoExecuteRuntime
+   local auto=env.NexoraHubAutoExecuteRuntime
    if not config.AutoReturn or not config.AutoExecute or not auto or not auto.queued then
     return false,tr('Aktifkan Auto Return dan Auto Execute Hub untuk Multi World Worker.','Enable Auto Return and Auto Execute Hub for Multi World Worker.')
    end
@@ -26816,7 +26816,7 @@ end
     end
     local function start(resume)
         if multi.enabled() then
-            if not resume and (occupied() or env.ChliseHubMovementOwner) then
+            if not resume and (occupied() or env.NexoraHubMovementOwner) then
                 report(tr('Matikan otomatisasi lain dahulu.','Turn off other automation first.'));return false
             end
             return multi.start(resume)
@@ -26926,16 +26926,16 @@ return function(d)
     local env,config=d.env,d.config
     local task=d.task or task
     local now=d.now or os.clock
-    local old=env.ChliseHubChatRuntime
+    local old=env.NexoraHubChatRuntime
     if old and old.stop then old.stop('reload') end
     config.Chat=type(config.Chat)=='table' and config.Chat or {}
     local cfg=config.Chat
     cfg.message=type(cfg.message)=='string' and cfg.message or ''
     cfg.interval=math.clamp(math.floor(tonumber(cfg.interval) or 10),1,10)
-    local lock=env.ChliseHubChatSendLock or {busy=false}
-    env.ChliseHubChatSendLock=lock
+    local lock=env.NexoraHubChatSendLock or {busy=false}
+    env.NexoraHubChatSendLock=lock
     local r={active=false,revision=0,sent=0,status='OFF'}
-    env.ChliseHubChatRuntime=r
+    env.NexoraHubChatRuntime=r
     local function tr(id,en) return config.Language=='en' and en or id end
     local tab=d.Window:Tab({Title='Auto Chat',Icon='messages-square'})
     local group=tab:Section({Title='Auto Chat',Box=true,Opened=true})
@@ -26958,7 +26958,7 @@ return function(d)
         report('OFF'..(reason and (' | '..tostring(reason)) or ''))
     end
     function r.step()
-        if not r.active or env.ChliseHubChatRuntime~=r then return end
+        if not r.active or env.NexoraHubChatRuntime~=r then return end
         local text,why=message()
         if not text then r.stop(why);return end
         if lock.busy then report(tr('Menunggu pengiriman sebelumnya.','Waiting for the previous send.'));return end
@@ -26985,7 +26985,7 @@ return function(d)
         report(tr('Mengirim...','Sending...'))
         local ok,sent,err=pcall(d.send,target,text)
         if lock.owner==token then lock.busy=false;lock.owner=nil end
-        if not r.active or r.revision~=revision or env.ChliseHubChatRuntime~=r then return end
+        if not r.active or r.revision~=revision or env.NexoraHubChatRuntime~=r then return end
         r.nextAt=now()+cfg.interval
         if not ok or sent~=true then
             r.nextAt=now()+math.max(30,cfg.interval)
@@ -27009,7 +27009,7 @@ return function(d)
         local ok,err=pcall(r.step)
         if not ok then r.stop(tostring(err));return false end
         task.spawn(function()
-            while r.active and r.revision==run and env.ChliseHubChatRuntime==r do
+            while r.active and r.revision==run and env.NexoraHubChatRuntime==r do
                 task.wait(.25)
                 if not r.active or r.revision~=run then break end
                 local ok,err=pcall(r.step)
@@ -27103,7 +27103,7 @@ do
     local group=tab:Section({Title="Bahasa"})
     local status=group:Paragraph({Title="Bahasa aktif",Desc=config.Language=="en" and "English" or "Bahasa Indonesia"})
     group:Dropdown({Title="Pilih Bahasa",
-        Desc="Bahasa antarmuka ChliseHub. Perubahan langsung berlaku dan disimpan.",
+        Desc="Bahasa antarmuka NexoraHub. Perubahan langsung berlaku dan disimpan.",
         Values={"Bahasa Indonesia","English"},Value=config.Language=="en" and "English" or "Bahasa Indonesia",
         Callback=function(value)
             if type(value)=="table" then value=value.Value or value[1] end
@@ -27139,7 +27139,7 @@ return function(d,P,makeDisplay,displayPolicy,makeTransfer)
  local normal,black,white=tr('Normal','Normal'),tr('Hitam','Black'),tr('Putih','White')
  group:Dropdown({Title=tr('Layar saat di World','Screen in World'),Values={normal,black,white},
   Value=config.Display.screen=='black'and black or config.Display.screen=='white'and white or normal,
-  Desc=tr('Otomatis ditampilkan saat masuk world. Menu world dan ChliseHub tetap tersedia.','Applies automatically inside a world. World picker and ChliseHub stay available.'),
+  Desc=tr('Otomatis ditampilkan saat masuk world. Menu world dan NexoraHub tetap tersedia.','Applies automatically inside a world. World picker and NexoraHub stay available.'),
   Callback=function(value)
    if mounting then return end;if type(value)=='table'then value=value.Value or value[1]end
    if value~=normal and value~=black and value~=white then return end
@@ -27178,7 +27178,7 @@ end)()
         local display=(function()
 return function(d,makePolicy)
  local env,H,world,config=d.env,d.H,d.world,d.config
- local previous=env.ChliseHubDisplayRuntime
+ local previous=env.NexoraHubDisplayRuntime
  if previous and previous.destroy then previous.destroy()end
  local cfg=config.Display
  local connections,records={},setmetatable({},{__mode='k'})
@@ -27196,7 +27196,7 @@ return function(d,makePolicy)
    backdrop=type(p.backdrop)=='table'and isGui(p.backdrop.parent)and p.backdrop.parent or backdrop
    fx=type(p.particles)=='table'and isGui(p.particles.parent)and p.particles.parent or fx
   end
-  local binding=env.ChliseHubGrowlockNative
+  local binding=env.NexoraHubGrowlockNative
   if not backdrop and binding and binding.context.world==world then
    for _,v in pairs(binding.globals)do
     if type(v)=='table'and isGui(rawget(v,'skyFrame'))and isGui(rawget(v,'parent'))then
@@ -27226,7 +27226,7 @@ return function(d,makePolicy)
  end
  discover()
  local cover=Instance.new('ScreenGui')
- cover.Name='ChliseHubWorldCover';cover.IgnoreGuiInset=true;cover.ResetOnSpawn=false
+ cover.Name='NexoraHubWorldCover';cover.IgnoreGuiInset=true;cover.ResetOnSpawn=false
  local gameGui=d.playerGui:FindFirstChild('GameGui')
  cover.DisplayOrder=gameGui and gameGui.DisplayOrder+1 or 1
  if d.Window.Gui:IsA('ScreenGui')then cover.DisplayOrder=math.min(cover.DisplayOrder,d.Window.Gui.DisplayOrder-1)end
@@ -27284,20 +27284,20 @@ return function(d,makePolicy)
    and s and s.active~=false and not s.dead
   local ok,why=pcall(policy.update,inWorld==true)
   updating=false
-  if not ok then warn('[CH DISPLAY]',why)end
+  if not ok then warn('[NX DISPLAY]',why)end
  end
  function r.destroy()
   if dead then return end;dead=true
   for _,c in ipairs(connections)do c:Disconnect()end
   if lowConnection then lowConnection:Disconnect();lowConnection=nil end
   policy.destroy();cover:Destroy()
-  if env.ChliseHubDisplayRuntime==r then env.ChliseHubDisplayRuntime=nil end
+  if env.NexoraHubDisplayRuntime==r then env.NexoraHubDisplayRuntime=nil end
  end
  connections[#connections+1]=game:GetService('RunService').Heartbeat:Connect(function()
   if os.clock()-last<.5 then return end;last=os.clock();r.update()
  end)
  connections[#connections+1]=d.Window.Gui.Destroying:Connect(r.destroy)
- env.ChliseHubDisplayRuntime=r;r.update()
+ env.NexoraHubDisplayRuntime=r;r.update()
  return r
 end
 
@@ -27343,7 +27343,7 @@ return function(d,P)
  function r.export()
   assert(type(readfile)=='function'and type(writefile)=='function','Executor file API unavailable')
   assert(config.save(true),'Config belum dapat disimpan; tunggu aktivitas transfer selesai')
-  local raw={format='ChliseHubConfig',version=1,game=game.GameId,main=read(config.Path),extras={}}
+  local raw={format='NexoraHubConfig',version=1,game=game.GameId,main=read(config.Path),extras={}}
   for id in pairs(P.extraKeys)do local ok,value=pcall(read,path(id));if ok then raw.extras[id]=value end end
   local clean=P.clean(raw,game.GameId)
   local text=http:JSONEncode(clean)
@@ -27389,9 +27389,9 @@ _CHLHelpers.applyStatusLayout()
 
 print("")
 print("====================================")
-print(" CHLISEHUB V68 SMART WALK + COLLECT 5x5 READY")
+print(" NEXORAHUB V68 SMART WALK + COLLECT 5x5 READY")
 print("====================================")
--- Confirmed close owns only this ChliseHub session.
+-- Confirmed close owns only this NexoraHub session.
 do
  local P=(function()
 local P={}
@@ -27538,7 +27538,7 @@ return function(d,P)
  local env,H,config,refs,window=d.env,d.H,d.config,d.refs,d.window
  local http=game:GetService('HttpService')
  local path='ChliseHub/world_transport_'..d.player.UserId..'.json'
- local old=env.ChliseHubWorldTransport
+ local old=env.NexoraHubWorldTransport
  if old and old.destroy then old.destroy('reload')end
  local saved={};pcall(function()if isfile(path)then saved=http:JSONDecode(readfile(path))end end)
  if type(saved)~='table'then saved={}end
@@ -27572,12 +27572,12 @@ return function(d,P)
   end
   return raw
  end
- local owner=env.ChliseHubBootGuard
+ local owner=env.NexoraHubBootGuard
  local r={enabled=false,wanted=saved.enabled==true,revision=0,source=point(saved.source),target=point(saved.target),
   mode=saved.mode=='limited'and 'limited'or 'all',amount=math.clamp(math.floor(tonumber(saved.amount)or 200),1,100000000),plan=plan(saved.plan)}
- env.ChliseHubWorldTransport=r
+ env.NexoraHubWorldTransport=r
  local disposed=false;local initializing=true;local controls={};r.controls=controls
- local function alive()return not disposed and env.ChliseHubWorldTransport==r and env.ChliseHubBootGuard==owner and owner.state~='stopped'end
+ local function alive()return not disposed and env.NexoraHubWorldTransport==r and env.NexoraHubBootGuard==owner and owner.state~='stopped'end
  local function tr(id,en)return config.Language=='en'and en or id end
  local function persist()
   if not isfolder('ChliseHub')then makefolder('ChliseHub')end
@@ -27619,14 +27619,14 @@ return function(d,P)
   if not preserve then r.wanted=false end
   r.revision+=1;r.enabled=false;r.working=false
   unhook();r.beforeDeliverySend=nil;r.allowOccupiedDropStand=nil
-  local farm=env.ChliseHubFarmRuntime
+  local farm=env.NexoraHubFarmRuntime
   if farm and farm.releaseTouch then pcall(farm.releaseTouch)end
-  local nav=env.ChliseHubWorldBuilderNav;if nav and nav.cancel then pcall(nav.cancel)end
-  if r.deliveryActive and env.ChliseHubDropRuntime then pcall(env.ChliseHubDropRuntime.stop)end
+  local nav=env.NexoraHubWorldBuilderNav;if nav and nav.cancel then pcall(nav.cancel)end
+  if r.deliveryActive and env.NexoraHubDropRuntime then pcall(env.NexoraHubDropRuntime.stop)end
   if r.previousPaused~=nil then config.Paused=r.previousPaused;r.previousPaused=nil end
-  if r.previousReturn~=nil then env.ChliseHubAutoReturnEnabled=r.previousReturn;r.previousReturn=nil end
+  if r.previousReturn~=nil then env.NexoraHubAutoReturnEnabled=r.previousReturn;r.previousReturn=nil end
   r.transferring=false
-  if not preserve then env.ChliseHubWorldTransportPending=nil end
+  if not preserve then env.NexoraHubWorldTransportPending=nil end
   if controls.toggle then controls.toggle:Set(r.wanted==true,false)end
   if not preserve then pcall(persist)end
   report(reason or 'OFF')
@@ -27665,10 +27665,10 @@ return function(d,P)
   if name==''or H.worldPickerVisible()then report(tr('Masuk world dahulu','Enter a world first'));return end
   local s=H.getState()
   if s and(s.dead or s.active==false)then report(tr('Karakter belum siap','Character is not ready'));return end
-  local vending=env.ChliseHubVendingRuntime
+  local vending=env.NexoraHubVendingRuntime
   local c=vending and vending.adapter and vending.adapter.context
   if not c or c.world~=refs.world then
-   local physics=env.ChliseHubDirectPhysics
+   local physics=env.NexoraHubDirectPhysics
    c=physics and physics.world==refs.world and physics or nil
   end
   local x,y
@@ -27704,7 +27704,7 @@ return function(d,P)
  end
  function r.saveTransfer(name)
   r.transferring=true;r.transfer={toWorld=name};r.plan.toWorld=name;r.plan.issued=os.time()
-  env.ChliseHubWorldTransportPending=true
+  env.NexoraHubWorldTransportPending=true
   local ok,why=pcall(persist);return ok,why
  end
  function r.start()
@@ -27714,18 +27714,18 @@ return function(d,P)
   local from,to=current and current.source or r.source,current and current.target or r.target
   if not from or not to then report(tr('Simpan sumber dan tujuan dahulu','Save source and destination first'));return false end
   if from.world==to.world and from.x==to.x and from.y==to.y then report(tr('Sumber dan tujuan harus berbeda','Source and destination must differ'));return false end
-  local v=env.ChliseHubVendingRuntime
+  local v=env.NexoraHubVendingRuntime
   if not v or not v.createTransferAdapter then report(tr('Pengantar belum siap','Transport adapter unavailable'));return false end
-  local shop=env.ChliseHubShopRuntime
-  local flight=env.ChliseHubVendingFlight
-  if (env.ChliseHubMassing and env.ChliseHubMassing.enabled) or env.ChliseHubDirtSupplyPending or env.ChliseHubItemRulesPending or env.ChliseHubVendingTransferPending or env.ChliseHubShopTransferPending or env.ChliseHubSeedSurplusTransferPending
+  local shop=env.NexoraHubShopRuntime
+  local flight=env.NexoraHubVendingFlight
+  if (env.NexoraHubMassing and env.NexoraHubMassing.enabled) or env.NexoraHubDirtSupplyPending or env.NexoraHubItemRulesPending or env.NexoraHubVendingTransferPending or env.NexoraHubShopTransferPending or env.NexoraHubSeedSurplusTransferPending
    or v.pending or(shop and shop.pending)or(flight and flight.active and flight.job==game.JobId)then
    report(tr('Selesaikan transaksi atau pengantaran lain dahulu','Finish the other transaction or delivery first'));return false
   end
-  if from.world~=to.world and not(config.AutoExecute and env.ChliseHubAutoExecuteRuntime and env.ChliseHubAutoExecuteRuntime.queued)then report(tr('Aktifkan Auto Execute Hub untuk antar world','Enable Auto Execute Hub for travel between worlds'));return false end
+  if from.world~=to.world and not(config.AutoExecute and env.NexoraHubAutoExecuteRuntime and env.NexoraHubAutoExecuteRuntime.queued)then report(tr('Aktifkan Auto Execute Hub untuk antar world','Enable Auto Execute Hub for travel between worlds'));return false end
   H.activities.suspend('World to World')
-  r.previousPaused=config.Paused;r.previousReturn=env.ChliseHubAutoReturnEnabled
-  config.Paused=true;env.ChliseHubAutoReturnEnabled=false
+  r.previousPaused=config.Paused;r.previousReturn=env.NexoraHubAutoReturnEnabled
+  config.Paused=true;env.NexoraHubAutoReturnEnabled=false
   r.revision+=1;local revision=r.revision
   r.enabled=true;r.wanted=true;r.working=true
   local function live()return alive()and r.enabled and r.revision==revision end
@@ -27749,7 +27749,7 @@ return function(d,P)
   local displayDelivery=(function()
 return _CHLHelpers.makeDisplayDelivery
   end)()({a=a,r=r,world=refs.world,H={release=function()
-   local nav=env.ChliseHubFarmRuntime
+   local nav=env.NexoraHubFarmRuntime
    if nav and nav.releaseTouch then nav.releaseTouch()end
   end},canStandOnPiles=function()return refs.world.takeDrop==pickupBlock end,guard=pickupGuard,now=os.clock,wait=task.wait})
   local installTransactions=(function()
@@ -27871,7 +27871,7 @@ end
   installTransactions({a=a,r=r,world=refs.world,H=H,take=rawTake,display=displayDelivery,
    blocked=function()return refs.world.takeDrop==pickupBlock end,
    clearFlight=function(point)
-    local f=env.ChliseHubVendingFlight
+    local f=env.NexoraHubVendingFlight
     if f and not f.active and f.action=='drop'and f.job==game.JobId and f.world==point.world and f.x==point.x and f.y==point.y then
      f.uncertain=nil;f.confirmation='server-and-delivery-proof'
     end
@@ -28053,7 +28053,7 @@ end
    if p.pending and p.pending.displaySource then return source.reconcile(p)end
    return reconcile(p)
   end
-  controls.toggle:Set(true,false);env.ChliseHubWorldTransportPending=true
+  controls.toggle:Set(true,false);env.NexoraHubWorldTransportPending=true
   task.spawn(function()
    local called,done,why=pcall(function()
     if not r.plan or r.plan.stage=='done'then
@@ -28108,7 +28108,7 @@ end
  local function resume()
   if resumeWorker then resumeWorker.cancel()end
   r.wanted=true
-  env.ChliseHubWorldTransportPending=true
+  env.NexoraHubWorldTransportPending=true
   controls.toggle:Set(true,false)
   persist()
   resumeWorker=makeResume({alive=alive,wanted=function()return r.wanted end,
@@ -28116,7 +28116,7 @@ end
     if H.worldPickerVisible()then return false,tr('Menunggu masuk world','Waiting to enter the world')end
     local body=H.getState()
     if not body or body.dead or body.active==false or not refs.world.fg then return false,tr('Menunggu data world dan karakter','Waiting for world and character data')end
-    local nav=env.ChliseHubFarmRuntime
+    local nav=env.NexoraHubFarmRuntime
     if not nav or not nav.navigate then return false,tr('Menunggu navigator','Waiting for navigator')end
     return true
    end,
@@ -28139,18 +28139,18 @@ end
  local connection
  function r.destroy(reason)
   if disposed then return end
-  local preserve=r.wanted and (reason=='reload'or reason=='teleport'or r.transferring or env.ChliseHubBootGuard~=owner)
+  local preserve=r.wanted and (reason=='reload'or reason=='teleport'or r.transferring or env.NexoraHubBootGuard~=owner)
   if resumeWorker then resumeWorker.cancel()end
   r.stop(reason or 'reload',preserve);disposed=true
   if connection then connection:Disconnect()end
   if H.activities.adapters.worldTransport==registration then H.activities.adapters.worldTransport=nil end
-  if env.ChliseHubWorldTransport==r then env.ChliseHubWorldTransport=nil end
+  if env.NexoraHubWorldTransport==r then env.NexoraHubWorldTransport=nil end
   if window.Tabs['World to World']==tab then window.Tabs['World to World']=nil;tab.Row:Destroy();tab.Page:Destroy()end
  end
  connection=window.Gui.Destroying:Connect(function()r.destroy('teleport')end)
  if saved.enabled and r.plan then task.defer(function()if alive()then resume()end end)
  elseif saved.enabled then
-  r.wanted=false;env.ChliseHubWorldTransportPending=nil
+  r.wanted=false;env.NexoraHubWorldTransportPending=nil
   report(tr('Catatan WTW tidak valid; periksa muatan sebelum mulai','Invalid WTW record; inspect cargo before starting'))
   controls.toggle:Set(false,false)
  end
@@ -28159,7 +28159,7 @@ end
 
  end)()
  local ok,why=pcall(mount,{env=env,H=_CHLHelpers,refs=refs,config=config,window=Window,player=player},P)
- if not ok then warn('[CH WORLD TO WORLD]',why)end
+ if not ok then warn('[NX WORLD TO WORLD]',why)end
 end
 
 
@@ -28308,8 +28308,8 @@ return function(d,P)
  local env,H,config,world=d.env,d.H,d.config,d.refs.world
  local http=game:GetService('HttpService')
  local path='ChliseHub/dirt_supply_'..d.player.UserId..'.json'
- local owner=env.ChliseHubBootGuard
- local old=env.ChliseHubDirtSupply;if old and old.destroy then old.destroy()end
+ local owner=env.NexoraHubBootGuard
+ local old=env.NexoraHubDirtSupply;if old and old.destroy then old.destroy()end
  local stored={};pcall(function()if isfile(path)then stored=http:JSONDecode(readfile(path))end end)
  if type(stored)~='table'then stored={}end
  local used={}
@@ -28334,9 +28334,9 @@ return function(d,P)
  if stored.schema~=2 and r.plan and(r.plan.stage=='mine'or r.plan.stage=='return')then
   r.source=r.source or r.plan.source;r.sourceSweep=r.sourceSweep or r.plan.sweep
  end
- env.ChliseHubDirtSupply=r
+ env.NexoraHubDirtSupply=r
  local disposed=false
- local function alive()return not disposed and env.ChliseHubDirtSupply==r and env.ChliseHubBootGuard==owner and owner.state~='stopped'end
+ local function alive()return not disposed and env.NexoraHubDirtSupply==r and env.NexoraHubBootGuard==owner and owner.state~='stopped'end
  local function save()
   if not isfolder('ChliseHub')then makefolder('ChliseHub')end
   writefile(path,http:JSONEncode({schema=2,used=r.used,source=r.source,sourceSweep=r.sourceSweep,plan=r.plan,homeCycle=r.homeCycle}))
@@ -28345,7 +28345,7 @@ return function(d,P)
  local function display(on,text)
   r.status=text or r.status
   if displayedOn==on and displayedText==r.status then return end
-  local b=env.ChliseHubWorldBuilder
+  local b=env.NexoraHubWorldBuilder
   if b and b.supplyStatus then
    b.supplyStatus(on,r.status);displayedOn,displayedText=on,r.status
   end
@@ -28359,7 +28359,7 @@ return function(d,P)
  function r.saveTransfer(target)
   if not r.plan then return false,'Supply OFF'end
   r.plan.toWorld=target;r.transferring=true;r.transfer={toWorld=target}
-  env.ChliseHubDirtSupplyPending=true;env.ChliseHubReturnTarget=target
+  env.NexoraHubDirtSupplyPending=true;env.NexoraHubReturnTarget=target
   local ok,why=pcall(save);return ok,why
  end
  function r.localInputs()
@@ -28374,21 +28374,21 @@ return function(d,P)
   origin={world=name,x=origin.x,y=origin.y}
   if not H.activities.save()then return false,'Progres Dirt Farm belum tersimpan'end
   r.used[origin.world]=true
-  r.plan={stage='seek',userId=d.player.UserId,origin=table.clone(origin),previousPaused=config.Paused==true,previousReturn=env.ChliseHubAutoReturnEnabled==true}
+  r.plan={stage='seek',userId=d.player.UserId,origin=table.clone(origin),previousPaused=config.Paused==true,previousReturn=env.NexoraHubAutoReturnEnabled==true}
   local ok,why=pcall(save);if not ok then r.plan=nil;return false,tostring(why)end
-  env.ChliseHubDirtSupplyPending=true
+  env.NexoraHubDirtSupplyPending=true
   H.activities.suspend('Dirt Supply')
-  local auto=env.ChliseHubAutoExecuteRuntime
+  local auto=env.NexoraHubAutoExecuteRuntime
   config.Paused=config.AutoExecute and auto and auto.queued and true or r.plan.previousPaused==true
-  env.ChliseHubAutoReturnEnabled=false
+  env.NexoraHubAutoReturnEnabled=false
   display(true,r.source and 'Dirt Farm | Melanjutkan world bahan '..r.source or 'Dirt Farm | Mencari world baru 10–15 huruf')
   return false,'Dirt Supply dimulai; progres lantai disimpan'
  end
  function r.cancel()
   r.revision+=1
   local previous=r.plan;r.plan=nil;r.homeCycle=nil
-  env.ChliseHubDirtSupplyPending=nil;r.transferring=false;r.transfer=nil
-  if previous then config.Paused=previous.previousPaused==true;env.ChliseHubAutoReturnEnabled=previous.previousReturn==true end
+  env.NexoraHubDirtSupplyPending=nil;r.transferring=false;r.transfer=nil
+  if previous then config.Paused=previous.previousPaused==true;env.NexoraHubAutoReturnEnabled=previous.previousReturn==true end
   H.activities.visiting=false
   save();display(false,'Dirt Farm OFF | perjalanan bahan dihentikan')
  end
@@ -28425,7 +28425,7 @@ return function(d,P)
    lastProgress=os.clock();misses={};pulse.reset()
    return false,'Menunggu rute / hasil Dirt; world bahan tetap disimpan'
   end
-  local confirm=math.clamp(tonumber(env.ChliseHubDirtConfirmMs)or 450,100,800)
+  local confirm=math.clamp(tonumber(env.NexoraHubDirtConfirmMs)or 450,100,800)
   local action,target=pulse.advance(world.fg,os.clock(),confirm)
   if action=='wait'then return true end
   if action=='select'then
@@ -28468,7 +28468,7 @@ return function(d,P)
    c.facing=best.x+.5>=s.x and 1 or -1
    local hit,why=H.punchVisual(c.hit,best.x,best.y)
    if not hit then return false,tostring(why)end
-   pulse.sent(os.clock(),math.clamp(tonumber(env.ChliseHubDirtBreakMs)or 180,140,600));return true
+   pulse.sent(os.clock(),math.clamp(tonumber(env.NexoraHubDirtBreakMs)or 180,140,600));return true
   end
   local options={}
   for y=math.max(0,target.y-math.ceil(range)),math.min(world.h-2,target.y+1)do
@@ -28492,14 +28492,14 @@ return function(d,P)
  local inventoryWorld,inventoryFG,inventoryAt=nil,nil,-math.huge
  local function tick()
   if not alive()or not r.plan or r.working or (d.paused and d.paused())then return end
-  local auto=env.ChliseHubAutoExecuteRuntime
+  local auto=env.NexoraHubAutoExecuteRuntime
   if not config.AutoExecute or not auto or not auto.queued then r.report('Menunggu Auto Execute diaktifkan');return end
-  local v=env.ChliseHubVendingRuntime
+  local v=env.NexoraHubVendingRuntime
   if not v or not v.createTransferAdapter then r.report('Menunggu pengantar native');return end
   r.working=true
   local revision=r.revision
   local function live()return alive()and r.plan~=nil and revision==r.revision and not(d.paused and d.paused())end
-  env.ChliseHubDirtSupplyPending=true;config.Paused=true;env.ChliseHubAutoReturnEnabled=false
+  env.NexoraHubDirtSupplyPending=true;config.Paused=true;env.NexoraHubAutoReturnEnabled=false
   display(true)
   local ok,why=pcall(function()
    local a=v.createTransferAdapter(r,live)
@@ -28524,8 +28524,8 @@ return function(d,P)
     complete=function(p)
      r.homeCycle=a.context.inv:count(3)>0 and p.origin.world or nil;r.plan=nil;r.transfer=nil;r.transferring=false
      save()
-     env.ChliseHubDirtSupplyPending=nil
-     config.Paused=p.previousPaused==true;env.ChliseHubAutoReturnEnabled=p.previousReturn==true
+     env.NexoraHubDirtSupplyPending=nil
+     config.Paused=p.previousPaused==true;env.NexoraHubAutoReturnEnabled=p.previousReturn==true
      H.activities.visiting=false;H.activities.nextRetry=nil
      if H.activities.applyWorld and config.AppliedWorld~=world.name then H.activities.applyWorld(world.name)end
      if H.activities.restore then H.activities.restore('dirt-supply')end
@@ -28537,9 +28537,9 @@ return function(d,P)
   if not ok and alive()then r.report('Menunggu pemulihan: '..tostring(why))end
  end
  function r.destroy()disposed=true;r.revision+=1;pcall(save)end
- if r.plan then env.ChliseHubDirtSupplyPending=true;display(true,'Dirt Farm | Memulihkan perjalanan bahan')
+ if r.plan then env.NexoraHubDirtSupplyPending=true;display(true,'Dirt Farm | Memulihkan perjalanan bahan')
  elseif type(stored.plan)=='table'then
-  env.ChliseHubDirtSupplyPending=true;display(true,'Dirt Farm | Catatan perjalanan tidak valid; OFF untuk membatalkan')
+  env.NexoraHubDirtSupplyPending=true;display(true,'Dirt Farm | Catatan perjalanan tidak valid; OFF untuk membatalkan')
  end
  task.spawn(function()while alive()do task.wait(r.plan and r.plan.stage=='mine'and .02 or .5);tick()end end)
  return r
@@ -28570,7 +28570,7 @@ return function()
 end
 
  end)()(),paused=function()return guardPaused end},P)
- if not ok then warn('[CH DIRT SUPPLY]',why)end
+ if not ok then warn('[NX DIRT SUPPLY]',why)end
 end
 
 do
@@ -28650,7 +28650,7 @@ return function(d,P,makeDisplay,makeCatalog)
  local path='ChliseHub/item_rules_'..d.player.UserId..'.json'
  local saved={}
  pcall(function()if files.isfile(path)then saved=http:JSONDecode(files.readfile(path))end end)
- local old=env.ChliseHubItemRules
+ local old=env.NexoraHubItemRules
  if old and old.destroy then old.destroy('reload')end
  local settings=P.settings(saved,db)
  local catalog=makeCatalog(db)
@@ -28661,11 +28661,11 @@ return function(d,P,makeDisplay,makeCatalog)
  end
  local r={enabled=settings.enabled,rules=settings.rules,point=settings.point,revision=0,working=false,status='OFF'}
  if type(saved)=='table'and P.valid(saved.plan)and saved.plan.userId==d.player.UserId then r.plan=saved.plan end
- local owner=env.ChliseHubBootGuard
- env.ChliseHubItemRules=r
+ local owner=env.NexoraHubBootGuard
+ env.NexoraHubItemRules=r
  local disposed,initializing=false,true
  local controls={};r.controls=controls
- local function alive()return not disposed and env.ChliseHubItemRules==r and env.ChliseHubBootGuard==owner and owner.state~='stopped'end
+ local function alive()return not disposed and env.NexoraHubItemRules==r and env.NexoraHubBootGuard==owner and owner.state~='stopped'end
  local function tr(id,en)return config.Language=='en'and en or id end
  local function name()return tostring(world.name or ''):upper()end
  local function report(id,en)
@@ -28683,14 +28683,14 @@ return function(d,P,makeDisplay,makeCatalog)
  end
  local function release(p)
   r.working=false;r.pending=false;r.transferring=false
-  local farm=env.ChliseHubFarmRuntime;if farm and farm.releaseTouch then pcall(farm.releaseTouch)end
+  local farm=env.NexoraHubFarmRuntime;if farm and farm.releaseTouch then pcall(farm.releaseTouch)end
   if p and name()==p.origin.world and not H.worldPickerVisible()then
-   config.Paused=p.previousPaused==true;env.ChliseHubAutoReturnEnabled=p.previousReturn
-   env.ChliseHubItemRulesPending=nil
+   config.Paused=p.previousPaused==true;env.NexoraHubAutoReturnEnabled=p.previousReturn
+   env.NexoraHubItemRulesPending=nil
    H.activities.visiting=false;H.activities.nextRetry=nil
    if H.activities.applyWorld and config.AppliedWorld~=world.name then pcall(H.activities.applyWorld,world.name)end
    if H.activities.restore then pcall(H.activities.restore)end
-  elseif p then env.ChliseHubItemRulesPending=true end
+  elseif p then env.NexoraHubItemRulesPending=true end
  end
  function r.clearTransfer()
   r.transferring=false;r.transfer=nil
@@ -28699,32 +28699,32 @@ return function(d,P,makeDisplay,makeCatalog)
  end
  function r.saveTransfer(target)
   r.plan.toWorld=target;r.plan.issued=os.time();r.transferring=true;r.transfer={toWorld=target}
-  env.ChliseHubItemRulesPending=true;env.ChliseHubReturnTarget=target
+  env.NexoraHubItemRulesPending=true;env.NexoraHubReturnTarget=target
   local ok,why=pcall(persist);return ok,why
  end
  local function busy()
   if d.paused and d.paused()then return 'Penjaga sedang menjeda aktivitas','Guard is pausing activities' end
-  local names={ChliseHubWorldTransport='World to World',ChliseHubShopRuntime='Auto Buy Shop',ChliseHubSeedSurplusRuntime='Seed Berlebih',ChliseHubVendingRuntime='Vending'}
-  for _,key in ipairs({'ChliseHubWorldTransport','ChliseHubShopRuntime','ChliseHubSeedSurplusRuntime','ChliseHubVendingRuntime'})do
+  local names={NexoraHubWorldTransport='World to World',NexoraHubShopRuntime='Auto Buy Shop',NexoraHubSeedSurplusRuntime='Seed Berlebih',NexoraHubVendingRuntime='Vending'}
+  for _,key in ipairs({'NexoraHubWorldTransport','NexoraHubShopRuntime','NexoraHubSeedSurplusRuntime','NexoraHubVendingRuntime'})do
    local other=env[key]
-   if other and (other.working or other.pending or other.transferring or (key=='ChliseHubWorldTransport'and other.enabled))then return 'Menunggu '..names[key]..' selesai','Waiting for '..names[key] end
+   if other and (other.working or other.pending or other.transferring or (key=='NexoraHubWorldTransport'and other.enabled))then return 'Menunggu '..names[key]..' selesai','Waiting for '..names[key] end
   end
-  local event,surgery=env.ChliseHubEventRuntime,env.ChliseHubSurgeryRuntime
+  local event,surgery=env.NexoraHubEventRuntime,env.NexoraHubSurgeryRuntime
   if (event and (event.enabled or event.pending or event.resuming))or (surgery and (surgery.active or surgery.pending or surgery.command))then return 'Menunggu Event / Surgery selesai','Waiting for Event / Surgery' end
-  if env.ChliseHubWorkerWorldTravel or env.ChliseHubBFGTravelActive then return 'Menunggu perjalanan Worker / BFG','Waiting for Worker / BFG travel' end
+  if env.NexoraHubWorkerWorldTravel or env.NexoraHubBFGTravelActive then return 'Menunggu perjalanan Worker / BFG','Waiting for Worker / BFG travel' end
   if H.worldPickerVisible()then return 'Menunggu masuk world','Waiting to enter a world' end
-  if env.ChliseHubReturnMoving or H.activities.restoring then return 'Menunggu Auto Return selesai','Waiting for Auto Return' end
-  if H.activities.externalOwner and H.activities.externalOwner()and not env.ChliseHubItemRulesPending then return 'Menunggu aktivitas lain melepas karakter','Waiting for another activity to release the character' end
+  if env.NexoraHubReturnMoving or H.activities.restoring then return 'Menunggu Auto Return selesai','Waiting for Auto Return' end
+  if H.activities.externalOwner and H.activities.externalOwner()and not env.NexoraHubItemRulesPending then return 'Menunggu aktivitas lain melepas karakter','Waiting for another activity to release the character' end
  end
  local function protected()
   local ids={}
-  local massing=env.ChliseHubMassing
+  local massing=env.NexoraHubMassing
   if massing and massing.wanted and massing.settings then
    local m=massing.settings;if m.a then ids[m.a]=true end;if m.b then ids[m.b]=true end
   end
-  local rotation=env.ChliseHubPremiumRotation
+  local rotation=env.NexoraHubPremiumRotation
   if rotation then if rotation.seed then ids[rotation.seed]=true end;if rotation.block then ids[rotation.block]=true end end
-  local farm=env.ChliseHubFarmRuntime
+  local farm=env.NexoraHubFarmRuntime
   local seed=farm and farm.seedId and farm.seedId()
   if seed then ids[seed]=true;if db[seed-1]then ids[seed-1]=true end end
   return ids
@@ -28733,7 +28733,7 @@ return function(d,P,makeDisplay,makeCatalog)
   if not alive()or not r.enabled or r.working then return end
   local waiting,english=busy()
   if waiting then report(waiting,english);return end
-  local vending=env.ChliseHubVendingRuntime
+  local vending=env.NexoraHubVendingRuntime
   if not vending or type(vending.createTransferAdapter)~='function'then report('Menunggu pengantar native','Waiting for native transport');return end
   if not r.plan then
    local id,action=P.next(allowedRules(r.rules),H.countItem,protected())
@@ -28754,7 +28754,7 @@ return function(d,P,makeDisplay,makeCatalog)
     report('Titik drop harus terpisah dari posisi kerja','Drop point must differ from the work position');return
    end
    r.plan={id=id,action=action,amount=200,stage='action',origin=origin,destination=action=='drop'and table.clone(r.point)or nil,
-    userId=d.player.UserId,previousPaused=config.Paused==true,previousReturn=env.ChliseHubAutoReturnEnabled==true}
+    userId=d.player.UserId,previousPaused=config.Paused==true,previousReturn=env.NexoraHubAutoReturnEnabled==true}
   end
   local p=r.plan
   if p.stage=='action'and not p.pending and not catalog.allowed[p.id]then
@@ -28763,7 +28763,7 @@ return function(d,P,makeDisplay,makeCatalog)
   if p.stage~='done'and p.action=='drop'and p.origin.world==p.destination.world and p.origin.x==p.destination.x and p.origin.y==p.destination.y then
    report('Tujuan sama dengan posisi kerja; pilih titik drop terpisah','Destination matches the work position; choose a separate drop point');return
   end
-  if p.action=='drop'and p.origin.world~=p.destination.world and not (config.AutoExecute and env.ChliseHubAutoExecuteRuntime and env.ChliseHubAutoExecuteRuntime.queued)then
+  if p.action=='drop'and p.origin.world~=p.destination.world and not (config.AutoExecute and env.NexoraHubAutoExecuteRuntime and env.NexoraHubAutoExecuteRuntime.queued)then
    report('Aktifkan Auto Execute untuk drop beda world','Enable Auto Execute for delivery to another world');return
   end
   if protected()[p.id]and not p.pending and p.stage=='action'then report('Seed/block utama rotasi dilindungi','Main rotation seed/block is protected');return end
@@ -28778,7 +28778,7 @@ return function(d,P,makeDisplay,makeCatalog)
   end
   r.working=true;r.revision+=1
   local revision=r.revision
-  config.Paused=true;env.ChliseHubAutoReturnEnabled=false;env.ChliseHubItemRulesPending=true
+  config.Paused=true;env.NexoraHubAutoReturnEnabled=false;env.NexoraHubItemRulesPending=true
   local function live()return alive()and r.enabled and r.revision==revision and not (d.paused and d.paused())end
   local made,a=pcall(vending.createTransferAdapter,r,live)
   if not made then release(p);report(tostring(a));return end
@@ -28865,7 +28865,7 @@ return function(d,P,makeDisplay,makeCatalog)
    persist()
   end)
  end
- local tab=env.ChliseHubPNBTab or d.Window:Tab({Title='PNB',Icon='hammer'})
+ local tab=env.NexoraHubPNBTab or d.Window:Tab({Title='PNB',Icon='hammer'})
  local group=tab:Section({Title=tr('Drop Tambahan','Extra Drops'),Box=true,Opened=false})
  group:Paragraph({Title=tr('Aturan Saat Penuh','Rules for Full Stacks'),Desc=tr('Proses 200 item pilihan secara otomatis dan berulang. Seed/block utama rotasi dilindungi.','Repeatedly process 200 of your selected items. Main rotation seeds/blocks are protected.')})
  local selectedIds,selectedAction={},'drop'
@@ -28953,7 +28953,7 @@ return function(d,P,makeDisplay,makeCatalog)
   if disposed then return end
   r.revision+=1;release(r.plan);pcall(persist);disposed=true
   if r.connection then r.connection:Disconnect()end
-  if env.ChliseHubItemRules==r then env.ChliseHubItemRules=nil end
+  if env.NexoraHubItemRules==r then env.NexoraHubItemRules=nil end
  end
  r.connection=d.Window.Gui.Destroying:Connect(function()r.destroy('reload')end)
  task.spawn(function()
@@ -28992,7 +28992,7 @@ return function(db)
 end
 
 end)())
- if not ok then warn('[CH ITEM RULES]',why)end
+ if not ok then warn('[NX ITEM RULES]',why)end
 end
 
 do
@@ -29045,7 +29045,7 @@ end)()
 return function(d)
  local env,H,world,db=d.env,d.H,d.refs.world,d.db
  local function context()
-  local c=env.ChliseHubDirectPhysics
+  local c=env.NexoraHubDirectPhysics
   if type(c)~='table'or c.world~=world or type(c.spliceAt)~='function'or type(c.plantSeed)~='function'
    or type(c.treeRipe)~='function'or type(c.trees)~='table'or type(c.hit)~='function'then return nil,'Native TreesGrow belum siap'end
   return c
@@ -29061,7 +29061,7 @@ return function(d)
  end
  local function bind()
   local c,why=context();if not c then return nil,why end
-  local farm=env.ChliseHubFarmRuntime
+  local farm=env.NexoraHubFarmRuntime
   if not farm or type(farm.approachEventNPC)~='function'then return nil,'Navigator Farm belum siap'end
   local api={}
   function api.inventory()
@@ -29117,14 +29117,14 @@ return function(d,P)
  local saved={enabled=false,settings=table.clone(defaults),pending=nil}
  pcall(function()if files.isfile(path)then saved=http:JSONDecode(files.readfile(path))end end)
  if type(saved)~='table'then saved={enabled=false,settings=table.clone(defaults),pending=nil}end
- local previous=env.ChliseHubMassing
+ local previous=env.NexoraHubMassing
  if previous and previous.destroy then previous.destroy()end
  local r={enabled=false,working=false,native=nil,connection=nil,wanted=saved.enabled==true,settings=type(saved.settings)=='table'and saved.settings or table.clone(defaults),pending=saved.pending,revision=0}
- env.ChliseHubMassing=r
- local owner=env.ChliseHubBootGuard
+ env.NexoraHubMassing=r
+ local owner=env.NexoraHubBootGuard
  local disposed,initializing=false,true
  local controls={status=nil,result=nil,area=nil,toggle=nil};r.controls=controls
- local function alive()return not disposed and env.ChliseHubMassing==r and env.ChliseHubBootGuard==owner and owner.state~='stopped'end
+ local function alive()return not disposed and env.NexoraHubMassing==r and env.NexoraHubBootGuard==owner and owner.state~='stopped'end
  local function tr(id,en)return config.Language=='en'and en or id end
  local function report(id,en)
   r.status=en and tr(id,en)or tostring(id)
@@ -29137,7 +29137,7 @@ return function(d,P)
  local function name()return tostring(world.name or ''):upper()end
  local function busy(starting)
   if d.paused and d.paused()then return true end
-  if H.worldPickerVisible()or (H.activities.restoring and not (starting and H.activities.replaying))or env.ChliseHubReturnMoving then return true end
+  if H.worldPickerVisible()or (H.activities.restoring and not (starting and H.activities.replaying))or env.NexoraHubReturnMoving then return true end
   if H.activities.externalOwner and H.activities.externalOwner()and not r.working then return true end
   for key,a in pairs(H.activities.adapters)do
    if key~='massing'and a.running and a.running()then return true end
@@ -29150,7 +29150,7 @@ return function(d,P)
  end
  local function release()
   r.working=false
-  local farm=env.ChliseHubFarmRuntime;if farm and farm.releaseTouch then pcall(farm.releaseTouch)end
+  local farm=env.NexoraHubFarmRuntime;if farm and farm.releaseTouch then pcall(farm.releaseTouch)end
  end
  function r.stop(reason)
   r.enabled=false;r.revision+=1
@@ -29217,7 +29217,7 @@ return function(d,P)
    local bag=inventory()
    local state=H.getState();if not state or state.dead then return end
    local action,reason=P.choose(r.settings,cells(),bag,state.x,state.y-.475)
-   local farm=env.ChliseHubFarmRuntime
+   local farm=env.NexoraHubFarmRuntime
    if not action then
     local status={complete=tr('Target pohon selesai','Tree target completed'),full=tr('Hasil penuh 200; menunggu aturan Drop Tambahan Drop/Recycle','Result stack full; waiting for Extra Drops rules'),
      growing=tr('Menunggu tanaman hasil tumbuh','Waiting for result crops to grow'),missing=tr('Seed A/B kurang atau mencapai cadangan','Seed A/B missing or at reserve'),
@@ -29268,7 +29268,7 @@ return function(d,P)
   release()
   if not ok then r.blocked=true;report(tostring(why))end
  end
- local group=(env.ChliseHubPNBTab or d.Window:Tab({Title='PNB',Icon='hammer'})):Section({Title=tr('Massing — Splice Langsung','Massing — Direct Splice'),Box=true,Opened=false})
+ local group=(env.NexoraHubPNBTab or d.Window:Tab({Title='PNB',Icon='hammer'})):Section({Title=tr('Massing — Splice Langsung','Massing — Direct Splice'),Box=true,Opened=false})
  group:Paragraph({Title=tr('Tanaman Lama Ikut Diperiksa','Existing Crops Included'),Desc=tr('Pilih seed A/B; hasil dibaca dari resep game. Tanaman dasar matang dipanen dahulu karena tidak bisa di-splice. Tanaman lain tetap aman. Atur Drop/Recycle hasil penuh melalui Drop Tambahan.','Select seeds A/B; the result comes from game recipes. Mature base crops are harvested before replanting. Other crops are preserved. Configure full-stack Drop/Recycle in Extra Drops.')})
  local function edit()
   if r.enabled or r.working or r.pending then report('Stop dan selesaikan catatan aksi dahulu','Stop and resolve the pending action first');return false end
@@ -29341,7 +29341,7 @@ return function(d,P)
   if disposed then return end
   r.enabled=false;r.revision+=1;release();pcall(save);disposed=true
   if r.connection then r.connection:Disconnect()end
-  if env.ChliseHubMassing==r then env.ChliseHubMassing=nil end
+  if env.NexoraHubMassing==r then env.NexoraHubMassing=nil end
  end
  r.connection=d.Window.Gui.Destroying:Connect(r.destroy)
  task.spawn(function()
@@ -29357,13 +29357,13 @@ end)()
   d.bind,d.recipe=native(d)
   return mount(d,P)
  end)
- if not ok then warn('[CH MASSING]',why)end
+ if not ok then warn('[NX MASSING]',why)end
 end
 
 do
-    local owner=env.ChliseHubBootGuard
+    local owner=env.NexoraHubBootGuard
     Window:OnClose(function()
-        if env.ChliseHubWindow~=Window or env.ChliseHubBootGuard~=owner then return end
+        if env.NexoraHubWindow~=Window or env.NexoraHubBootGuard~=owner then return end
         if owner and owner.state=="stopped" then return end
         local failures={}
         local function cleanup(name,fn)
@@ -29373,54 +29373,54 @@ do
         end
         _CHLHelpers.activities.clear()
         if not config.Paused then cleanup("save config",function() config.save(true) end) end
-        if env.ChliseHubAutoExecuteRuntime then cleanup("Auto Execute",env.ChliseHubAutoExecuteRuntime.stop) end
-        if env.ChliseHubDisplayRuntime then cleanup("Display",env.ChliseHubDisplayRuntime.destroy)end
+        if env.NexoraHubAutoExecuteRuntime then cleanup("Auto Execute",env.NexoraHubAutoExecuteRuntime.stop) end
+        if env.NexoraHubDisplayRuntime then cleanup("Display",env.NexoraHubDisplayRuntime.destroy)end
         config.Paused=true
-        env.ChliseHubConfig=nil
-        env.ChliseHubAntiAfkEnabled=false
-        env.ChliseHubAutoReturnEnabled=false
-        for _,name in ipairs({"ChliseHubBFGRuntime","ChliseHubWorldBuilder","ChliseHubWorldAction","ChliseHubWorkerRuntime","ChliseHubChatRuntime",
-            "ChliseHubCalendarRuntime","ChliseHubEventRuntime","ChliseHubPremiumRotation","ChliseHubFarmRuntime","ChliseHubDropRuntime","ChliseHubNameSpoof","ChliseHubSurgeryRuntime",
-            "ChliseHubMassing","ChliseHubDirtSupply","ChliseHubItemRules","ChliseHubGuardRuntime","ChliseHubScanRuntime","ChliseHubLanguageRuntime","ChliseHubVendingRuntime","ChliseHubShopRuntime","ChliseHubWorldTransport"}) do
+        env.NexoraHubConfig=nil
+        env.NexoraHubAntiAfkEnabled=false
+        env.NexoraHubAutoReturnEnabled=false
+        for _,name in ipairs({"NexoraHubBFGRuntime","NexoraHubWorldBuilder","NexoraHubWorldAction","NexoraHubWorkerRuntime","NexoraHubChatRuntime",
+            "NexoraHubCalendarRuntime","NexoraHubEventRuntime","NexoraHubPremiumRotation","NexoraHubFarmRuntime","NexoraHubDropRuntime","NexoraHubNameSpoof","NexoraHubSurgeryRuntime",
+            "NexoraHubMassing","NexoraHubDirtSupply","NexoraHubItemRules","NexoraHubGuardRuntime","NexoraHubScanRuntime","NexoraHubLanguageRuntime","NexoraHubVendingRuntime","NexoraHubShopRuntime","NexoraHubWorldTransport"}) do
             local runtime=env[name]
             if type(runtime)=="table" then cleanup(name,runtime.stop) end
         end
-        local nav=env.ChliseHubWorldBuilderNav
+        local nav=env.NexoraHubWorldBuilderNav
         if type(nav)=="table" then cleanup("movement",nav.cancel) end
         cleanup("Auto Place",_CHLHelpers.stopAuto)
         cleanup("Auto Collect",_CHLHelpers.stopCollect)
         cleanup("Auto Break",_CHLHelpers.breakStop)
-        env.ChliseHubGridStop=true
-        for _,name in ipairs({"ChliseHubGridToken","ChliseHubCollectGeneration",
-            "ChliseHubBreakGeneration","ChliseHubFarmGeneration","ChliseHubDropGeneration",
-            "ChliseHubGuardGeneration","ChliseHubReturnRevision"}) do
+        env.NexoraHubGridStop=true
+        for _,name in ipairs({"NexoraHubGridToken","NexoraHubCollectGeneration",
+            "NexoraHubBreakGeneration","NexoraHubFarmGeneration","NexoraHubDropGeneration",
+            "NexoraHubGuardGeneration","NexoraHubReturnRevision"}) do
             env[name]=(env[name] or 0)+1
         end
-        env.ChliseHubNameSpoof=nil
-        env.ChliseHubReturnMoving=false
-        env.ChliseHubMovementOwner=nil
+        env.NexoraHubNameSpoof=nil
+        env.NexoraHubReturnMoving=false
+        env.NexoraHubMovementOwner=nil
         guardPaused=false;dropPause=false
-        for _,name in ipairs({"ChliseHubAfkConnection","ChliseHubWorldClosedConnection"}) do
+        for _,name in ipairs({"NexoraHubAfkConnection","NexoraHubWorldClosedConnection"}) do
             local connection=env[name]
             if connection then
                 cleanup(name,function() connection:Disconnect() end)
                 env[name]=nil
             end
         end
-        for _,name in ipairs({"ChliseHubGridUI","ChliseHubBreakGridUI","ChliseHubCollectPriorityUI"}) do
+        for _,name in ipairs({"NexoraHubGridUI","NexoraHubBreakGridUI","NexoraHubCollectPriorityUI"}) do
             local popup=env[name]
             if popup then cleanup(name,function() popup:Destroy() end) end
         end
         if owner then owner.state="stopped";owner.window=nil end
-        if #failures>0 then warn("[CH SHUTDOWN] Optional cleanup: "..table.concat(failures,"\n")) end
+        if #failures>0 then warn("[NX SHUTDOWN] Optional cleanup: "..table.concat(failures,"\n")) end
     end)
 end
 
 -- GO TO WIDGET: small floating world jump outside the main panel.
 do
-    local previous=env.ChliseHubGoTo
+    local previous=env.NexoraHubGoTo
     if type(previous)=="table" and type(previous.stop)=="function" then pcall(previous.stop) end
-    local owner=env.ChliseHubBootGuard
+    local owner=env.NexoraHubBootGuard
     local http=game:GetService("HttpService")
     local UIS=game:GetService("UserInputService")
     local path="ChliseHub/goto_"..player.UserId..".json"
@@ -29445,11 +29445,11 @@ do
         end)
     end
     local G={active=true,connections={}}
-    env.ChliseHubGoTo=G
+    env.NexoraHubGoTo=G
     local C={bg=Color3.fromRGB(14,14,14),stroke=Color3.fromRGB(255,122,0),text=Color3.fromRGB(255,255,255),
         dim=Color3.fromRGB(225,225,225),go=Color3.fromRGB(255,122,0),field=Color3.fromRGB(8,8,8)}
     local gui=Instance.new("ScreenGui")
-    gui.Name="ChliseHubGoTo"
+    gui.Name="NexoraHubGoTo"
     gui.ResetOnSpawn=false
     gui.DisplayOrder=100004
     gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
@@ -29612,11 +29612,11 @@ do
         busy=true
         box.Text=name
         state.world=name;save()
-        config.LastWorld=name;env.ChliseHubReturnTarget=name
+        config.LastWorld=name;env.NexoraHubReturnTarget=name
         if type(config.save)=="function" then pcall(config.save,true) end
         status("Masuk "..name.."...",30)
         task.spawn(function()
-            local enter=env.ChliseHubEnterPreviousWorld
+            local enter=env.NexoraHubEnterPreviousWorld
             local function arrived(seconds)
                 local deadline=os.clock()+seconds
                 while G.active and os.clock()<deadline do
@@ -29629,7 +29629,7 @@ do
             local ok=arrived(10)
             if not ok and G.active then
                 status("Lewat menu world...",20)
-                local leave=env.ChliseHubLeaveCurrentWorld
+                local leave=env.NexoraHubLeaveCurrentWorld
                 if not _CHLHelpers.worldPickerVisible() and type(leave)=="function" then pcall(leave) end
                 local deadline=os.clock()+8
                 while G.active and os.clock()<deadline and not _CHLHelpers.worldPickerVisible() do task.wait(0.2) end
@@ -29638,7 +29638,7 @@ do
             end
             busy=false
             if G.active then status(ok and ("Di "..name) or ("Gagal masuk "..name),4) end
-            print("[CH GO TO]",name,ok and "OK" or "FAILED")
+            print("[NX GO TO]",name,ok and "OK" or "FAILED")
         end)
     end
     table.insert(G.connections,go.Activated:Connect(function() goTo(box.Text) end))
@@ -29697,10 +29697,10 @@ do
         G.active=false
         for _,c in ipairs(G.connections) do pcall(function() c:Disconnect() end) end
         pcall(function() gui:Destroy() end)
-        if env.ChliseHubGoTo==G then env.ChliseHubGoTo=nil end
+        if env.NexoraHubGoTo==G then env.NexoraHubGoTo=nil end
     end
     task.spawn(function()
-        while G.active and env.ChliseHubGoTo==G and env.ChliseHubBootGuard==owner
+        while G.active and env.NexoraHubGoTo==G and env.NexoraHubBootGuard==owner
             and not (owner and owner.state=="stopped") and gui.Parent do
             local cw=currentWorld()
             if cw and cw~=G.lastSeen then
@@ -29719,17 +29719,17 @@ do
         end
         if G.active then G.stop() end
     end)
-    print("[CH GO TO] ready | last world",state.world~="" and state.world or "-")
+    print("[NX GO TO] ready | last world",state.world~="" and state.world or "-")
 end
 
 _CHLHelpers.notifyStep("Auto Place / Break / Collect UI", true, "kontrol siap, fitur belum diuji")
-_CHLHelpers.notifyStep("ChliseHub "..env.ChliseHubDisplayVersion.." startup", true)
+_CHLHelpers.notifyStep("NexoraHub "..env.NexoraHubDisplayVersion.." startup", true)
 do
-    local guard = env.ChliseHubBootGuard
-    if type(guard)=="table" and guard.version==env.ChliseHubDisplayVersion then
+    local guard = env.NexoraHubBootGuard
+    if type(guard)=="table" and guard.version==env.NexoraHubDisplayVersion then
         guard.state="ready"
         guard.window=Window
-        print("[CHLISEHUB]",env.ChliseHubDisplayVersion,"READY | single-instance | PHASE FARM + AUTO DROP")
+        print("[NEXORAHUB]",env.NexoraHubDisplayVersion,"READY | single-instance | PHASE FARM + AUTO DROP")
     end
 end
 _CHLHelpers.hideStartupStatus()

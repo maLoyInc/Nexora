@@ -1,4 +1,4 @@
--- ChliseHub presentation adapter. Feature callbacks stay owned by Main.lua.
+-- NexoraHub presentation adapter. Feature callbacks stay owned by Main.lua.
 local UI = {}
 local arrangeRows=(function()
 return function(records)
@@ -81,18 +81,18 @@ local function assets()
     images = {}
     local asset = getcustomasset or getsynasset
     if type(asset) ~= "function" or type(writefile) ~= "function" then
-        warn("[ChliseUI] Custom image API unavailable; using built-in fallback icons")
+        warn("[NexoraUI] Custom image API unavailable; using built-in fallback icons")
         return images
     end
     for name,data in pairs({Logo=logoData,Atlas=atlasData}) do
         local ok,result = pcall(function()
-            local path = "chlise-ui-orange1-"..name..".png"
+            local path = "nexora-ui-orange1-"..name..".png"
             if type(isfile) ~= "function" or not isfile(path) then
                 writefile(path,decode(data))
             end
             return asset(path)
         end)
-        if ok then images[name]=result else warn("[ChliseUI] Image:",result) end
+        if ok then images[name]=result else warn("[NexoraUI] Image:",result) end
     end
     return images
 end
@@ -149,7 +149,7 @@ local function premiumAtlas()
  local asset=getcustomasset or getsynasset
  if type(asset)~="function" or type(writefile)~="function" then return nil end
  local ok,result=pcall(function()
- local path="chlise-tabs-orange1.png"
+ local path="nexora-tabs-orange1.png"
  if type(isfile)~="function" or not isfile(path) then writefile(path,decode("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")) end
  return asset(path)
  end)
@@ -195,7 +195,7 @@ end
 local function callback(options,...)
     if type(options.Callback)=="function" then
         local ok,err = pcall(options.Callback,...)
-        if not ok then warn("[ChliseUI] "..tostring(options.Title)..":",err) end
+        if not ok then warn("[NexoraUI] "..tostring(options.Title)..":",err) end
     end
 end
 local function logo(parent,size)
@@ -215,7 +215,7 @@ function UI:CreateWindow(options)
     local player=Players.LocalPlayer
     local parent=player:WaitForChild("PlayerGui")
     pcall(function() parent=game:GetService("CoreGui") end)
-    local gui=new("ScreenGui",{Name="ChliseHubCustomUI",ResetOnSpawn=false,
+    local gui=new("ScreenGui",{Name="NexoraHubCustomUI",ResetOnSpawn=false,
         IgnoreGuiInset=false,ZIndexBehavior=Enum.ZIndexBehavior.Sibling,DisplayOrder=90})
     local mounted=pcall(function() gui.Parent=parent end)
     if not mounted then gui.Parent=player:WaitForChild("PlayerGui") end
@@ -263,10 +263,10 @@ function UI:CreateWindow(options)
     window.UIElements.Main=main
     local header=new("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,58)},main)
     local mark=logo(header,34); mark.Position=UDim2.fromOffset(18,12)
-    local heading=text(header,options.Title or "ChliseHub",22,{Position=UDim2.fromOffset(64,0),
+    local heading=text(header,options.Title or "NexoraHub",22,{Position=UDim2.fromOffset(64,0),
         Size=UDim2.fromOffset(148,58),Font=Enum.Font.GothamBold})
     local env=type(getgenv)=="function" and getgenv() or _G
-    local version=text(header,env.ChliseHubDisplayVersion or "",12,{
+    local version=text(header,env.NexoraHubDisplayVersion or "",12,{
         Position=UDim2.fromOffset(190,17),Size=UDim2.fromOffset(62,24),
         BackgroundTransparency=1,TextColor3=Color3.fromRGB(215,215,215),
         Font=Enum.Font.GothamBold,TextXAlignment=Enum.TextXAlignment.Left})
@@ -300,7 +300,7 @@ function UI:CreateWindow(options)
         Position=UDim2.fromOffset(204,58),Size=UDim2.new(0,1,1,-58)},main)
     local content=new("Frame",{Name="Content",BackgroundTransparency=1,
         Position=UDim2.fromOffset(205,58),Size=UDim2.new(1,-205,1,-58)},main)
-    local restore=button(gui,"",{Name="OpenChliseHub",BackgroundTransparency=1,
+    local restore=button(gui,"",{Name="OpenNexoraHub",BackgroundTransparency=1,
         Position=UDim2.fromOffset(18,110),Size=UDim2.fromOffset(56,56),Visible=false})
     restore.Parent=bounds
     local restoreMark=logo(restore,48);restoreMark.Position=UDim2.fromOffset(4,4)
@@ -417,9 +417,9 @@ function UI:CreateWindow(options)
             Size=UDim2.new(1,-24,1,-24),BackgroundColor3=theme.Main,BorderSizePixel=0,ZIndex=31},overlay)
         new("UISizeConstraint",{MaxSize=Vector2.new(380,190)},dialog)
         corner(dialog,10);outline(dialog).Color=theme.Red
-        text(dialog,"Close ChliseHub?",16,{Position=UDim2.fromOffset(16,12),
+        text(dialog,"Close NexoraHub?",16,{Position=UDim2.fromOffset(16,12),
             Size=UDim2.new(1,-32,0,26),Font=Enum.Font.GothamBold,ZIndex=32})
-        local message=text(dialog,"Stop all running ChliseHub features and close the UI?",13,{
+        local message=text(dialog,"Stop all running NexoraHub features and close the UI?",13,{
             Position=UDim2.fromOffset(16,45),Size=UDim2.new(1,-32,1,-111),
             TextWrapped=true,TextColor3=theme.Muted,ZIndex=32})
         local cancel=button(dialog,"Cancel",{Position=UDim2.new(0,16,1,-54),
@@ -433,14 +433,14 @@ function UI:CreateWindow(options)
         end)
         confirm.Activated:Connect(function()
             if self.Closing then return end
-            if not self.CloseHandler then message.Text="ChliseHub is still loading. Try again shortly.";return end
+            if not self.CloseHandler then message.Text="NexoraHub is still loading. Try again shortly.";return end
             self.Closing=true
-            message.Text="Stopping ChliseHub..."
+            message.Text="Stopping NexoraHub..."
             local ok,err=pcall(self.CloseHandler)
             if not ok then
                 self.Closing=false
                 message.Text="Could not finish stopping. Try Stop & Close again."
-                warn("[ChliseUI] Shutdown:",err)
+                warn("[NexoraUI] Shutdown:",err)
                 return
             end
             self:Destroy()
@@ -541,7 +541,7 @@ function UI:CreateWindow(options)
                     or right==200 and "slider" or right==70 and "toggle" or "other"
                 local record={row=row,title=titleValue,kind=kind,serial=#rowRecords+1}
                 row.LayoutOrder=record.serial
-                row:SetAttribute("ChliseControlKind",kind);row:SetAttribute("ChliseControlTitle",titleValue)
+                row:SetAttribute("NexoraControlKind",kind);row:SetAttribute("NexoraControlTitle",titleValue)
                 table.insert(rowRecords,record)
                 window:RequestArrange()
                 local title=text(row,config.Title,14,{Position=UDim2.fromOffset(13,11),Font=Enum.Font.GothamBold,TextColor3=Color3.fromRGB(255,255,255),
@@ -579,7 +579,7 @@ function UI:CreateWindow(options)
                 function control:SetTitle(value)
                     value=tostring(value or "")
                     if record.title~=value then
-                        record.title=value;row:SetAttribute("ChliseControlTitle",value);window:RequestArrange()
+                        record.title=value;row:SetAttribute("NexoraControlTitle",value);window:RequestArrange()
                     end
                     title.Text=value;measure()
                 end
@@ -782,8 +782,8 @@ function UI:CreateWindow(options)
 end
 
 function UI:StyleGridPopup(frame)
-    if frame:GetAttribute("ChliseGridStyled") then return end
-    frame:SetAttribute("ChliseGridStyled",true)
+    if frame:GetAttribute("NexoraGridStyled") then return end
+    frame:SetAttribute("NexoraGridStyled",true)
     frame.BackgroundColor3=theme.Main
     local border=frame:FindFirstChildOfClass("UIStroke")
     if border then border.Color=theme.Line end
@@ -832,7 +832,7 @@ function UI:StyleGridPopup(frame)
         end
     end
     local mark=logo(frame,26)
-    mark.Name="ChliseGridLogo"
+    mark.Name="NexoraGridLogo"
     mark.Position=UDim2.fromOffset(13,10)
     mark.ZIndex=frame.ZIndex+2
     for _,part in ipairs(mark:GetChildren()) do
@@ -840,7 +840,7 @@ function UI:StyleGridPopup(frame)
     end
 end
 
--- Unified toast: same look for every ChliseHub notification.
+-- Unified toast: same look for every NexoraHub notification.
 -- options: Title, Content, Duration, Kind ("info"|"ok"|"warn"|"error"|"step")
 -- Toasts stack upward from the bottom-right corner (max 4 visible).
 local kindStyle={
