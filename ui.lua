@@ -561,7 +561,7 @@ function UI:CreateWindow(options)
                 if right and right>90 then
                     area=new("Frame",{BackgroundTransparency=1},row)
                 end
-                local function measure()
+                local function layout()
                     local logicalWidth=row.AbsoluteSize.X/desktopScale.Scale
                     local stacked=area and logicalWidth<430
                     local reserved=stacked and 0 or (right or 0)
@@ -580,20 +580,20 @@ function UI:CreateWindow(options)
                     end
                     row.Size=UDim2.new(1,0,0,math.max(54,height))
                 end
-                connect(row:GetPropertyChangedSignal("AbsoluteSize"),measure)
-                connect(title:GetPropertyChangedSignal("Text"),measure)
-                connect(desc:GetPropertyChangedSignal("Text"),measure)
+                connect(row:GetPropertyChangedSignal("AbsoluteSize"),layout)
+                connect(title:GetPropertyChangedSignal("Text"),layout)
+                connect(desc:GetPropertyChangedSignal("Text"),layout)
                 local control={Frame=row,Area=area}
-                function control:SetDesc(value) desc.Text=tostring(value or "");measure() end
+                function control:SetDesc(value) desc.Text=tostring(value or "");layout() end
                 function control:SetTitle(value)
                     value=tostring(value or "")
                     if record.title~=value then
                         record.title=value;row:SetAttribute("NexoraControlTitle",value);window:RequestArrange()
                     end
-                    title.Text=value;measure()
+                    title.Text=value;layout()
                 end
                 function control:Destroy() row:Destroy() end
-                measure()
+                layout()
                 return control,row,stroke
             end
             function section:Paragraph(config) return (card(config)) end
