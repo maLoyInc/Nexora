@@ -1,5 +1,12 @@
 -- NexoraHub presentation adapter. Feature callbacks stay owned by Main.lua.
 local UI = {}
+-- Urutan kelompok untuk section yang memakai Group="...".
+-- info = penjelasan, setup = persiapan, tune = pengaturan, run = tombol jalan + status,
+-- advanced = opsi lanjutan, recover = tombol pemulihan saat macet.
+local groupRank={info=1,setup=2,tune=3,run=4,advanced=5,recover=6}
+local groupName={setup="Persiapan",tune="Pengaturan",run="Jalankan",advanced="Lanjutan",recover="Jika Macet"}
+local groupNumbered={setup=true,tune=true,run=true}
+-- Dipakai section lama (tanpa Group): perilaku urutan lama dipertahankan.
 local arrangeRows=(function()
 return function(records)
     local rows=table.clone(records)
@@ -41,6 +48,41 @@ return function(records)
 end
 
 end)()
+-- Dipakai section baru (ada Group): urut menurut kelompok, lalu urutan pembuatan.
+-- Hasil: daftar {record=...} dan {caption=kelompok, number=n} (judul langkah).
+local function arrangeGrouped(records)
+    local rows=table.clone(records)
+    for _,entry in rows do
+        entry.slot=groupRank[entry.group] and entry.group or "tune"
+    end
+    -- Di grup "run": toggle utama dulu, baru status/tombol lain.
+    local function sub(entry) return entry.slot=="run" and entry.kind~="toggle" and 1 or 0 end
+    table.sort(rows,function(a,b)
+        local ra,rb=groupRank[a.slot],groupRank[b.slot]
+        if ra~=rb then return ra<rb end
+        local sa,sb=sub(a),sub(b)
+        if sa~=sb then return sa<sb end
+        return a.serial<b.serial
+    end)
+    local seen,distinct={},0
+    for _,entry in rows do
+        if entry.row.Visible and groupName[entry.slot] and not seen[entry.slot] then
+            seen[entry.slot]=true;distinct+=1
+        end
+    end
+    local result,number,last={},0,nil
+    for _,entry in rows do
+        if distinct>=2 and entry.row.Visible and entry.slot~=last then
+            last=entry.slot
+            if groupName[entry.slot] then
+                if groupNumbered[entry.slot] then number+=1 end
+                table.insert(result,{caption=entry.slot,number=groupNumbered[entry.slot] and number or nil})
+            end
+        end
+        table.insert(result,{record=entry})
+    end
+    return result
+end
 local Players = game:GetService("Players")
 local Input = game:GetService("UserInputService")
 local TextService = game:GetService("TextService")
@@ -234,9 +276,32 @@ function UI:CreateWindow(options)
         connections[#connections+1]=connection
         return connection
     end
-    local window={UIElements={},Tabs={},Gui=gui,StyleVersion="20261125-section-design-61"}
+    local window={UIElements={},Tabs={},Gui=gui,StyleVersion="20261218-guided-layout-1"}
     local rowRecords={}
+    local serialCounter=0
     local arrangePending=false
+    local delayToken=0
+    local captionStore=setmetatable({},{__mode="k"})
+    -- Judul langkah ("1 Persiapan", "2 Pengaturan", ...) di dalam body section.
+    local function captionFor(parent,key)
+        local store=captionStore[parent]
+        if not store then store={};captionStore[parent]=store end
+        local caption=store[key]
+        if caption and caption.frame.Parent then return caption end
+        local numbered=groupNumbered[key]==true
+        local frame=new("Frame",{Name="GroupCaption_"..key,BackgroundTransparency=1,
+            Size=UDim2.new(1,0,0,28)},parent)
+        local badge=new("Frame",{Name="StepBadge",AnchorPoint=Vector2.new(0,0.5),
+            Position=UDim2.new(0,8,0.5,0),Size=UDim2.fromOffset(18,18),BackgroundColor3=theme.Text,
+            BorderSizePixel=0,Visible=numbered},frame)
+        corner(badge,9)
+        local number=text(badge,"",11,{TextColor3=Color3.new(0,0,0),TextXAlignment=Enum.TextXAlignment.Center})
+        text(frame,groupName[key],12,{Name="StepTitle",Position=UDim2.fromOffset(numbered and 34 or 10,0),
+            Size=UDim2.new(1,-(numbered and 40 or 16),1,0),TextColor3=numbered and theme.Text or theme.Muted})
+        caption={frame=frame,number=number,badge=badge}
+        store[key]=caption
+        return caption
+    end
     function window:ArrangeControls()
         local groups={}
         for i=#rowRecords,1,-1 do
@@ -248,13 +313,39 @@ function UI:CreateWindow(options)
                 table.insert(groups[parent],record)
             end
         end
-        for _,records in pairs(groups) do
-            for i,record in ipairs(arrangeRows(records)) do
-                if record.row.LayoutOrder~=i then record.row.LayoutOrder=i end
+        for parent,records in pairs(groups) do
+            local grouped=false
+            for _,record in records do if record.group then grouped=true;break end end
+            if not grouped then
+                for i,record in ipairs(arrangeRows(records)) do
+                    if record.row.LayoutOrder~=i then record.row.LayoutOrder=i end
+                end
+            else
+                local used={}
+                for i,entry in ipairs(arrangeGrouped(records)) do
+                    if entry.record then
+                        if entry.record.row.LayoutOrder~=i then entry.record.row.LayoutOrder=i end
+                    else
+                        local caption=captionFor(parent,entry.caption)
+                        used[entry.caption]=true
+                        caption.frame.LayoutOrder=i;caption.frame.Visible=true
+                        if entry.number then caption.number.Text=tostring(entry.number) end
+                    end
+                end
+                local store=captionStore[parent]
+                if store then for key,caption in pairs(store) do
+                    if not used[key] and caption.frame.Parent then caption.frame.Visible=false end
+                end end
             end
         end
     end
     function window:RequestArrange()
+        delayToken+=1
+        local token=delayToken
+        -- Susun ulang sekali lagi sebentar kemudian: kode lain bisa mengubah urutan baris setelahnya.
+        task.delay(0.75,function()
+            if token==delayToken and gui.Parent then self:ArrangeControls() end
+        end)
         if arrangePending then return end
         arrangePending=true
         task.defer(function()
@@ -503,15 +594,21 @@ function UI:CreateWindow(options)
         for _,connection in ipairs(connections) do connection:Disconnect() end
         table.clear(connections)
     end)
+    -- Window:Tab{Title, Icon, Sub?, Desc?, PageTitle?}
+    --   Sub  = teks kecil di bawah nama tab (sidebar)
+    --   Desc = penjelasan satu-dua kalimat di atas halaman tab
     function window:Tab(config)
         local title=config.Title
         if self.Tabs[title] then return self.Tabs[title] end
         local index=tabOrder[title]
-        local row=button(sidebar,"",{Size=UDim2.new(1,0,0,38),
+        local subtitle=config.Sub
+        local rowHeight=subtitle and 48 or 38
+        local row=button(sidebar,"",{Size=UDim2.new(1,0,0,rowHeight),
             LayoutOrder=index or 100,BackgroundTransparency=1,AutoButtonColor=false})
         corner(row,10)
         local accent=new("Frame",{BorderSizePixel=0,BackgroundColor3=theme.Red,
-            Size=UDim2.fromOffset(3,28),Position=UDim2.fromOffset(0,6),Visible=false},row)
+            Size=UDim2.fromOffset(3,28),Position=UDim2.fromOffset(0,(rowHeight-28)/2),Visible=false},row)
+        local iconY=(rowHeight-26)/2
         local premiumIndex=options.Premium==true and premiumIconMap[title]
         local premiumImage=premiumIndex and premiumAtlas()
         local tabIcon
@@ -519,86 +616,211 @@ function UI:CreateWindow(options)
             local cell=premiumIndex-1
             tabIcon=new("ImageLabel",{Name="PremiumTabIcon",BackgroundTransparency=1,Image=premiumImage,
                 ImageRectOffset=Vector2.new((cell%5)*48,math.floor(cell/5)*48),ImageRectSize=Vector2.new(48,48),
-                Position=UDim2.fromOffset(10,6),Size=UDim2.fromOffset(26,26),ImageColor3=theme.Muted},row)
+                Position=UDim2.fromOffset(10,iconY),Size=UDim2.fromOffset(26,26),ImageColor3=theme.Muted},row)
         elseif index and assets().Atlas then
             tabIcon=new("ImageLabel",{BackgroundTransparency=1,Image=images.Atlas,ImageColor3=theme.Muted,
                 ImageRectOffset=Vector2.new(((index-1)%5)*48,math.floor((index-1)/5)*48),
-                ImageRectSize=Vector2.new(48,48),Position=UDim2.fromOffset(10,6),
+                ImageRectSize=Vector2.new(48,48),Position=UDim2.fromOffset(10,iconY),
                 Size=UDim2.fromOffset(26,26)},row)
         else
-            text(row,index and tostring(index) or "!",14,{Position=UDim2.fromOffset(10,0),Size=UDim2.fromOffset(26,40),TextColor3=theme.Red})
+            text(row,index and tostring(index) or "!",14,{Position=UDim2.fromOffset(10,0),Size=UDim2.fromOffset(26,rowHeight),TextColor3=theme.Red})
         end
-        local label=text(row,title,14,{Position=UDim2.fromOffset(43,0),TextColor3=theme.Muted,Size=UDim2.new(1,-46,1,0),FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),TextWrapped=true})
+        local label=text(row,title,14,{Position=UDim2.fromOffset(43,subtitle and 7 or 0),TextColor3=theme.Muted,
+            Size=subtitle and UDim2.new(1,-46,0,18) or UDim2.new(1,-46,1,0),
+            FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),
+            TextWrapped=not subtitle,TextTruncate=subtitle and Enum.TextTruncate.AtEnd or Enum.TextTruncate.None})
+        local subLabel
+        if subtitle then
+            subLabel=text(row,subtitle,11,{Name="TabSub",Position=UDim2.fromOffset(43,26),Size=UDim2.new(1,-46,0,16),
+                TextColor3=Color3.fromRGB(150,150,150),TextTruncate=Enum.TextTruncate.AtEnd})
+        end
         local page=new("ScrollingFrame",{BackgroundTransparency=1,BorderSizePixel=0,
             Size=UDim2.fromScale(1,1),CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,
             ScrollBarThickness=4,ScrollBarImageColor3=theme.Red,Visible=false},content)
         padding(page,12);list(page,14)
-        local tab={Page=page,Row=row,PremiumIcon=tabIcon,Label=label}
+        if config.Desc then
+            local head=new("Frame",{Name="PageHeader",BackgroundTransparency=1,LayoutOrder=-100,
+                Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y},page)
+            list(head,2)
+            text(head,config.PageTitle or title,20,{Name="PageTitle",LayoutOrder=1,Size=UDim2.new(1,0,0,28)})
+            text(head,config.Desc,12,{Name="PageDesc",LayoutOrder=2,Size=UDim2.new(1,0,0,0),
+                AutomaticSize=Enum.AutomaticSize.Y,TextWrapped=true,TextYAlignment=Enum.TextYAlignment.Top,
+                TextColor3=theme.Muted})
+        end
+        local tab={Page=page,Row=row,PremiumIcon=tabIcon,Label=label,SubLabel=subLabel}
         function tab:Select()
             for _,other in pairs(window.Tabs) do
                 other.Page.Visible=false;other.Row.BackgroundTransparency=1;other.Accent.Visible=false
                 if other.PremiumIcon then other.PremiumIcon.ImageColor3=theme.Muted end
                 if other.Label then other.Label.TextColor3=theme.Muted end
+                if other.SubLabel then other.SubLabel.TextColor3=Color3.fromRGB(150,150,150) end
             end
             page.Visible=true;row.BackgroundTransparency=0;row.BackgroundColor3=theme.Text;accent.Visible=false
             label.TextColor3=Color3.new(0,0,0)
+            if subLabel then subLabel.TextColor3=Color3.fromRGB(70,70,70) end
             if tabIcon then tabIcon.ImageColor3=Color3.new(0,0,0) end
         end
         if tabIcon then tabIcon.ImageColor3=theme.Muted end
         tab.Accent=accent
         connect(row.Activated,function() tab:Select() end)
+        -- Kartu identitas di puncak halaman: foto, nama, @username, dan label (chip).
+        -- info = {Image, Title, Subtitle, Chips={{Text=,Filled=}}}
+        function tab:Hero(info)
+            local frame=new("Frame",{Name="Hero",BackgroundColor3=Color3.fromRGB(18,18,18),BorderSizePixel=0,
+                LayoutOrder=-50,Size=UDim2.new(1,0,0,98)},page)
+            corner(frame,12);outline(frame)
+            local avatar=new("ImageLabel",{Name="Avatar",BackgroundColor3=Color3.fromRGB(34,34,34),BorderSizePixel=0,
+                Image=info.Image or "",Position=UDim2.fromOffset(16,17),Size=UDim2.fromOffset(64,64)},frame)
+            corner(avatar,32)
+            local name=text(frame,info.Title,19,{Name="HeroName",Position=UDim2.fromOffset(96,12),
+                Size=UDim2.new(1,-112,0,28),TextTruncate=Enum.TextTruncate.AtEnd})
+            local sub=text(frame,info.Subtitle,13,{Name="HeroSub",Position=UDim2.fromOffset(96,40),
+                Size=UDim2.new(1,-112,0,20),TextColor3=theme.Muted,TextTruncate=Enum.TextTruncate.AtEnd})
+            local chips=new("Frame",{Name="HeroChips",BackgroundTransparency=1,Position=UDim2.fromOffset(96,66),
+                Size=UDim2.new(1,-112,0,22)},frame)
+            new("UIListLayout",{FillDirection=Enum.FillDirection.Horizontal,Padding=UDim.new(0,6),
+                SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=Enum.VerticalAlignment.Center},chips)
+            for i,chip in ipairs(info.Chips or {}) do
+                local filled=chip.Filled==true
+                local pill=new("TextLabel",{Name="Chip",LayoutOrder=i,AutomaticSize=Enum.AutomaticSize.X,
+                    Size=UDim2.fromOffset(0,22),BackgroundColor3=theme.Text,BackgroundTransparency=filled and 0 or 1,
+                    BorderSizePixel=0,Text=chip.Text,TextSize=11,
+                    TextColor3=filled and Color3.new(0,0,0) or theme.Text,
+                    FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold)},chips)
+                corner(pill,11)
+                new("UIPadding",{PaddingLeft=UDim.new(0,10),PaddingRight=UDim.new(0,10)},pill)
+                if not filled then outline(pill).Color=theme.Muted end
+            end
+            return {Frame=frame,SetTitle=function(_,value) name.Text=tostring(value or "") end,
+                SetSubtitle=function(_,value) sub.Text=tostring(value or "") end}
+        end
+        -- Section{Title, Desc?, Opened?, Order?}
+        --   Desc  = satu kalimat tentang fungsi bagian ini (di bawah judul)
+        --   Order = urutan tampil antar-section di halaman (kecil = di atas)
+        --   Toggle dengan Master=true membuat label ON/OFF muncul di kepala section.
         function tab:Section(config)
             local frame=new("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,0),
-                AutomaticSize=Enum.AutomaticSize.Y},page)
+                AutomaticSize=Enum.AutomaticSize.Y,LayoutOrder=config.Order or 0},page)
             list(frame,6)
-            local titleButton=button(frame,config.Title or "",{Name="SectionHeader",LayoutOrder=0,Size=UDim2.new(1,0,0,28),
-                BackgroundTransparency=1,AutoButtonColor=false,TextColor3=theme.Text,TextSize=14,
-                TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd})
-            padding(titleButton,0)
-            local titlePadding=titleButton:FindFirstChildOfClass("UIPadding")
-            titlePadding.PaddingLeft=UDim.new(0,6);titlePadding.PaddingRight=UDim.new(0,30)
+            local hasDesc=config.Desc~=nil and config.Desc~=""
+            local sectionHeader=new("Frame",{Name="SectionHeader",LayoutOrder=0,BackgroundTransparency=1,
+                Size=UDim2.new(1,0,0,hasDesc and 48 or 28)},frame)
+            local titleReserve=36
+            local titleLabel=text(sectionHeader,config.Title or "",14,{Name="SectionTitle",
+                Position=UDim2.fromOffset(6,hasDesc and 4 or 0),Size=UDim2.new(1,-titleReserve-6,0,hasDesc and 20 or 28),
+                TextTruncate=Enum.TextTruncate.AtEnd})
+            local descLabel
+            if hasDesc then
+                descLabel=text(sectionHeader,config.Desc,12,{Name="SectionDesc",Position=UDim2.fromOffset(6,25),
+                    Size=UDim2.new(1,-42,0,18),TextColor3=theme.Muted,TextWrapped=true,
+                    TextYAlignment=Enum.TextYAlignment.Top})
+            end
+            local hit=button(sectionHeader,"",{Name="SectionHit",BackgroundTransparency=1,
+                Size=UDim2.fromScale(1,1),AutoButtonColor=false,ZIndex=2})
             local caret=new("Frame",{Name="SectionCaret",AnchorPoint=Vector2.new(.5,.5),
-                Position=UDim2.new(1,-14,.5,0),Size=UDim2.fromOffset(12,12),ZIndex=3,
-                BackgroundTransparency=1,Rotation=config.Opened~=false and 90 or 0},titleButton)
+                Position=UDim2.new(1,-16,0,14),Size=UDim2.fromOffset(12,12),ZIndex=3,
+                BackgroundTransparency=1,Rotation=config.Opened~=false and 90 or 0},sectionHeader)
             for _,side in ipairs({-1,1}) do
                 new("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(6,6+side*2.5),
                     Size=UDim2.fromOffset(7,2),Rotation=-side*45,BorderSizePixel=0,ZIndex=4,
                     BackgroundColor3=theme.Muted},caret)
             end
+            local function headerLayout()
+                if not descLabel then return end
+                local width=math.max(60,sectionHeader.AbsoluteSize.X/desktopScale.Scale-48)
+                local height=measure(descLabel,descLabel.Text,12,width).Y
+                descLabel.Size=UDim2.new(1,-42,0,height)
+                sectionHeader.Size=UDim2.new(1,0,0,25+height+6)
+            end
+            if descLabel then
+                connect(sectionHeader:GetPropertyChangedSignal("AbsoluteSize"),headerLayout)
+                connect(descLabel:GetPropertyChangedSignal("Text"),headerLayout)
+                headerLayout()
+            end
+            -- Label ON/OFF di kepala section (hanya jika ada toggle Master).
+            local masters,pill,pillStroke={}
+            local function refreshState()
+                if not pill then return end
+                local active=false
+                for _,control in ipairs(masters) do if control.Value==true then active=true;break end end
+                pill.Text=active and "ON" or "OFF"
+                pill.BackgroundTransparency=active and 0 or 1
+                pill.TextColor3=active and Color3.new(0,0,0) or theme.Muted
+                pillStroke.Transparency=active and 1 or 0
+            end
+            local function ensurePill()
+                if pill then return end
+                pill=new("TextLabel",{Name="SectionState",AnchorPoint=Vector2.new(1,0),
+                    Position=UDim2.new(1,-34,0,4),Size=UDim2.fromOffset(40,20),BackgroundColor3=theme.Text,
+                    BorderSizePixel=0,Text="OFF",TextSize=11,TextColor3=theme.Muted,ZIndex=3,
+                    FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold)},sectionHeader)
+                corner(pill,10)
+                pillStroke=outline(pill);pillStroke.Color=theme.Muted
+                titleLabel.Size=UDim2.new(1,-titleReserve-52,0,hasDesc and 20 or 28)
+                refreshState()
+            end
             local body=new("Frame",{Name="SectionBody",LayoutOrder=1,BackgroundColor3=Color3.fromRGB(18,18,18),
                 BorderSizePixel=0,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,Visible=config.Opened~=false},frame)
             corner(body,12);outline(body);list(body,2)
             new("UIPadding",{PaddingLeft=UDim.new(0,6),PaddingRight=UDim.new(0,6),PaddingTop=UDim.new(0,4),PaddingBottom=UDim.new(0,4)},body)
-            connect(titleButton.Activated,function() body.Visible=not body.Visible;caret.Rotation=body.Visible and 90 or 0 end)
+            connect(hit.Activated,function() body.Visible=not body.Visible;caret.Rotation=body.Visible and 90 or 0 end)
             local section={}
-            local function card(config,right)
+            -- Dasar semua baris. opts = {right=lebar kolom kanan, kind=..., area=bool}
+            local function card(config,opts)
+                opts=opts or {}
+                local rightReserve=opts.right or 0
                 local row=new("Frame",{BackgroundColor3=theme.Card,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(1,0,0,64)},body)
                 corner(row,4)
                 local stroke=outline(row);stroke.Transparency=1
                 new("Frame",{Name="ContentDivider",BackgroundColor3=Color3.fromRGB(36,36,36),BorderSizePixel=0,
                     AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,12,1,0),Size=UDim2.new(1,-24,0,1)},row)
                 local titleValue=tostring(config.Title or "")
-                local kind=(titleValue=="Filter Drop" or titleValue=="Drop Filter") and "filter"
-                    or right==200 and "slider" or right==70 and "toggle" or "other"
-                local record={row=row,title=titleValue,kind=kind,serial=#rowRecords+1}
+                local kind=(titleValue=="Filter Drop" or titleValue=="Drop Filter") and "filter" or opts.kind or "other"
+                serialCounter+=1
+                local record={row=row,title=titleValue,kind=kind,serial=serialCounter,group=config.Group}
                 row.LayoutOrder=record.serial
                 row:SetAttribute("NexoraControlKind",kind);row:SetAttribute("NexoraControlTitle",titleValue)
+                if config.Group then row:SetAttribute("NexoraControlGroup",config.Group) end
                 table.insert(rowRecords,record)
+                if record.group then
+                    connect(row:GetPropertyChangedSignal("Visible"),function() window:RequestArrange() end)
+                end
                 window:RequestArrange()
-                local title=text(row,config.Title,14,{Position=UDim2.fromOffset(13,11),FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),TextColor3=Color3.fromRGB(255,255,255),
-                    Size=UDim2.new(1,-26-(right or 0),0,18),TextWrapped=true,TextYAlignment=Enum.TextYAlignment.Top})
-                local desc=text(row,config.Desc,12,{Position=UDim2.fromOffset(13,32),TextColor3=Color3.fromRGB(160,160,160),
-                    Size=UDim2.new(1,-26-(right or 0),0,18),TextWrapped=true,TextYAlignment=Enum.TextYAlignment.Top})
+                local inline=config.Inline==true
+                local title=text(row,config.Title,inline and 13 or 14,{Position=UDim2.fromOffset(13,11),FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),TextColor3=inline and theme.Muted or Color3.fromRGB(255,255,255),
+                    Size=UDim2.new(1,-26-rightReserve,0,18),TextWrapped=true,TextYAlignment=Enum.TextYAlignment.Top})
+                local desc=text(row,config.Desc,inline and 13 or 12,{Position=UDim2.fromOffset(13,32),TextColor3=inline and theme.Text or Color3.fromRGB(160,160,160),
+                    Size=UDim2.new(1,-26-rightReserve,0,18),TextWrapped=true,TextYAlignment=Enum.TextYAlignment.Top})
                 local area
-                if right and right>90 then
+                if opts.area then
                     area=new("Frame",{BackgroundTransparency=1},row)
+                end
+                local bar,fill
+                if config.Progress~=nil then
+                    bar=new("Frame",{Name="Progress",BorderSizePixel=0,BackgroundColor3=Color3.fromRGB(48,48,48),
+                        AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,13,1,-10),Size=UDim2.new(1,-26,0,4)},row)
+                    corner(bar,2)
+                    fill=new("Frame",{BorderSizePixel=0,BackgroundColor3=theme.Text,
+                        Size=UDim2.fromScale(math.clamp(tonumber(config.Progress) or 0,0,1),1)},bar)
+                    corner(fill,2)
                 end
                 local function layout()
                     local logicalWidth=row.AbsoluteSize.X/desktopScale.Scale
+                    if inline then
+                        local columns=math.max(60,logicalWidth-26)
+                        local leftWidth=math.floor(columns*0.4)
+                        local rightWidth=columns-leftWidth-10
+                        local titleH=math.max(18,measure(title,title.Text,13,leftWidth).Y)
+                        local descH=math.max(18,measure(desc,desc.Text,13,rightWidth).Y)
+                        title.Position=UDim2.fromOffset(13,13);title.Size=UDim2.fromOffset(leftWidth,titleH)
+                        desc.Position=UDim2.fromOffset(13+leftWidth+10,13);desc.Size=UDim2.fromOffset(rightWidth,descH)
+                        row.Size=UDim2.new(1,0,0,math.max(46,26+math.max(titleH,descH)+(bar and 14 or 0)))
+                        return
+                    end
                     local stacked=area and logicalWidth<430
-                    local reserved=stacked and 0 or (right or 0)
+                    local reserved=stacked and 0 or rightReserve
                     local width=math.max(24,logicalWidth-26-reserved)
-                    local titleH=math.max(18,measure(title,title.Text,14,width).Y)
+                    local titleH=math.max(18,measure(title,title.Text,title.TextSize,width).Y)
                     local descH=desc.Text~="" and measure(desc,desc.Text,12,width).Y+4 or 0
                     title.Size=UDim2.new(1,-26-reserved,0,titleH)
                     desc.Position=UDim2.fromOffset(13,13+titleH+4)
@@ -607,9 +829,10 @@ function UI:CreateWindow(options)
                     if area then
                         area.AnchorPoint=stacked and Vector2.new(0,0) or Vector2.new(1,0.5)
                         area.Position=stacked and UDim2.fromOffset(13,height-2) or UDim2.new(1,-13,0.5,0)
-                        area.Size=stacked and UDim2.new(1,-26,0,36) or UDim2.fromOffset(right-20,36)
+                        area.Size=stacked and UDim2.new(1,-26,0,36) or UDim2.fromOffset(rightReserve-20,36)
                         if stacked then height+=46 end
                     end
+                    if bar then height+=14 end
                     row.Size=UDim2.new(1,0,0,math.max(54,height))
                 end
                 connect(row:GetPropertyChangedSignal("AbsoluteSize"),layout)
@@ -624,14 +847,41 @@ function UI:CreateWindow(options)
                     end
                     title.Text=value;layout()
                 end
+                function control:SetProgress(value)
+                    if fill then fill.Size=UDim2.fromScale(math.clamp(tonumber(value) or 0,0,1),1) end
+                end
+                function control:SetReserve(value) rightReserve=value;layout() end
                 function control:Destroy() row:Destroy() end
                 layout()
                 return control,row,stroke
             end
-            function section:Paragraph(config) return (card(config)) end
+            function section:Paragraph(config) return (card(config,{kind="other"})) end
+            -- Button{Title, Desc?, Action?, Primary?, Callback}
+            --   Action = tulisan tombol di kanan ("Atur", "Refresh", "Salin"...). Tanpa Action
+            --   tampil panah lama. Primary=true membuat tombol terisi putih.
             function section:Button(config)
-                local control,row,stroke=card(config,32)
-                text(row,"›",24,{Position=UDim2.new(1,-35,0,0),Size=UDim2.new(0,26,1,0),TextColor3=theme.Muted})
+                local action=config.Action
+                local hasAction=type(action)=="string" and action~=""
+                local control,row,stroke=card(config,{right=hasAction and 110 or 32,kind="other"})
+                local pill
+                if hasAction then
+                    local primary=config.Primary==true
+                    pill=new("TextLabel",{Name="ActionPill",AnchorPoint=Vector2.new(1,0.5),
+                        Position=UDim2.new(1,-13,0.5,0),AutomaticSize=Enum.AutomaticSize.X,Size=UDim2.fromOffset(0,28),
+                        BackgroundColor3=primary and theme.Text or Color3.fromRGB(34,34,34),BorderSizePixel=0,
+                        Text=action,TextSize=12,TextColor3=primary and Color3.new(0,0,0) or theme.Text,
+                        FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold)},row)
+                    corner(pill,14)
+                    new("UIPadding",{PaddingLeft=UDim.new(0,14),PaddingRight=UDim.new(0,14)},pill)
+                    if not primary then outline(pill).Color=Color3.fromRGB(80,80,80) end
+                    local function reserve()
+                        control:SetReserve(math.clamp(pill.AbsoluteSize.X/desktopScale.Scale,40,150)+30)
+                    end
+                    connect(pill:GetPropertyChangedSignal("AbsoluteSize"),reserve)
+                    reserve()
+                else
+                    text(row,"›",24,{Position=UDim2.new(1,-35,0,0),Size=UDim2.new(0,26,1,0),TextColor3=theme.Muted})
+                end
                 local hit=button(row,"",{BackgroundTransparency=1,Size=UDim2.fromScale(1,1)})
                 local clickCount=0
                 connect(hit.Activated,function()
@@ -639,33 +889,55 @@ function UI:CreateWindow(options)
                     local click=clickCount
                     row.BackgroundColor3=theme.Selected;row.BackgroundTransparency=.35
                     stroke.Color=theme.Red
+                    if pill and config.Primary~=true then pill.BackgroundColor3=theme.Selected end
                     task.delay(0.18,function()
                         if click~=clickCount or not row.Parent then return end
                         row.BackgroundColor3=theme.Card;row.BackgroundTransparency=1
                         stroke.Color=theme.Line
+                        if pill and config.Primary~=true then pill.BackgroundColor3=Color3.fromRGB(34,34,34) end
                     end)
                     callback(config)
                 end)
                 return control
             end
+            -- Toggle{Title, Desc?, Value?, Master?, Callback}
+            --   Master=true: toggle utama fitur; kartunya menyala saat ON dan status ON/OFF
+            --   muncul di kepala section (terlihat walau section dilipat).
             function section:Toggle(config)
-                local control,row=card(config,70)
+                local control,row,stroke=card(config,{right=100,kind="toggle"})
+                local master=config.Master==true
                 local track=button(row,"",{AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-13,0.5,0),Size=UDim2.fromOffset(44,24)})
                 corner(track,12)
                 local dot=new("Frame",{BorderSizePixel=0,BackgroundColor3=theme.Text,Size=UDim2.fromOffset(18,18)},track)
                 corner(dot,9)
+                local stateLabel=text(row,"OFF",11,{Name="ToggleState",AnchorPoint=Vector2.new(1,0.5),
+                    Position=UDim2.new(1,-63,0.5,0),Size=UDim2.fromOffset(30,18),
+                    TextXAlignment=Enum.TextXAlignment.Right,TextColor3=Color3.fromRGB(140,140,140)})
                 local value=config.Value==true
-                local function render() track.BackgroundColor3=value and theme.Green or theme.Line;dot.BackgroundColor3=value and Color3.new(0,0,0) or theme.Text;dot.Position=UDim2.fromOffset(value and 23 or 3,3) end
+                local function render()
+                    track.BackgroundColor3=value and theme.Green or theme.Line
+                    dot.BackgroundColor3=value and Color3.new(0,0,0) or theme.Text
+                    dot.Position=UDim2.fromOffset(value and 23 or 3,3)
+                    stateLabel.Text=value and "ON" or "OFF"
+                    stateLabel.TextColor3=value and theme.Text or Color3.fromRGB(140,140,140)
+                    if master then
+                        row.BackgroundColor3=theme.Card;row.BackgroundTransparency=value and 0 or 1
+                        stroke.Color=theme.Text;stroke.Transparency=value and 0.45 or 1
+                    end
+                    refreshState()
+                end
                 function control:Set(nextValue,emit)
                     value=nextValue==true;self.Value=value;render()
                     if emit~=false then callback(config,value) end
                 end
                 connect(track.Activated,function() control:Set(not value) end)
-                control.Value=value;render()
+                control.Value=value
+                if master then table.insert(masters,control);ensurePill() end
+                render()
                 return control
             end
             function section:Input(config)
-                local control,row=card(config,190)
+                local control,row=card(config,{right=190,area=true,kind="other"})
                 local field=new("TextBox",{Text=tostring(config.Value or ""),PlaceholderText=config.Placeholder or "",
                     ClearTextOnFocus=false,TextColor3=theme.Text,PlaceholderColor3=theme.Muted,TextSize=13,FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),
                     BackgroundColor3=Color3.fromRGB(28,28,28),BorderSizePixel=0,AnchorPoint=Vector2.new(1,0.5),
@@ -676,7 +948,7 @@ function UI:CreateWindow(options)
                 return control
             end
             function section:Slider(config)
-                local control,row=card(config,200)
+                local control,row=card(config,{right=200,area=true,kind="slider"})
                 local range=config.Value
                 local minimum,maximum=range.Min,range.Max
                 local step=config.Step or 1
@@ -714,7 +986,7 @@ function UI:CreateWindow(options)
                 return control
             end
             function section:Dropdown(config)
-                local control,row=card(config,190)
+                local control,row=card(config,{right=190,area=true,kind="other"})
                 control.Values=config.Values or {}
                 local chosen=config.Multi and {} or config.Value
                 if config.Multi then

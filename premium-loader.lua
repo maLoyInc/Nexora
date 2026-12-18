@@ -3610,6 +3610,8 @@ return function(H)
             end
             for i,row in rows do row.LayoutOrder=i end
         end
+        local w=env.NexoraHubWindow
+        if w and w.RequestArrange then pcall(w.RequestArrange,w) end
         return moved
     end
 end
@@ -4091,6 +4093,45 @@ do
         ["Pembelian sebelumnya belum pasti; periksa tas sebelum melanjutkan"]="Previous purchase is uncertain; check inventory before continuing",
         ["Reset Catatan Pembelian"]="Reset Purchase Record",
         ["Setelah hasil beli yang tidak pasti diperiksa di tas, reset agar bisa memulai sesi baru. Tidak membeli atau membuang item."]="After checking uncertain purchase results in inventory, reset to start a new session. This does not buy or drop anything.",
+        ["Pengaturan"]="Settings",
+        ["Jalankan"]="Run",
+        ["Lanjutan"]="Advanced",
+        ["Jika Macet"]="If Stuck",
+        ["Akun & langganan"]="Account & subscription",
+        ["Info akun Roblox kamu dan paket premium yang sedang aktif."]="Your Roblox account info and the active premium plan.",
+        ["Langganan"]="Subscription",
+        ["Akun"]="Account",
+        ["Bantuan"]="Help",
+        ["Panduan Cepat"]="Quick Guide",
+        ["Server Discord"]="Discord Server",
+        ["Salin Link"]="Copy Link",
+        ["Key Premium"]="Premium Key",
+        ["Place, Collect, Break"]="Place, Collect, Break",
+        ["Place memasang block/seed, Collect mengambil drop, Break menghancurkan block. Atur grid di tiap bagian, lalu nyalakan tombol utamanya."]="Place puts down blocks/seeds, Collect picks up drops, Break destroys blocks. Set the grid in each part, then switch on its main toggle.",
+        ["Memasang item otomatis di grid 5x5 sekitar karakter."]="Automatically places items on the 5x5 grid around your character.",
+        ["Mengambil drop di sekitar karakter (gems, seed, block)."]="Picks up drops around your character (gems, seeds, blocks).",
+        ["Menghancurkan block di grid 5x5 sekitar karakter."]="Destroys blocks on the 5x5 grid around your character.",
+        ["Atur"]="Set",
+        ["Refresh"]="Refresh",
+        ["Salin"]="Copy",
+        ["Hapus"]="Remove",
+        ["Coba"]="Retry",
+        ["Cek"]="Check",
+        ["Pilih tile mana saja (5x5 di sekitar karakter) yang mau dipasangi item, lalu tekan Selesai. Grid ikut bergerak bersama karakter."]="Choose which tiles (5x5 around your character) get items, then press Done. The grid moves with your character.",
+        ["Nyalakan untuk mulai memasang/replant item di grid terpilih."]="Switch on to start placing/replanting items on the selected grid.",
+        ["Kalau ada drop di tile: Tunggu Bersih = tunggu sampai drop diambil dulu, Abaikan Drop = tetap place."]="If a tile has drops: Tunggu Bersih = wait until drops are picked up, Abaikan Drop = place anyway.",
+        ["Tap tile sesuai urutan 1,2,3... Tile berikutnya hanya diproses setelah tile saat ini kosong."]="Tap tiles in order 1,2,3... The next tile is only handled once the current one is empty.",
+        ["Nyalakan untuk mengambil drop sesuai filter, radius, dan priority."]="Switch on to pick up drops by filter, radius and priority.",
+        ["Jarak ambil drop (1-6 tile). Catatan: game hanya menerima maksimal 2 tile, nilai di atas 2 tidak menambah jangkauan."]="Pickup distance (1-6 tiles). Note: the game only accepts up to 2 tiles, so values above 2 add no range.",
+        ["Pilih tile yang mau dihancurkan (5x5 di sekitar karakter). Grid ikut bergerak bersama karakter."]="Choose which tiles (5x5 around your character) get destroyed. The grid moves with your character.",
+        ["Pakai grid yang sama dengan Auto Place, jadi tidak perlu memilih ulang."]="Use the same grid as Auto Place so you don't have to pick again.",
+        ["Selesaikan per tile = pukul satu tile sampai habis, baru pindah. Bergantian = pindah ke tile berikutnya setiap sekali pukul."]="Selesaikan per tile = punch one tile until it is gone, then move on. Bergantian = move to the next tile after every punch.",
+        ["Waktu tunggu minimum setelah satu block hancur sebelum lanjut."]="Minimum wait after a block breaks before continuing.",
+        ["Nyalakan untuk mulai menghancurkan block di grid terpilih."]="Switch on to start destroying blocks on the selected grid.",
+        ["Place + Break (dan Collect) sekaligus memakai Magplant Remote yang terhubung."]="Runs Place + Break (and Collect) together using the linked Magplant Remote.",
+        ["Berdiri di posisi BFG dulu, lalu nyalakan."]="Stand at the BFG position first, then switch on.",
+        ["Memproses item tambahan otomatis saat stack penuh (200): drop atau recycle."]="Automatically processes extra items when stacks are full (200): drop or recycle.",
+        ["Menggabungkan seed A + B jadi seed baru (splice) di area yang kamu simpan."]="Combines seed A + B into a new seed (splice) in your saved area."
     }
     local createLocale=function(root,language,catalog)
     local controller={language=language=="en" and "en" or "id"}
@@ -4206,115 +4247,68 @@ end
 end
 do
     local profileOK, profileError = pcall(function()
-        local tab = Window:Tab({Title="Profil", Icon="circle-user"})
+        local tab = Window:Tab({Title="Profil", Icon="circle-user", Sub="Akun & langganan",
+            Desc="Info akun Roblox kamu dan paket premium yang sedang aktif."})
         if tab.Row then tab.Row.LayoutOrder = 0 end
-        local page = tab.Page
-        if not page then error("Profile page unavailable") end
-        local function make(kind, properties, parent)
-            local item = Instance.new(kind)
-            for name, value in pairs(properties) do item[name] = value end
-            item.Parent = parent
-            return item
-        end
-        local white = Color3.fromRGB(255,255,255)
-        local muted = Color3.fromRGB(225,225,225)
-        local red = Color3.fromRGB(255,255,255)
-        local function label(parent, value, size, bold)
-            return make("TextLabel", {BackgroundTransparency=1, Text=value, TextColor3=white,
-                TextSize=size, FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold),
-                TextXAlignment=Enum.TextXAlignment.Left, TextWrapped=true}, parent)
-        end
-        local heading = label(page, "Profil", 22, true)
-        heading.Size = UDim2.new(1, 0, 0, 38)
-        heading.LayoutOrder = 0
+        if not tab.Page then error("Profile page unavailable") end
         local account = game:GetService("Players").LocalPlayer
-        local identity = make("Frame", {BackgroundColor3=Color3.fromRGB(14,14,14),
-            BorderSizePixel=0, Size=UDim2.new(1, 0, 0, 116), LayoutOrder=1}, page)
-        make("UICorner", {CornerRadius=UDim.new(0, 10)}, identity)
-        make("UIStroke", {Color=Color3.fromRGB(255,255,255), Thickness=1.5, ApplyStrokeMode=Enum.ApplyStrokeMode.Border}, identity)
-        local avatar = make("ImageLabel", {BackgroundColor3=Color3.fromRGB(34,34,34),
-            BorderSizePixel=0, Position=UDim2.fromOffset(16, 22), Size=UDim2.fromOffset(64, 64),
-            Image="rbxthumb://type=AvatarHeadShot&id=" .. account.UserId .. "&w=150&h=150"}, identity)
-        make("UICorner", {CornerRadius=UDim.new(1, 0)}, avatar)
-        local name = label(identity, account.DisplayName, 19, true)
-        name.Position = UDim2.fromOffset(96, 14)
-        name.Size = UDim2.new(1, -112, 0, 30)
-        name.TextWrapped = false
-        name.TextTruncate = Enum.TextTruncate.AtEnd
-        local username = label(identity, "@" .. account.Name, 13, false)
-        username.Position = UDim2.fromOffset(96, 43)
-        username.Size = UDim2.new(1, -112, 0, 22)
-        username.TextColor3 = muted
-        username.TextWrapped = false
-        username.TextTruncate = Enum.TextTruncate.AtEnd
-        local badge = make("TextLabel", {Position=UDim2.fromOffset(96, 76),
-            Size=UDim2.fromOffset(96, 24), BackgroundColor3=red, BorderSizePixel=0,
-            Text="PREMIUM", TextColor3=white, TextSize=12, FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold)}, identity)
-        make("UICorner", {CornerRadius=UDim.new(1, 0)}, badge)
-        local details = make("Frame", {BackgroundColor3=Color3.fromRGB(14,14,14), BorderSizePixel=0, Size=UDim2.new(1, 0, 0, 0),
-            AutomaticSize=Enum.AutomaticSize.Y, LayoutOrder=2}, page)
-        make("UICorner", {CornerRadius=UDim.new(0, 10)}, details)
-        make("UIStroke", {Color=Color3.fromRGB(255,255,255), Thickness=1.5, ApplyStrokeMode=Enum.ApplyStrokeMode.Border}, details)
-        make("UIListLayout", {SortOrder=Enum.SortOrder.LayoutOrder}, details)
-        local section = {order=0}
-        function section:Paragraph(info)
-            self.order += 1
-            local row = make("Frame", {BackgroundTransparency=1, Size=UDim2.new(1, 0, 0, 48),
-                LayoutOrder=self.order}, details)
-            local left = label(row, info.Title, 14, false)
-            left.Position = UDim2.new(0, 14, 0, 12)
-            left.Size = UDim2.new(0.43, -14, 0, 0)
-            left.AutomaticSize = Enum.AutomaticSize.Y
-            left.TextColor3 = muted
-            local right = label(row, info.Desc, 14, true)
-            right.Position = UDim2.new(0.43, 6, 0, 12)
-            right.Size = UDim2.new(0.57, -20, 0, 0)
-            right.AutomaticSize = Enum.AutomaticSize.Y
-            if info.Title=="Status" then right.TextColor3=Color3.fromRGB(255,255,255) end
-            local function measure()
-                local scale=Window.UIElements.Scale and Window.UIElements.Scale.Scale or 1
-                row.Size=UDim2.new(1, 0, 0, math.max(left.AbsoluteSize.Y/scale, right.AbsoluteSize.Y/scale, 22)+24)
-            end
-            left:GetPropertyChangedSignal("AbsoluteSize"):Connect(measure)
-            right:GetPropertyChangedSignal("AbsoluteSize"):Connect(measure)
-            measure()
-            make("Frame", {BackgroundColor3=Color3.fromRGB(255,255,255), BorderSizePixel=0,
-                Position=UDim2.new(0, 14, 1, -1), Size=UDim2.new(1, -28, 0, 0.5)}, row)
-            return right
-        end
-        function section:Button(info)
-            local button=make("TextButton", {Size=UDim2.new(1, 0, 0, 44), LayoutOrder=3,
-                BackgroundColor3=Color3.fromRGB(14,14,14), BorderSizePixel=0,
-                Text=info.Title, TextColor3=white, FontFace=Font.new("rbxasset://fonts/families/Inter.json",Enum.FontWeight.SemiBold), TextSize=14}, page)
-            make("UICorner", {CornerRadius=UDim.new(0, 9)}, button)
-            make("UIStroke", {Color=red, Thickness=1.5, ApplyStrokeMode=Enum.ApplyStrokeMode.Border}, button)
-            button.Activated:Connect(info.Callback)
-        end
         local access = env.NexoraPremiumAccess or {}
         local days = access.durationDays
         local package = days == 7 and "Weekly" or days == 30 and "Monthly"
             or days == 0 and "Lifetime" or days and ("Custom · " .. tostring(days) .. " hari")
             or "Premium"
-        section:Paragraph({Title="Status", Desc="Aktif"})
-        section:Paragraph({Title="Paket", Desc=package})
-        local expirySeconds = access.expires and math.max(0, math.floor(access.expires/1000-os.time()))
-        section:Paragraph({Title="Sisa waktu", Desc=expirySeconds
+        tab:Hero({
+            Image = "rbxthumb://type=AvatarHeadShot&id=" .. account.UserId .. "&w=150&h=150",
+            Title = account.DisplayName,
+            Subtitle = "@" .. account.Name,
+            Chips = {{Text="PREMIUM", Filled=true}, {Text=package}},
+        })
+
+        -- 1. Langganan: status paket dan kapan berakhir.
+        local plan = tab:Section({Title="Langganan", Desc="Status paket premium kamu dan kapan berakhir.", Opened=true})
+        plan:Paragraph({Title="Status", Desc="Aktif"})
+        plan:Paragraph({Title="Paket", Desc=package})
+        local expiry = access.expires
+        local expirySeconds = expiry and math.max(0, math.floor(expiry/1000-os.time()))
+        local progress
+        if expirySeconds and days and days > 0 then
+            progress = math.clamp(expirySeconds / (days * 86400), 0, 1)
+        end
+        plan:Paragraph({Title="Sisa waktu", Progress=progress, Desc=expirySeconds
             and (expirySeconds>=86400 and math.floor(expirySeconds/86400) .. " hari"
                 or math.ceil(expirySeconds/3600) .. " jam")
             or days==0 and "Tanpa batas waktu" or "Lihat dashboard Discord"})
-        local expiry = access.expires
-        section:Paragraph({Title="Berakhir", Desc=expiry
+        plan:Paragraph({Title="Berakhir", Desc=expiry
             and os.date("!%d/%m/%Y %H:%M", math.floor(expiry / 1000) + 7 * 3600) .. " WIB"
             or days == 0 and "Tanpa batas waktu" or "Lihat detail di dashboard Discord"})
-        section:Paragraph({Title="Akun Roblox", Desc=access.shared and "Premium Bersama" or tostring(access.accountCount or 1) .. "/" .. tostring(access.accountLimit or 3) .. " slot terisi"})
+
+        -- 2. Akun: slot akun Roblox dan key.
+        local accountSection = tab:Section({Title="Akun", Desc="Akun Roblox yang memakai paket ini.", Opened=true})
+        accountSection:Paragraph({Title="Akun Roblox", Desc=access.shared and "Premium Bersama"
+            or tostring(access.accountCount or 1) .. "/" .. tostring(access.accountLimit or 3) .. " slot terisi"})
         local sessionKey = env.NexoraHubSessionKey
         if type(sessionKey) == "string" and #sessionKey > 0 then
-            section:Paragraph({Title="Key", Desc="•••• " .. sessionKey:sub(-4)})
+            accountSection:Paragraph({Title="Key Premium", Desc="•••• " .. sessionKey:sub(-4)})
         end
-        section:Button({Title="Salin Link Discord", Callback=function()
-            local copy = setclipboard or toclipboard
-            if type(copy) == "function" then pcall(copy, "https://discord.gg/2ZRdXUKf8") end
-        end})
+
+        -- 3. Bantuan: link Discord.
+        local help = tab:Section({Title="Bantuan", Desc="Bantuan dan detail paket (dashboard) ada di Discord.", Opened=true})
+        local discord
+        discord = help:Button({Title="Server Discord", Action="Salin Link", Primary=true,
+            Desc="Salin link Discord ke clipboard, lalu tempel di browser.",
+            Callback=function()
+                local copy = setclipboard or toclipboard
+                if type(copy) == "function" and pcall(copy, "https://discord.gg/2ZRdXUKf8") then
+                    discord:SetDesc("Link tersalin. Tempel di browser untuk membuka Discord.")
+                else
+                    discord:SetDesc("Clipboard tidak didukung di executor ini. Salin manual: discord.gg/2ZRdXUKf8")
+                end
+            end})
+
+        -- 4. Panduan singkat (tertutup secara default).
+        local guide = tab:Section({Title="Panduan Cepat", Desc="Cara memakai tab PNB.", Opened=false})
+        guide:Paragraph({Title="Urutan pakai",
+            Desc="1. Buka tab PNB.\n2. Di tiap bagian, isi dulu langkah 1 (Persiapan), lalu langkah 2 (Pengaturan).\n3. Nyalakan tombol di langkah 3 (Jalankan). Status di bawahnya menunjukkan apa yang sedang terjadi.\n4. Kalau macet, matikan fiturnya lalu nyalakan lagi, atau pakai tombol di bagian 'Jika Macet' bila ada."})
         env.NexoraProfileTab = tab
     end)
     if not profileOK then warn("[Nexora Hub] Profile:", profileError) end
@@ -4392,7 +4386,7 @@ _NexoraHelpers.notifyStep("Tombol CH", okButton, okButton and nil or tostring(bu
 -- cannot prevent the Posisi tab itself from appearing.
 do -- Keep mobile Luau register pressure low.
     local pnbTabOK, pnbTabOrError = pcall(function()
-        return Window:Tab({Title="PNB", Icon="layout-grid"})
+        return Window:Tab({Title="PNB", Icon="layout-grid", Sub="Place, Collect, Break", Desc="Place memasang block/seed, Collect mengambil drop, Break menghancurkan block. Atur grid di tiap bagian, lalu nyalakan tombol utamanya."})
     end)
     if not pnbTabOK or not pnbTabOrError then
         _NexoraHelpers.notifyStep("Tab PNB", false, tostring(pnbTabOrError))
@@ -5283,6 +5277,7 @@ local PlaceTab = env.NexoraHubPNBTab
 
 local PlaceBox = PlaceTab:Section({
     Title = "Auto Place",
+    Desc = "Memasang item otomatis di grid 5x5 sekitar karakter.",
     Box = true,
     BoxBorder = true,
     Opened = true
@@ -5339,6 +5334,7 @@ do
             end
         end
         dropdown = PlaceBox:Dropdown({
+            Group = "setup",
             Title = "Pilih Item",
             Desc = "Item untuk Place | refresh setelah mendapat item baru",
             Values = list,
@@ -5350,6 +5346,7 @@ do
             end
         })
         PlaceBox:Button({
+            Group = "setup", Action = "Refresh",
             Title = "Refresh List Inventory",
             Desc = "Baca ulang inventory terbaru; pilihan item tetap tersimpan",
             Callback = function()
@@ -5384,8 +5381,9 @@ do
 end
 
 PlaceBox:Button({
+    Group = "setup", Action = "Atur",
     Title = "Pilih Grid Place",
-    Desc = "Klik offset 5x5 relatif karakter, lalu Selesai; mengikuti saat bergerak",
+    Desc = "Pilih tile mana saja (5x5 di sekitar karakter) yang mau dipasangi item, lalu tekan Selesai. Grid ikut bergerak bersama karakter.",
 
     Callback = function()
         if running then
@@ -5719,8 +5717,9 @@ end
 end
 
 toggleControl = _NexoraHelpers.activities.toggle("place",PlaceBox,{
+    Group = "run", Master = true,
     Title = "Auto Place",
-    Desc = "Pasang/replant pada grid terpilih",
+    Desc = "Nyalakan untuk mulai memasang/replant item di grid terpilih.",
     Value = false,
 
     Callback = function(on)
@@ -5735,7 +5734,7 @@ toggleControl = _NexoraHelpers.activities.toggle("place",PlaceBox,{
     end
 }, function() return changingToggle end)
 
-PlaceBox:Dropdown({Title='Drop di Tile',Values={'Tunggu Bersih','Abaikan Drop'},
+PlaceBox:Dropdown({Group="tune",Title='Drop di Tile',Desc='Kalau ada drop di tile: Tunggu Bersih = tunggu sampai drop diambil dulu, Abaikan Drop = tetap place.',Values={'Tunggu Bersih','Abaikan Drop'},
     Value=config.PNB.ignorePlaceDrops==true and 'Abaikan Drop' or 'Tunggu Bersih',Callback=function(value)
         if type(value)=='table' then value=value.Value or value[1]end
         if value~='Tunggu Bersih' and value~='Abaikan Drop' then return end
@@ -5743,6 +5742,7 @@ PlaceBox:Dropdown({Title='Drop di Tile',Values={'Tunggu Bersih','Abaikan Drop'},
         if config.AutoSave and config.save then pcall(config.save,true)end
     end})
 PlaceBox:Slider({
+    Group = "tune",
     Title = "Speed Place (ms)",
     Desc = "Jeda minimum antar placement; skip tile yang masih ada drop (default 140ms)",
 
@@ -6667,6 +6667,7 @@ end
 -- Auto Collect follows the player and never uses placement grid.
 local CollectBox = PlaceTab:Section({
     Title = "Auto Collect",
+    Desc = "Mengambil drop di sekitar karakter (gems, seed, block).",
     Box = true,
     BoxBorder = true,
     Opened = true
@@ -6793,21 +6794,24 @@ WindUI:StyleGridPopup(priorityFrame)
 _NexoraHelpers.publishFinalCollectPriority() -- publish restored order before collect starts
 _NexoraHelpers.redrawPriority()
 CollectBox:Button({
+    Group = "setup", Action = "Atur",
     Title = "Atur Priority Grid 5x5",
-    Desc = "Tap tile sesuai urutan 1,2,3... Tile berikutnya hanya setelah tile saat ini kosong.",
+    Desc = "Tap tile sesuai urutan 1,2,3... Tile berikutnya hanya diproses setelah tile saat ini kosong.",
     Callback = function()
         _NexoraHelpers.redrawPriority()
         priorityPopup.Enabled = true
     end
 })
 CollectBox:Paragraph({
+    Group = "setup",
     Title = "Cara Kerja Priority",
     Desc = "Tile terakhir bertanda STOCK: collect saat stock material <= 50. Tile lain mengikuti urutan. Place menunggu drop habis."
 })
 
 collectToggle = _NexoraHelpers.activities.toggle("collect",CollectBox,{
+    Group = "run", Master = true,
     Title = "Auto Collect (Around Player)",
-    Desc = "Gems/Seed/Block | Priority Grid 5x5 | Radius 1-6 (native max 2 tiles)",
+    Desc = "Nyalakan untuk mengambil drop sesuai filter, radius, dan priority.",
     Value = false,
     Callback = function(on)
         if updatingCollectToggle then return end
@@ -6816,7 +6820,7 @@ collectToggle = _NexoraHelpers.activities.toggle("collect",CollectBox,{
         end
     end
 }, function() return updatingCollectToggle end)
-_NexoraHelpers.collectStatusUI=CollectBox:Paragraph({Title="Status Auto Collect",Desc="OFF | Pilih filter drop dan jangkauan"})
+_NexoraHelpers.collectStatusUI=CollectBox:Paragraph({Group="run",Title="Status Auto Collect",Desc="OFF | Pilih filter drop dan jangkauan"})
 _NexoraHelpers.statusAfter(_NexoraHelpers.collectStatusUI,collectToggle)
 
 do
@@ -6830,6 +6834,7 @@ local collectFilterDefault = {}
 for _, __k in ipairs({"Gems","Seed","Block"}) do if collectFilter[__k] then collectFilterDefault[#collectFilterDefault+1] = __k end end
 
 CollectBox:Dropdown({
+    Group = "tune",
     Title = "Filter Drop",
     Desc = "Jenis drop di sekitar karakter",
     Values = {"Gems", "Seed", "Block"},
@@ -6857,8 +6862,9 @@ CollectBox:Dropdown({
 -- V68: slider 1..6 is a UI preference, not a range exploit.
 -- The native physical request cap (2) remains enforced until separately verified.
 CollectBox:Slider({
+    Group = "tune",
     Title = "Radius Auto Collect",
-    Desc = "Radius setting 1-6 tiles; pickup request limited to native max 2 tiles",
+    Desc = "Jarak ambil drop (1-6 tile). Catatan: game hanya menerima maksimal 2 tile, nilai di atas 2 tidak menambah jangkauan.",
     Value = {Min=1, Max=6, Default=collectRadius},
     Step = 1,
     Callback = function(value)
@@ -6870,6 +6876,7 @@ CollectBox:Slider({
 })
 
 CollectBox:Slider({
+    Group = "tune",
     Title = "Kecepatan Auto Collect",
     Desc = "Jeda pemeriksaan 50-500ms | makin kecil makin cepat; priority terakhir tidak diubah",
     Value = {Min=50, Max=500, Default=collectIntervalMs},
@@ -7225,12 +7232,14 @@ WindUI:StyleGridPopup(breakFrame)
 
 local BreakBox = PlaceTab:Section({
     Title = "Auto Break",
+    Desc = "Menghancurkan block di grid 5x5 sekitar karakter.",
     Box = true, BoxBorder = true, Opened = true
 })
 
 BreakBox:Button({
+    Group = "setup", Action = "Atur",
     Title = "Pilih Grid Break",
-    Desc = "Grid 5x5 relatif karakter, otomatis ikut saat pindah tile",
+    Desc = "Pilih tile yang mau dihancurkan (5x5 di sekitar karakter). Grid ikut bergerak bersama karakter.",
     Callback = function()
         if breakRunning then
             warn("[AUTO BREAK] Matikan Auto Break dulu")
@@ -7246,8 +7255,9 @@ BreakBox:Button({
 })
 
 BreakBox:Button({
+    Group = "setup", Action = "Salin",
     Title = "Gunakan Grid Place Tersimpan",
-    Desc = "Salin offset Place; Break juga mengikuti posisi karakter",
+    Desc = "Pakai grid yang sama dengan Auto Place, jadi tidak perlu memilih ulang.",
     Callback = function()
         if breakRunning or running then
             warn("[AUTO BREAK GRID] Matikan Place dan Break dahulu")
@@ -7282,7 +7292,9 @@ BreakBox:Button({
 })
 
 BreakBox:Dropdown({
+    Group = "tune",
     Title = "Mode Break",
+    Desc = "Selesaikan per tile = pukul satu tile sampai habis, baru pindah. Bergantian = pindah ke tile berikutnya setiap sekali pukul.",
     Values = {"Selesaikan per tile", "Bergantian"},
     Value = breakMode,
     Callback = function(v)
@@ -7293,6 +7305,7 @@ BreakBox:Dropdown({
 -- FG/BG layer selection is automatic: FG first, BG when FG is empty.
 
 BreakBox:Slider({
+    Group = "tune",
     Title = "Speed Break (ms)",
     Desc = "Jeda tiap pukulan (default dan minimum 140ms)",
     Value = {Min = 1, Max = 500, Default = breakSpeed},
@@ -7303,7 +7316,9 @@ BreakBox:Slider({
     end
 })
 BreakBox:Slider({
+    Group = "tune",
     Title = "Delay Setelah Hancur (ms)",
+    Desc = "Waktu tunggu minimum setelah satu block hancur sebelum lanjut.",
     Value = {Min = 100, Max = 1000, Default = breakAfter},
     Step = 50,
     Callback = function(v)
@@ -7582,8 +7597,9 @@ end
 end
 
 breakToggle = _NexoraHelpers.activities.toggle("breaker",BreakBox,{
+    Group = "run", Master = true,
     Title = "Auto Break",
-    Desc = "Native punch | grid 5x5 ikut karakter | tanpa reset",
+    Desc = "Nyalakan untuk mulai menghancurkan block di grid terpilih.",
     Value = false,
     Callback = function(on)
         if breakSwitching then return end
@@ -7596,6 +7612,7 @@ breakToggle = _NexoraHelpers.activities.toggle("breaker",BreakBox,{
 
 -- v1.0.148: manual switch for the level-2 punch (compare Real vs Potassium).
 BreakBox:Toggle({
+    Group = "advanced",
     Title = "Punch Level 2 (Potassium)",
     Desc = "Punch pakai identity 2. ON jika muncul 'Cannot require'",
     Value = punchAsGame,
@@ -7612,6 +7629,7 @@ BreakBox:Toggle({
 })
 
 BreakBox:Toggle({
+    Group = "advanced",
     Title = "PNB Simultan (Place + Break barengan)",
     Desc = "ON: place & break jalan bareng tanpa gantian. Butuh Auto Collect nyala. Guard drop tetap aktif.",
     Value = pnbSimultaneous,
@@ -7625,6 +7643,7 @@ BreakBox:Toggle({
 })
 
 breakStatus = BreakBox:Paragraph({
+    Group = "run",
     Title = "Status Auto Break",
     Desc = "OFF | Grid belum dipilih"
 })
@@ -7857,7 +7876,7 @@ end)()
     or tr('Drop belum terambil | Sudah kembali, coba lagi nanti','Drop not collected | Returned, will retry later'))
   end)
  end
- local group=d.tab:Section({Title='Auto BFG',Box=true,Opened=false})
+ local group=d.tab:Section({Title='Auto BFG',Desc='Place + Break (dan Collect) sekaligus memakai Magplant Remote yang terhubung.',Box=true,Opened=false})
  group:Paragraph({Title=tr('Cara Pakai','How to Use'),Desc=tr('Pilih Grid Place untuk BFG. Jarak Jauh: Collect mengikuti grid Place. Jalan ke Drop: pilih Grid Collect sendiri; BFG dijeda saat berjalan, lalu dilanjutkan setelah kembali. Filter dan jeda mengikuti PNB. Berhenti saat pindah world atau remote terputus.','Choose the BFG Place Grid. Remote: Collect follows the Place grid. Walk to Drops: choose a separate Collect Grid; BFG pauses while walking and resumes only after returning. Filters and delays use PNB settings. Stops on world change or remote disconnect.')})
  modeControl=group:Dropdown({Title=tr('Mode Collect','Collect Mode'),Values={tr('Jarak Jauh','Remote'),tr('Jalan ke Drop','Walk to Drops')},
   Value=mode=='walk' and tr('Jalan ke Drop','Walk to Drops') or tr('Jarak Jauh','Remote'),Callback=function(value)
@@ -7874,8 +7893,8 @@ end)()
   local id=player:GetAttribute('MagRemoteItem')
   report(H.countItem(5640)>0 and id and db[id] and ('Remote: '..db[id].name) or tr('Remote belum terhubung','Remote is not linked'))
  end})
- toggle=group:Toggle({Title='Auto BFG',Value=false,Callback=function(on)if on then if not r.start()then toggle:Set(false,false)end else r.stop('OFF')end end})
- status=group:Paragraph({Title=tr('Status Auto BFG','Auto BFG Status'),Desc='OFF'})
+ toggle=group:Toggle({Group='run',Master=true,Title='Auto BFG',Desc='Berdiri di posisi BFG dulu, lalu nyalakan.',Value=false,Callback=function(on)if on then if not r.start()then toggle:Set(false,false)end else r.stop('OFF')end end})
+ status=group:Paragraph({Group='run',Title=tr('Status Auto BFG','Auto BFG Status'),Desc='OFF'})
  H.statusAfter(status,toggle)
  local last=0
  local connection=game:GetService('RunService').Heartbeat:Connect(function()
@@ -27405,6 +27424,7 @@ end
 --==================================================
 
 statusLabel = PlaceBox:Paragraph({
+    Group = "run",
     Title = "Status Auto Place",
     Desc = "OFF | Speed: 140ms"
 })
@@ -28890,8 +28910,8 @@ return function(d,P,makeDisplay,makeCatalog)
   end)
  end
  local tab=env.NexoraHubPNBTab or d.Window:Tab({Title='PNB',Icon='hammer'})
- local group=tab:Section({Title=tr('Drop Tambahan','Extra Drops'),Box=true,Opened=false})
- group:Paragraph({Title=tr('Aturan Saat Penuh','Rules for Full Stacks'),Desc=tr('Proses 200 item pilihan secara otomatis dan berulang. Seed/block utama rotasi dilindungi.','Repeatedly process 200 of your selected items. Main rotation seeds/blocks are protected.')})
+ local group=tab:Section({Title=tr('Drop Tambahan','Extra Drops'),Desc=tr('Memproses item tambahan otomatis saat stack penuh (200): drop atau recycle.','Automatically processes extra items when stacks are full (200): drop or recycle.'),Box=true,Opened=false})
+ group:Paragraph({Group='setup',Title=tr('Aturan Saat Penuh','Rules for Full Stacks'),Desc=tr('Proses 200 item pilihan secara otomatis dan berulang. Seed/block utama rotasi dilindungi.','Repeatedly process 200 of your selected items. Main rotation seeds/blocks are protected.')})
  local selectedIds,selectedAction={},'drop'
  local itemDropdown,ruleDropdown
  local byLabel,ruleIds={},{}
@@ -28925,45 +28945,45 @@ return function(d,P,makeDisplay,makeCatalog)
   return ids
  end
  local options=labels()
- itemDropdown=group:Dropdown({Title=tr('Pilih Item','Select Items'),Desc=tr('Centang beberapa item, pilih aksi, lalu Simpan Aturan.','Select multiple items, choose an action, then Save Rules.'),Values=options,Value={},Multi=true,AllowNone=true,Callback=function(v)
+ itemDropdown=group:Dropdown({Group='setup',Title=tr('Pilih Item','Select Items'),Desc=tr('Centang beberapa item, pilih aksi, lalu Simpan Aturan.','Select multiple items, choose an action, then Save Rules.'),Values=options,Value={},Multi=true,AllowNone=true,Callback=function(v)
   selectedIds=selection(v,byLabel)
  end})
- group:Paragraph({Title=tr('Daftar Item Tetap','Fixed Item List'),Desc='Earth Essence, Fire Essence, Water Essence, Wind Essence, Fissure, Obsidian, Waterfall, Aurora, Wiggly Worm, Hidden Door, Anemone'})
- group:Dropdown({Title=tr('Aksi Saat 200','Action at 200'),Values={'Drop','Recycle'},Value='Drop',Callback=function(v)
+ group:Paragraph({Group='setup',Title=tr('Daftar Item Tetap','Fixed Item List'),Desc='Earth Essence, Fire Essence, Water Essence, Wind Essence, Fissure, Obsidian, Waterfall, Aurora, Wiggly Worm, Hidden Door, Anemone'})
+ group:Dropdown({Group='setup',Title=tr('Aksi Saat 200','Action at 200'),Values={'Drop','Recycle'},Value='Drop',Callback=function(v)
   if type(v)=='table'then v=v.Value or v[1]end;selectedAction=v=='Recycle'and'recycle'or'drop'
  end})
- group:Button({Title=tr('Simpan Aturan Item','Save Item Rules'),Callback=function()
+ group:Button({Group='setup',Action='Simpan',Title=tr('Simpan Aturan Item','Save Item Rules'),Callback=function()
   if not editable()then return end
   if not next(selectedIds)then report('Pilih item dahulu','Select an item first');return end
   for id in pairs(selectedIds)do r.rules[id]=selectedAction end
   persist();update();report('Aturan tersimpan; diproses setiap penuh 200','Rules saved; repeat whenever each stack reaches 200')
  end})
- controls.rules=group:Paragraph({Title=tr('Aturan Tersimpan','Saved Rules'),Desc='-'})
+ controls.rules=group:Paragraph({Group='tune',Title=tr('Aturan Tersimpan','Saved Rules'),Desc='-'})
  local removeIds={}
- ruleDropdown=group:Dropdown({Title=tr('Pilih Aturan untuk Dihapus','Select Rules to Remove'),Values={},Value={},Multi=true,AllowNone=true,Callback=function(v)
+ ruleDropdown=group:Dropdown({Group='tune',Title=tr('Pilih Aturan untuk Dihapus','Select Rules to Remove'),Values={},Value={},Multi=true,AllowNone=true,Callback=function(v)
   removeIds=selection(v,ruleIds)
  end})
- group:Button({Title=tr('Hapus Aturan Terpilih','Remove Selected Rules'),Callback=function()
+ group:Button({Group='tune',Action='Hapus',Title=tr('Hapus Aturan Terpilih','Remove Selected Rules'),Callback=function()
   if not editable()then return end
   for id in pairs(removeIds)do r.rules[id]=nil end
   removeIds={};persist();update();ruleDropdown:Set({})
  end})
- controls.point=group:Button({Title=tr('Simpan Titik Drop Tambahan','Save Extra Drop Point'),Callback=function()
+ controls.point=group:Button({Group='setup',Action='Simpan',Title=tr('Simpan Titik Drop Tambahan','Save Extra Drop Point'),Callback=function()
   if not editable()then return end
   local s=H.getState()
   if not s or not s.grounded or H.worldPickerVisible()then report('Berdiri di titik drop tujuan dahulu','Stand at the destination drop tile first');return end
   r.point=P.point({world=name(),x=math.floor(s.x),y=math.floor(s.y-.475)});persist();update()
  end})
- controls.toggle=group:Toggle({Title=tr('Otomatis Saat Penuh','Auto Process Full Stacks'),Value=r.enabled,Callback=function(on)
+ controls.toggle=group:Toggle({Group='run',Master=true,Title=tr('Otomatis Saat Penuh','Auto Process Full Stacks'),Value=r.enabled,Callback=function(on)
   if initializing then return end
   r.enabled=on==true
   if not r.enabled then r.revision+=1;release(r.plan);report('OFF | aturan dan catatan tetap tersimpan','OFF | rules and pending job retained')end
   persist()
  end})
- controls.status=group:Paragraph({Title=tr('Status Drop Tambahan','Extra Drops Status'),Desc=r.status})
+ controls.status=group:Paragraph({Group='run',Title=tr('Status Drop Tambahan','Extra Drops Status'),Desc=r.status})
  if H.statusAfter then H.statusAfter(controls.status,controls.toggle)end
- group:Button({Title=tr('Lanjutkan / Periksa Transaksi','Resume / Check Transaction'),Callback=function()r.blocked=nil;run()end})
- group:Button({Title=tr('Batalkan Job / Kembali','Cancel Job / Return'),Callback=function()
+ group:Button({Group='recover',Action='Coba',Title=tr('Lanjutkan / Periksa Transaksi','Resume / Check Transaction'),Callback=function()r.blocked=nil;run()end})
+ group:Button({Group='recover',Action='Batal',Title=tr('Batalkan Job / Kembali','Cancel Job / Return'),Callback=function()
   if r.working or not r.plan then return end
   local p=r.plan
   if p.pending and (p.pending.sent or p.pending.display)and not p.pending.rejected then
@@ -29292,8 +29312,8 @@ return function(d,P)
   release()
   if not ok then r.blocked=true;report(tostring(why))end
  end
- local group=(env.NexoraHubPNBTab or d.Window:Tab({Title='PNB',Icon='hammer'})):Section({Title=tr('Massing — Splice Langsung','Massing — Direct Splice'),Box=true,Opened=false})
- group:Paragraph({Title=tr('Tanaman Lama Ikut Diperiksa','Existing Crops Included'),Desc=tr('Pilih seed A/B; hasil dibaca dari resep game. Tanaman dasar matang dipanen dahulu karena tidak bisa di-splice. Tanaman lain tetap aman. Atur Drop/Recycle hasil penuh melalui Drop Tambahan.','Select seeds A/B; the result comes from game recipes. Mature base crops are harvested before replanting. Other crops are preserved. Configure full-stack Drop/Recycle in Extra Drops.')})
+ local group=(env.NexoraHubPNBTab or d.Window:Tab({Title='PNB',Icon='hammer'})):Section({Title=tr('Massing — Splice Langsung','Massing — Direct Splice'),Desc=tr('Menggabungkan seed A + B jadi seed baru (splice) di area yang kamu simpan.','Combines seed A + B into a new seed (splice) in your saved area.'),Box=true,Opened=false})
+ group:Paragraph({Group='setup',Title=tr('Tanaman Lama Ikut Diperiksa','Existing Crops Included'),Desc=tr('Pilih seed A/B; hasil dibaca dari resep game. Tanaman dasar matang dipanen dahulu karena tidak bisa di-splice. Tanaman lain tetap aman. Atur Drop/Recycle hasil penuh melalui Drop Tambahan.','Select seeds A/B; the result comes from game recipes. Mature base crops are harvested before replanting. Other crops are preserved. Configure full-stack Drop/Recycle in Extra Drops.')})
  local function edit()
   if r.enabled or r.working or r.pending then report('Stop dan selesaikan catatan aksi dahulu','Stop and resolve the pending action first');return false end
   return true
@@ -29312,21 +29332,21 @@ return function(d,P)
   local key,title=choice[1],choice[2]
   local selected
   for label,id in pairs(ids)do if r.settings[key]==id then selected=label end end
-  group:Dropdown({Title=title,Values=labels,Value=selected,AllowNone=true,Callback=function(v)
+  group:Dropdown({Group='setup',Title=title,Values=labels,Value=selected,AllowNone=true,Callback=function(v)
    if initializing then return end
    if type(v)=='table'then v=v.Value or v[1]end
    if edit()then r.settings[key]=ids[v];r.settings.done=0;updateRecipe();save()end
   end})
  end
- controls.result=group:Paragraph({Title=tr('Hasil Splice','Splice Result'),Desc='-'})
+ controls.result=group:Paragraph({Group='setup',Title=tr('Hasil Splice','Splice Result'),Desc='-'})
  if not r.pending then updateRecipe()end
- controls.area=group:Paragraph({Title=tr('Area Tersimpan','Saved Area'),Desc='-'})
+ controls.area=group:Paragraph({Group='setup',Title=tr('Area Tersimpan','Saved Area'),Desc='-'})
  local function showArea()
   local b=r.settings.area
   controls.area:SetDesc(b and (tostring(r.settings.world)..' | '..b.x1..','..b.y1..' → '..b.x2..','..b.y2)or tr('Simpan 2 sudut area','Save 2 area corners'))
  end
  for corner=1,2 do
-  group:Button({Title=tr('Simpan Sudut ','Save Corner ')..corner,Callback=function()
+  group:Button({Group='setup',Action='Simpan',Title=tr('Simpan Sudut ','Save Corner ')..corner,Callback=function()
    if not edit()then return end
    local s=H.getState();if not s or not s.grounded then report('Berdiri di sudut area dahulu','Stand on the area corner first');return end
    local x,y=math.floor(s.x),math.floor(s.y-.475)
@@ -29340,21 +29360,21 @@ return function(d,P)
  end
  for _,input in ipairs({{'reserve',tr('Cadangan per Seed','Reserve per Seed'),'0'},{'target',tr('Target Pohon Dipanen (0 = Ulang)','Harvested Tree Target (0 = Repeat)'),'0'}})do
   local key,title,placeholder=input[1],input[2],input[3]
-  group:Input({Title=title,Value=tostring(r.settings[key]or 0),Placeholder=placeholder,Callback=function(value)
+  group:Input({Group='tune',Title=title,Value=tostring(r.settings[key]or 0),Placeholder=placeholder,Callback=function(value)
    if initializing then return end
    local n=tonumber(value)
    if edit()and n and n>=0 and n%1==0 and n<=(key=='reserve'and 199 or 1000000)then r.settings[key]=n;save()end
   end})
  end
  local changing=false
- controls.toggle=H.activities.toggle('massing',group,{Title=tr('Jalankan Massing','Run Massing'),Value=false,Callback=function(on)
+ controls.toggle=H.activities.toggle('massing',group,{Group='run',Master=true,Title=tr('Jalankan Massing','Run Massing'),Value=false,Callback=function(on)
   if initializing or changing then return end
   if on then if not r.start()then changing=true;controls.toggle:Set(false,false);changing=false end
   else r.stop()end
  end},function()return initializing or changing end)
- controls.status=group:Paragraph({Title=tr('Status Massing','Massing Status'),Desc='OFF'})
+ controls.status=group:Paragraph({Group='run',Title=tr('Status Massing','Massing Status'),Desc='OFF'})
  if H.statusAfter then H.statusAfter(controls.status,controls.toggle)end
- group:Button({Title=tr('Lanjutkan / Periksa Aksi','Resume / Check Action'),Callback=function()
+ group:Button({Group='recover',Action='Coba',Title=tr('Lanjutkan / Periksa Aksi','Resume / Check Action'),Callback=function()
   if r.working then return end
   r.blocked=nil
   if r.enabled then r.tick()else report('Nyalakan Massing untuk memeriksa catatan','Enable Massing to check the pending record')end
